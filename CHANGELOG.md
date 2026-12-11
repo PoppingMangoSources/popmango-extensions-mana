@@ -145,7 +145,14 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.9)
+## Toonkotsu (current: v1.2.10)
+
+### Added
+
+- A Hidden Uploads setting lists the other uploads the site keeps for each chapter but leaves out of its list, after the listed one. Their pages are counted from the image host when one is opened, and one the site no longer stores says so.
+- A title's Related titles name how each one relates, such as Same Franchise, beside More by its author, Similar titles and More on its publisher.
+
+## Toonkotsu (v1.2.9)
 
 ### Changed
 

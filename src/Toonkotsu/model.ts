@@ -56,6 +56,7 @@ export const PreferenceID = {
   CoverEdition: "cover-edition",
   ShowSpoilerTags: "show-spoiler-tags",
   DeduplicateChapters: "deduplicate-chapters",
+  HiddenUploads: "hidden-uploads",
   // Kept from when this was a text field of hidden groups, so the list carries over.
   BlockedGroups: "hidden-groups",
   BlockedPublishers: "blocked-publishers",
@@ -476,6 +477,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.CoverEdition]: "english",
   [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
+  [PreferenceID.HiddenUploads]: false,
   [PreferenceID.BlockedGroups]: "",
   [PreferenceID.BlockedPublishers]: [] as string[],
   [PreferenceID.PopularPeriod]: "week",
@@ -534,6 +536,8 @@ export type ChapterEntry = {
   groups?: string[] | null;
   /** The upload the site lists after another group's for the same chapter. */
   alt?: boolean;
+  /** Every other upload of the chapter, including the ones the site leaves out of its list. */
+  also?: string[] | null;
 };
 
 export type ChaptersResponse = { chapters?: ChapterEntry[]; numbersReset?: boolean };

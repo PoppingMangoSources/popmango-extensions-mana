@@ -100,15 +100,13 @@ import {
   type NamedCount,
   type SiteTag,
 } from "./model.ts";
-import { pageClient, pageUrl } from "./pages.ts";
+import { countPages, pageClient, pageUrl } from "./pages.ts";
 import {
   allows,
   blockedGroupKeys,
-  find,
   isBlocked,
   parseChapters,
   parseContent,
-  parseFlight,
   showsRated,
   toHighlight,
   type Display,
@@ -121,7 +119,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.9",
+  version: "1.2.10",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -661,31 +659,29 @@ class ToonkotsuSource
 
   async getChapters(contentId: string): Promise<Chapter[]> {
     const id = await this.api.currentId(contentId);
-    const [response, blocked, deduplicate] = await Promise.all([
+    const [response, blocked, deduplicate, hidden] = await Promise.all([
       this.chaptersOf(id),
       this.preferences.text(PreferenceID.BlockedGroups, ""),
       this.preferences.flag(PreferenceID.DeduplicateChapters),
+      this.preferences.flag(PreferenceID.HiddenUploads),
     ]);
-    return parseChapters(response, { blocked: blockedGroupKeys(blocked), deduplicate });
+    return parseChapters(response, { blocked: blockedGroupKeys(blocked), deduplicate, hidden });
   }
 
   async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
     // Chapters saved before the site's rework were numbers; their uploads are under new ids.
     if (!chapterId.includes("~")) throw new Error("Refresh the chapter list to read this title.");
     const id = await this.api.currentId(contentId);
-    // The chapter list is where the site states how many pages an upload has; an upload it
-    // lists only as another's alternative states it on its own reader page.
-    let count = (await this.chaptersOf(id)).chapters?.find(
-      (entry) => entry.id === chapterId,
-    )?.pages;
-    if (count == null) {
-      const reader = parseFlight(await this.api.flight(`/read/${chapterId}`));
-      const upload = find(
-        reader,
-        (node) => node["id"] === chapterId && typeof node["pages"] === "number",
-      );
-      count = upload?.["pages"] as number | undefined;
-    }
+    // The chapter list is where the site states how many pages an upload has. A hidden upload
+    // is in it only as another's `also`, and its reader page sends a browser to that one.
+    const { chapters = [] } = await this.chaptersOf(id);
+    const listed = chapters.find((entry) => entry.id === chapterId);
+    const count =
+      listed?.pages ??
+      (await countPages(
+        chapterId,
+        chapters.find((entry) => entry.also?.includes(chapterId))?.pages ?? 1,
+      ));
     if (!count) throw new Error("This upload is no longer on Toonkotsu.");
     return {
       pages: Array.from({ length: count }, (_, index) => ({ url: pageUrl(chapterId, index) })),

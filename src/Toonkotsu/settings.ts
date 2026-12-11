@@ -96,9 +96,12 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
       header: "Chapters",
       footer:
         "Deduplicate Chapters keeps the upload the site lists first for each chapter, or " +
-        "another group's when that one is blocked.",
+        "another group's when that one is blocked. Hidden Uploads adds the other uploads the " +
+        "site keeps for a chapter but leaves out of its list; their group is unknown, and some " +
+        "are no longer stored and will not open.",
       fields: [
         { type: "toggle", key: PreferenceID.DeduplicateChapters, title: "Deduplicate Chapters" },
+        { type: "toggle", key: PreferenceID.HiddenUploads, title: "Hidden Uploads" },
       ],
     },
     {

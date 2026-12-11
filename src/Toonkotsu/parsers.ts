@@ -233,7 +233,7 @@ function findAll(rows: readonly unknown[], matches: (node: Node) => boolean): No
   return found;
 }
 
-export function find(rows: readonly unknown[], matches: (node: Node) => boolean): Node | undefined {
+function find(rows: readonly unknown[], matches: (node: Node) => boolean): Node | undefined {
   return findAll(rows, matches)[0];
 }
 
@@ -464,14 +464,17 @@ export function parseContent(payload: string, contentId: string, options: Conten
     );
   }
 
+  // Related titles, more by the author, similar titles and more on the publisher, in the
+  // site's order. An item carries no subtitle, so a related title's relation goes in its name.
   const related = find(rows, (node) => Array.isArray(node["groups"]) && "collections" in node);
   for (const group of (related?.["groups"] ?? []) as {
     key?: string;
     label?: string;
-    items?: { manga?: Card }[];
+    items?: { manga?: Card; relation?: string }[];
   }[]) {
-    const items = (group.items ?? []).flatMap(({ manga }) =>
-      manga?.id && allows(manga, options.shown) ? [manga] : [],
+    const items = (group.items ?? []).filter(
+      (item): item is { manga: Card; relation?: string } =>
+        Boolean(item.manga?.id) && allows(item.manga!, options.shown),
     );
     if (items.length === 0) continue;
     sections.push(
@@ -479,11 +482,13 @@ export function parseContent(payload: string, contentId: string, options: Conten
         id: `related-${group.key ?? group.label}`,
         title: group.label ?? "Similar titles",
         hasMore: false,
-        items: items.map((manga) =>
+        items: items.map(({ manga, relation }) =>
           additionalInfo.highlights.item({
             type: AdditionalInfoType.Highlights,
             id: manga.id,
-            title: titleOf(manga, display),
+            title: relation
+              ? `${titleOf(manga, display)} (${titleCase(relation)})`
+              : titleOf(manga, display),
             cover: coverUrl(manga, display),
             contentRating: contentRatingOf(manga),
             webUrl: titleUrl(manga.id),
@@ -548,12 +553,18 @@ export function isBlocked(
   );
 }
 
-export type ChapterOptions = { blocked: ReadonlySet<string>; deduplicate: boolean };
+export type ChapterOptions = {
+  blocked: ReadonlySet<string>;
+  deduplicate: boolean;
+  /** Add each chapter's uploads that the site leaves out of its list, after the listed one. */
+  hidden: boolean;
+};
 
 /**
  * The list newest first, one row per group and chapter as the site lists it, in its own
  * reading order. Deduplicating keeps the upload the site shows first for each chapter, or
- * another group's when that one is blocked; unnumbered chapters all stay.
+ * another group's when that one is blocked; unnumbered chapters all stay. Hidden uploads
+ * follow the listed one they belong to.
  */
 export function parseChapters(response: ChaptersResponse, options: ChapterOptions): Chapter[] {
   const reset = response.numbersReset === true;
@@ -576,7 +587,22 @@ export function parseChapters(response: ChaptersResponse, options: ChapterOption
     }
   }
 
-  const placed = kept.map((entry) => {
+  // A hidden upload is known only by its id, so it borrows its chapter's number and label.
+  const listed = new Set((response.chapters ?? []).map((entry) => entry.id));
+  const hidden = new Set<string>();
+  const rows = options.hidden
+    ? kept.flatMap((entry) => [
+        entry,
+        ...(entry.also ?? [])
+          .filter((id) => !listed.has(id) && !hidden.has(id))
+          .map((id) => {
+            hidden.add(id);
+            return { ...entry, id, groups: [] };
+          }),
+      ])
+    : kept;
+
+  const placed = rows.map((entry) => {
     const number = Number.parseFloat(entry.number ?? "");
     return {
       entry,
@@ -605,7 +631,11 @@ export function parseChapters(response: ChaptersResponse, options: ChapterOption
         date: date ? new Date(date) : new Date(0),
         language: "en",
         webUrl: chapterUrl(entry.id),
-        ...(groups ? { provider: { id: groups.toLowerCase(), name: groups } } : {}),
+        ...(hidden.has(entry.id)
+          ? { provider: { id: "hidden", name: "Hidden Upload" } }
+          : groups
+            ? { provider: { id: groups.toLowerCase(), name: groups } }
+            : {}),
       };
     })
     .reverse();

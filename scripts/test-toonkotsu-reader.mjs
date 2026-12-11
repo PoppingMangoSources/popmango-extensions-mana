@@ -10,6 +10,9 @@ const bundle = fs.readFileSync(new URL("../dist/sources/Toonkotsu.mana", import.
 const TITLE = "wtest00001";
 const CHAPTER = `${TITLE}~x~abcdefghijkl~ch0001`;
 const HIDDEN = `${TITLE}~x~mnopqrstuvwx~ch0001`;
+const GONE = `${TITLE}~x~zzzzzzzzzzzz~ch0001`;
+/** Pages the hidden upload has; the listed one it belongs to has fewer. */
+const HIDDEN_PAGES = 7;
 const PLAIN = Buffer.from("RIFF0000WEBPVP8 plain page");
 const JPEG = Buffer.from("flattened jpeg");
 const SVG =
@@ -58,7 +61,7 @@ function pageGlobals(draws) {
   };
 }
 
-function load() {
+function load(settings = {}) {
   const bodies = new Map();
   const stats = { requests: [], gotos: [], draws: [] };
   let next = 0;
@@ -85,13 +88,24 @@ function load() {
           return reply(200, "", `https://toonkotsu.com/manga/${TITLE}`, "text/html");
         }
         if (url === `https://toonkotsu.com/api/chapters/${TITLE}`) {
-          return reply(200, { chapters: [{ id: CHAPTER, number: "1", pages: 3, groups: ["Group"] }] }, url);
+          const entry = { id: CHAPTER, number: "1", pages: 3, groups: ["Group"], also: [HIDDEN, GONE] };
+          return reply(200, { chapters: [entry] }, url);
         }
         // A text row runs straight into the next row, with no newline between them.
-        if (url.startsWith(`https://toonkotsu.com/read/${HIDDEN}`)) {
+        if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
           const text = "héllo";
-          const row = JSON.stringify(["$", "div", null, { chapter: { id: HIDDEN, pages: 2 } }]);
-          return reply(200, `1:T${Buffer.byteLength(text).toString(16)},${text}2:${row}\n`, url, "text/x-component");
+          const card = JSON.stringify({ id: TITLE, title: "Test Title", authors: ["Author"], cover: "c.jpg" });
+          return reply(200, `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n`, url, "text/x-component");
+        }
+        // A page that exists redirects to the image CDN, which refuses a HEAD; one past the
+        // end is refused by the image host itself.
+        for (const [id, pages] of [[HIDDEN, HIDDEN_PAGES], [GONE, 0]]) {
+          const page = new RegExp(`/api/page/${id}/data/(\\d+)$`).exec(url);
+          if (page) {
+            return Number(page[1]) < pages
+              ? reply(404, "", "https://cdn.test/p/signed", "text/plain")
+              : reply(404, { error: "missing" }, url);
+          }
         }
         if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
@@ -106,7 +120,7 @@ function load() {
   };
   const sandbox = {
     __manaHTTPBridge: bridge,
-    ObjectStore: new ManaStore(),
+    ObjectStore: new ManaStore(settings),
     SecureStore: new ManaStore(),
     console,
     setTimeout,
@@ -134,7 +148,11 @@ function load() {
   assert.ok(stats.requests.includes("https://toonkotsu.com/title/ktm04"), "an old id is resolved by the site");
 
   const hidden = await target.getChapterData(TITLE, HIDDEN);
-  assert.equal(hidden.pages.length, 2, "an upload the list leaves out states its pages on its reader page");
+  assert.equal(hidden.pages.length, HIDDEN_PAGES, "a hidden upload's pages are counted from the image host");
+  await assert.rejects(target.getChapterData(TITLE, GONE), /no longer on Toonkotsu/);
+
+  const content = await target.getContent(TITLE);
+  assert.equal(content.title, "Test Title", "the row after a text row is read");
 
   await assert.rejects(target.getChapterData(TITLE, "1487335"), /Refresh the chapter list/);
 }
@@ -167,4 +185,14 @@ function load() {
   );
 }
 
-console.log("Toonkotsu reader checks passed: old ids, page counts and sliced pages.");
+{
+  const listed = await load().target.getChapters(TITLE);
+  assert.deepEqual([...listed.map((chapter) => chapter.chapterId)], [CHAPTER]);
+  const all = await load({ "toonkotsu.hidden-uploads": true }).target.getChapters(TITLE);
+  // Newest first, so the hidden uploads come before the listed one they follow.
+  assert.deepEqual([...all.map((chapter) => chapter.chapterId)], [GONE, HIDDEN, CHAPTER]);
+  assert.equal(all[0].provider.name, "Hidden Upload");
+  assert.equal(all[0].title, "Ch. 1");
+}
+
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads and sliced pages.");

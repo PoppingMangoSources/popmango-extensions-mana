@@ -2,11 +2,47 @@
 
 import { HttpClient, RequestOrigin, type HttpResponse } from "@mana-app/types";
 
-import { base64ToBytes } from "../common/index.ts";
+import { base64ToBytes, hostOf } from "../common/index.ts";
 import { BASE_URL, IMAGE_URL } from "./model.ts";
 
 export function pageUrl(chapterId: string, index: number): string {
   return `${IMAGE_URL}/api/page/${encodeURIComponent(chapterId)}/data/${index}`;
+}
+
+/** No chapter runs this long; it bounds the search when the guess was too low. */
+const MOST_PAGES = 2000;
+
+/**
+ * How many pages an upload has, for one the site lists nowhere. A page that exists
+ * redirects to the image CDN, and one past the end is refused by the image host itself, so
+ * asking costs a header each. A hidden upload usually has as many pages as its chapter's
+ * listed one, so the first round asks around that; one with no first page is no longer
+ * stored. Each later round asks several pages at once, a round trip being the cost.
+ */
+export async function countPages(chapterId: string, guess: number): Promise<number> {
+  const exists = async (index: number) => {
+    const response = await pageClient().head(pageUrl(chapterId, index));
+    return !(response.status === 404 && hostOf(response.url) === hostOf(IMAGE_URL));
+  };
+  const start = Math.max(1, guess);
+  const [first, last, past] = await Promise.all([exists(0), exists(start - 1), exists(start)]);
+  if (!first) return 0;
+  if (last && !past) return start;
+
+  // The highest page known to exist and the lowest known not to.
+  let low = last ? start : 0;
+  let high = last ? MOST_PAGES : start - 1;
+  while (high - low > 1) {
+    const step = Math.max(1, Math.ceil((high - low) / 8));
+    const asked: number[] = [];
+    for (let index = low + step; index < high; index += step) asked.push(index);
+    const found = await Promise.all(asked.map(exists));
+    asked.forEach((index, position) => {
+      if (found[position]) low = Math.max(low, index);
+      else high = Math.min(high, index);
+    });
+  }
+  return low + 1;
 }
 
 type Element = {
