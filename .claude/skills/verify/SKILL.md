@@ -53,7 +53,7 @@ node .claude/skills/verify/drive-images.mjs <Name> --origin cover --count 9
 
 It sends the requests through the bundle's own transport with the app's image dispatch,
 prints when the server received each, the referer sent and whether what came back is an
-image. `--fragment` is the source's own key format (Toonkotsu's is shown); `--encrypt aes-ctr`
+image. `--fragment` is the source's own key format (a key and nonce are shown); `--encrypt aes-ctr`
 serves an AES-256-CTR body with an 8-byte nonce in the high half of the counter. Another
 cipher means editing the server half of the script.
 

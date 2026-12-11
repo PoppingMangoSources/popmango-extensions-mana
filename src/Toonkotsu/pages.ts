@@ -1,100 +1,114 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import {
-  Cipher,
-  HttpClient,
-  RequestOrigin,
-  type ChapterPage,
-  type CipherSpec,
-} from "@mana-app/types";
+import { HttpClient, RequestOrigin, type HttpResponse } from "@mana-app/types";
 
-import { base64ToBytes, resolveUrl } from "../common/index.ts";
-import { BASE_URL, READER_TIMEOUT, type SitePage } from "./model.ts";
+import { base64ToBytes } from "../common/index.ts";
+import { BASE_URL, IMAGE_URL } from "./model.ts";
+
+export function pageUrl(chapterId: string, index: number): string {
+  return `${IMAGE_URL}/api/page/${encodeURIComponent(chapterId)}/data/${index}`;
+}
+
+type Element = {
+  id: string;
+  tagName: string;
+  getAttribute(name: string): string | null;
+};
+
+/** The page's own globals, as `drawSlices` reaches them; this runtime has no DOM of its own. */
+type PageScope = {
+  DOMParser: new () => {
+    parseFromString(
+      text: string,
+      type: string,
+    ): {
+      documentElement: Element & { children: ArrayLike<Element> };
+      getElementsByTagName(name: string): ArrayLike<Element>;
+    };
+  };
+  Image: new () => { src: string; decode(): Promise<void> };
+  document: {
+    createElement(name: "canvas"): {
+      width: number;
+      height: number;
+      getContext(kind: "2d"): {
+        drawImage(image: unknown, x: number, y: number, width: number, height: number): void;
+      } | null;
+      toDataURL(type: string, quality: number): string;
+    };
+  };
+};
 
 /**
- * The chapter's pages: `chapter.pages`, where the site puts them.
+ * A tall page comes as an SVG of stacked image slices, which the app cannot decode. This
+ * paints them onto one canvas in the order the SVG does — the shifted `<use>` copies first,
+ * so they only show in the gaps between slices — and hands it back as JPEG.
  *
- * Only an answer without that list is searched, for the longest array of objects whose `src`
- * is a path. The answer carries other arrays with a `src` — `sources` names the groups, each
- * with a short id of its own — and a chapter with no more pages than it has groups would
- * otherwise be read as its group list.
+ * Runs inside the WebView through `evaluate`, so nothing outside this body is in scope.
  */
-export function pagesIn(body: unknown): SitePage[] {
-  const listed = (body as { chapter?: { pages?: unknown } } | null)?.chapter?.pages;
-  if (Array.isArray(listed)) return listed as SitePage[];
+export async function drawSlices(svg: string): Promise<string> {
+  const page = globalThis as unknown as PageScope;
+  const parsed = new page.DOMParser().parseFromString(svg, "image/svg+xml");
+  const root = parsed.documentElement;
+  const number = (element: Element, name: string) => Number(element.getAttribute(name)) || 0;
 
-  let found: SitePage[] = [];
-  const pending: unknown[] = [body];
-  while (pending.length > 0) {
-    const node = pending.pop();
-    if (typeof node !== "object" || node === null) continue;
-    if (Array.isArray(node)) {
-      const first = node[0] as SitePage | undefined;
-      if (first && typeof first === "object" && typeof first.src === "string") {
-        if (first.src.includes("/") && node.length > found.length) found = node as SitePage[];
-        continue;
-      }
-    }
-    for (const value of Object.values(node)) pending.push(value);
+  const slices = new Map<string, { element: Element; image: InstanceType<PageScope["Image"]> }>();
+  for (const element of Array.from(parsed.getElementsByTagName("image"))) {
+    const image = new page.Image();
+    image.src = element.getAttribute("href") ?? element.getAttribute("xlink:href") ?? "";
+    await image.decode();
+    slices.set(element.id, { element, image });
   }
-  return found;
+
+  const canvas = page.document.createElement("canvas");
+  canvas.width = number(root, "width");
+  canvas.height = number(root, "height");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This WebView has no canvas");
+  for (const element of Array.from(root.children)) {
+    const copy = element.tagName === "use";
+    const slice = slices.get(copy ? (element.getAttribute("href") ?? "").slice(1) : element.id);
+    if (!slice) continue;
+    const at = slice.element;
+    context.drawImage(
+      slice.image,
+      number(at, "x"),
+      number(at, "y") + (copy ? number(element, "y") : 0),
+      number(at, "width"),
+      number(at, "height"),
+    );
+  }
+  return canvas.toDataURL("image/jpeg", 0.92).replace(/^data:[^,]*,/, "");
 }
 
-/**
- * A page as the reader is handed it, with its keys carried in the fragment.
- *
- * The fragment never reaches the server, and it travels wherever the page URL does — into a
- * download that is fetched long after the chapter's own answer is gone. The runtime hands it
- * back to the page client as `request.fragmentParams`.
- */
-export function chapterPage(page: SitePage): ChapterPage | undefined {
-  if (!page.src) return undefined;
-  const url = resolveUrl(page.src, BASE_URL).split("#")[0]!;
-  if (page.k == null && page.n == null) return { url };
-
-  const keys = { k: page.k ?? "", n: page.n ?? "" };
-  // Checked once here, so a chapter with bad keys fails when it opens rather than page by page.
-  if (!pageCipher(keys)) throw new Error("Toonkotsu sent invalid page encryption metadata.");
-  return { url: `${url}#k=${encodeURIComponent(keys.k)}&n=${encodeURIComponent(keys.n)}` };
-}
-
-/** The cipher for a page whose URL carried valid keys, or undefined. */
-function pageCipher({ k, n }: Readonly<Record<string, string>>): CipherSpec | undefined {
-  if (!k || !n) return undefined;
+async function flatten(response: HttpResponse): Promise<HttpResponse> {
+  if (typeof WebViewPage === "undefined") {
+    throw new Error(
+      "This version of Mana cannot draw Toonkotsu's tall pages (no WebView support).",
+    );
+  }
+  const svg = await response.text();
+  const page = await WebViewPage.create({ timeout: 60 });
   try {
-    const nonce = base64ToBytes(n, true);
-    if (nonce.length < 8) return undefined;
-    // The site counts blocks in the low eight bytes of the counter and keeps its nonce in the
-    // high eight.
-    const counter = new Uint8Array(16);
-    counter.set(nonce.subarray(0, 8));
-    return Cipher.aesCtr({ key: base64ToBytes(k, true), counter, length: 64 });
-  } catch {
-    // Malformed Base64, or a key of the wrong length.
-    return undefined;
+    // A script-free document on the site's origin; the slices are data URIs and need nothing else.
+    await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
+    const jpeg = await page.evaluate(drawSlices, svg);
+    return response.withBody(base64ToBytes(jpeg), { contentType: "image/jpeg" });
+  } finally {
+    await page.close();
   }
 }
 
-let covers: HttpClient | undefined;
 let pages: HttpClient | undefined;
 
-/** Covers come from the site's own CDN unencrypted and only need its referer. */
-export function coverClient(): HttpClient {
-  covers ??= new HttpClient().addHeader("Referer", `${BASE_URL}/`);
-  return covers;
-}
-
-/**
- * Each page's keys arrive in its URL fragment; the host decrypts the body natively.
- */
+/** Pages are plain images, except the tall ones the site slices. */
 export function pageClient(): HttpClient {
-  pages ??= new HttpClient()
-    .setTimeoutMs(READER_TIMEOUT * 1000)
-    .addHeader("Referer", `${BASE_URL}/`)
-    .addResponseInterceptor(async (response, context) => {
-      if (context.origin !== RequestOrigin.Page || !response.ok) return response;
-      const cipher = pageCipher(response.request.fragmentParams);
-      return cipher ? response.decrypt(cipher) : response;
-    });
+  pages ??= new HttpClient().addResponseInterceptor((response, context) =>
+    context.origin === RequestOrigin.Page &&
+    response.ok &&
+    /svg/i.test(response.headers.get("content-type") ?? "")
+      ? flatten(response)
+      : response,
+  );
   return pages;
 }

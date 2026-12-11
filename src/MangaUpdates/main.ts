@@ -44,6 +44,7 @@ import {
 import {
   FilterReader,
   buildSearchForm,
+  mangaUpdatesId,
   pageOf,
   resolveSortId,
   sectionById,
@@ -90,7 +91,7 @@ import {
 const info: SourceInfo = {
   id: "mangaupdates",
   name: "MangaUpdates",
-  version: "1.2.2",
+  version: "1.2.3",
   description: "Track your reading against mangaupdates.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -527,7 +528,7 @@ class MangaUpdatesTracker
   }
 
   async handleURL(url: string): Promise<DeepLinkContext | null> {
-    const contentId = seriesIdFromUrl(url);
+    const contentId = mangaUpdatesId(url);
     if (!contentId) return null;
 
     try {
@@ -776,27 +777,6 @@ function seriesId(id: string): number {
   // Strict, because `parseInt` would read the base36 id in a site URL as its first digits.
   if (!/^\d+$/.test(id.trim())) throw new Error(`Not a MangaUpdates series id: ${id}`);
   return Number.parseInt(id.trim(), 10);
-}
-
-/**
- * The site's own links carry the id two ways: the old query form spells it out, and the
- * current path form encodes it in base36. The API only ever takes the number.
- */
-export function seriesIdFromUrl(url: string): string {
-  const legacy = /\/series\.html\?(?:[^#]*&)?id=(\d+)/i.exec(url)?.[1];
-  if (legacy) return legacy;
-
-  // The segment has to end where the path does, or a hyphenated word would be read as
-  // an id by its first half.
-  const slug = /\/series\/([0-9a-z]+)(?:[/?#]|$)/i.exec(url)?.[1];
-  if (!slug) return "";
-  if (/^\d+$/.test(slug)) return slug;
-
-  const decoded = Number.parseInt(slug, 36);
-  // Round-tripping rules out a slug that merely starts with base36 characters. A word
-  // that survives it still reaches the API, which answers for an id that does not exist.
-  if (!Number.isSafeInteger(decoded) || decoded.toString(36) !== slug.toLowerCase()) return "";
-  return String(decoded);
 }
 
 function numberOf(value: unknown): number | undefined {

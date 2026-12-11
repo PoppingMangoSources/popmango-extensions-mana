@@ -53,7 +53,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaUpdates (current: v1.2.2)
+## MangaUpdates (current: v1.2.3)
+
+### Changed
+
+- Reads a series link through the decoder the sources share, with no change to what it finds.
+
+## MangaUpdates (v1.2.2)
 
 ### Fixed
 
@@ -139,7 +145,20 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.8)
+## Toonkotsu (current: v1.2.9)
+
+### Changed
+
+- Works with the redesigned site again: home, search, titles, chapters and reading all use its new API.
+- The home page carries the site's own rows: Most Popular This Week, Top Rated of All Time, Most Popular by genre and on a platform, The Best of the year, Latest Titles, Most Read of All Time, New and Popular Right Now, Recently Added, Most Viewed in 90 Days, Finished and Loved, Short Reads, Updated This Week, Long and Finished, and Little Known, Well Rated.
+- Settings choose the Most Popular period, the genre and platform rows (rotating daily by default), the year for The Best of, and the Most Read period.
+- Settings gain English or native titles, English or original covers, spoiler tags, and a Blocked and Hidden section for tags, publishers, scanlation groups and the site's detailed tags. A search can ask for any of them anyway.
+- Search gains the site's detailed tags, tag weight, minimum rating, chapter count, year, update and added dates, starting letter, author and publisher.
+- Tall pages the site sends in slices are drawn into one image.
+- Titles saved before the redesign open under their new ids; refresh a title's chapter list to read it.
+- The upload size, best upload per group and smallest upload settings are gone, since the site no longer lists sizes or several uploads per group.
+
+## Toonkotsu (v1.2.8)
 
 ### Fixed
 

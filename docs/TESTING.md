@@ -105,7 +105,7 @@ is verified twice — once with its comic probe, once with `--probe` naming a no
 
 | Command | What it covers |
 | :------ | :------------- |
-| `bun run test:toonkotsu` | Toonkotsu's request signing and page decryption, native and fallback, on fixed inputs |
+| `bun run test:toonkotsu` | Toonkotsu's old-id redirects, page counts, and sliced pages painted into one image |
 | `bun run test:xcomic` | XCOMIC's merged chapter list — one team's repeated imports, Editions To Include, grouping — and which edition a link opens |
 
 A source whose reader carries crypto or a token dance earns a test like it: fixed inputs,

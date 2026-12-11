@@ -319,8 +319,8 @@ of it imports cheerio — cleaning a site's markup stays in that source's parser
 
 ## `src/common/aes.ts` — hashing
 
-The host decrypts natively but does not hash, so this file carries `sha256(data)` and
-`hmacSha256(key, message)` on `crypto-js` — Toonkotsu signs its requests with them.
+The host decrypts natively but does not hash, so this file carries `sha256(data)` on
+`crypto-js` — MangaDex derives its sign-in challenge with it.
 
 Decryption belongs to the host's ciphers (`Cipher`, `Crypto.decrypt`, `response.decrypt`;
 see `platform.md`). The `aesCbcDecrypt(ciphertext, key, iv, padding)` here predates them,

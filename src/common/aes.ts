@@ -88,8 +88,3 @@ export function aesCbcDecrypt(
 export function sha256(data: Uint8Array): Uint8Array {
   return toBytes(CryptoJS.SHA256(toWordArray(data)));
 }
-
-/** HMAC-SHA-256, as a request-signing scheme asks for it. */
-export function hmacSha256(key: Uint8Array, message: Uint8Array): Uint8Array {
-  return toBytes(CryptoJS.HmacSHA256(toWordArray(message), toWordArray(key)));
-}

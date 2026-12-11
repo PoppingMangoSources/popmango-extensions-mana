@@ -56,9 +56,9 @@ they mean in practice:
 
 ## 4. Prove it
 
-- A test with fixed inputs and known outputs for the crypto, like
-  `scripts/test-toonkotsu-reader.mjs` — the harness runs Node's ciphers in place of the
-  host's, so it proves the parameters, not the app.
+- A test with fixed inputs and known outputs, like `scripts/test-toonkotsu-reader.mjs`,
+  which paints a sliced page through a stand-in WebView. The harness runs Node's ciphers in
+  place of the host's, so a crypto test proves the parameters, not the app.
 - `bun run verify <Name>` fetches one page through the transport.
 - On a device: the first and last page of a chapter, a download read offline, and a cover in
   the library after a restart.

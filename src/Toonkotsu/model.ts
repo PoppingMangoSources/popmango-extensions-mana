@@ -3,270 +3,392 @@
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
 import type { PageSectionSpec } from "../common/index.ts";
+import { DETAILED_TAG_KINDS } from "./detailed-tags.ts";
 
 export const BASE_URL = "https://toonkotsu.com";
+/** Covers and pages are served from here, as the site's own pages ask for them. */
+export const IMAGE_URL = "https://img.toonkotsu.com";
 
-/** What the site's own browse asks for, so a page here is a page there. */
-export const PAGE_SIZE = 42;
+/** What browse answers with per page, so a page here is a page there. */
+export const PAGE_SIZE = 36;
 
-export const READER_TIMEOUT = 180;
+/** Tags and publishers change rarely, and the search form and settings both read them. */
+export const LISTS_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Distinct titles a page of Latest Updates is filled to.
- *
- * The feed lists every release, and a series uploaded whole fills a page of it with one
- * title — which a feed showing each title once draws as a single row.
- */
-export const LATEST_PAGE_TITLES = 12;
-
-/** The most of the site's own pages one page of Latest Updates reads to get there. */
-export const LATEST_PAGE_READS = 4;
-
-/** How often a read the site calls a momentary limit is asked again, as its own reader does. */
-export const TRANSIENT_RETRIES = 2;
-
-/** The longest the site's own reader waits out a momentary limit, in seconds. */
-export const TRANSIENT_WAIT_LIMIT = 10;
-
-/** How long the site's reader is given to pass its human check without a tap, in seconds. */
-export const HUMAN_CHECK_SECONDS = 20;
-
-/**
- * The range the publication-year steppers run over.
- *
- * Nothing on the site predates the earliest, and a year at either bound is read as "not
- * asked for" — a stepper has no empty state, so its bound has to be one.
- */
 export const EARLIEST_YEAR = 1900;
 
-export function latestYear(): number {
-  return new Date().getFullYear() + 1;
+export function currentYear(): number {
+  return new Date().getFullYear();
 }
 
 export const FilterID = {
+  Genres: "genre",
+  Formats: "format",
+  Themes: "theme",
   Content: "content",
-  Genres: "genres",
-  Themes: "themes",
-  Cast: "cast",
-  Setting: "setting",
-  Format: "format",
-  IncludeMode: "include_mode",
-  ExcludeMode: "exclude_mode",
-  Demographics: "demographics",
+  TagMode: "tag_mode",
+  Weight: "weight",
+  Spoilers: "spoilers",
   Statuses: "statuses",
-  Languages: "languages",
   ContentRatings: "content_ratings",
-  Author: "author",
-  YearFrom: "year_from",
-  YearTo: "year_to",
+  Types: "types",
+  Demographics: "demographics",
+  Score: "score",
   ChaptersMin: "chapters_min",
   ChaptersMax: "chapters_max",
-  HasChapters: "has_chapters",
+  YearFrom: "year_from",
+  YearTo: "year_to",
+  Updated: "updated",
+  Added: "added",
+  Author: "author",
+  Publisher: "publisher",
+  Letter: "letter",
 } as const;
 
+export function detailedFilterId(kind: number): string {
+  return `detailed_${kind}`;
+}
+
 export const PreferenceID = {
-  ReaderLoader: "reader-loader",
   ContentRatings: "content-ratings",
   Types: "types",
-  HiddenTags: "hidden-tags",
-  HiddenGroups: "hidden-groups",
+  TitleLanguage: "title-language",
+  CoverEdition: "cover-edition",
+  ShowSpoilerTags: "show-spoiler-tags",
   DeduplicateChapters: "deduplicate-chapters",
-  ShowUploadSize: "show-upload-size",
-  BestUploadPerGroup: "best-upload-per-group",
-  SmallestUpload: "smallest-upload",
+  // Kept from when this was a text field of hidden groups, so the list carries over.
+  BlockedGroups: "hidden-groups",
+  BlockedPublishers: "blocked-publishers",
+  PopularPeriod: "popular-period",
+  GenreSpotlight: "genre-spotlight",
+  PublisherSpotlight: "publisher-spotlight",
+  BestOfYear: "best-of-year",
+  MostReadPeriod: "most-read-period",
   SectionPrefix: "section",
 } as const;
 
-/** The site's own sort names, as its search menu keys them. */
+export function blockedTagsKey(group: string): string {
+  return `blocked-tags-${group}`;
+}
+
+export function blockedDetailedKey(kind: number): string {
+  return `blocked-detailed-${kind}`;
+}
+
+export function sectionPreferenceKey(sectionId: string): string {
+  return `${PreferenceID.SectionPrefix}-${sectionId}`;
+}
+
+/** The site's tag groups, by their `/api/tags` group id, in the order its filter lists them. */
+export const TAG_GROUPS: readonly { id: string; title: string }[] = [
+  { id: FilterID.Genres, title: "Genres" },
+  { id: FilterID.Formats, title: "Formats" },
+  { id: FilterID.Themes, title: "Themes" },
+  { id: FilterID.Content, title: "Content" },
+];
+
 export const SortID = {
-  CreatedAt: "createdAt",
-  UpdatedAt: "updatedAt",
-  LastUploadedChapterAt: "lastUploadedChapterAt",
   Relevance: "relevance",
+  Follows: "follows",
+  Rating: "rating",
+  Updated: "updated",
+  Added: "added",
   Title: "title",
   Year: "year",
-  Rating: "rating",
-  Views: "views",
-  Follows: "follows",
-  Chapters: "chapters",
 } as const;
 
-/**
- * What the catalogue is asked for under each name — the site's own table, so its menu and
- * this one pick the same list.
- *
- * The site offers ten names for eight orders: Updated and Uploaded Date are one order, and
- * View and Follow Count are another. Picking the other name of a pair gives the same list
- * there too, so neither is a mistake to correct here.
- */
-export const SORT_VALUES: Record<string, string> = {
-  [SortID.CreatedAt]: "new",
-  [SortID.UpdatedAt]: "latest",
-  [SortID.LastUploadedChapterAt]: "latest",
-  [SortID.Relevance]: "relevance",
-  [SortID.Title]: "title",
-  [SortID.Year]: "year",
-  [SortID.Rating]: "score",
-  [SortID.Views]: "popular",
-  [SortID.Follows]: "popular",
-  [SortID.Chapters]: "chapters",
-};
-
-/**
- * The site's menu, in its order and under its names, each with the direction its own Order
- * menu sets — newest, biggest and best first, and a title from A.
- *
- * `defaultAscending` is ascending when left out, so every descending sort has to say so.
- * Best Match ranks against a typed word and has no direction, so it is not the default: a
- * reader who opens search without typing gets the site's own Uploaded Date instead.
- */
+/** The site's order menu, under its names. Best Match needs typed words to rank against. */
 export const SORT_OPTIONS: SortOption[] = [
-  { id: SortID.CreatedAt, title: "Created Date", isOrderable: true, defaultAscending: false },
-  { id: SortID.UpdatedAt, title: "Updated Date", isOrderable: true, defaultAscending: false },
-  {
-    id: SortID.LastUploadedChapterAt,
-    title: "Uploaded Date",
-    isOrderable: true,
-    defaultAscending: false,
-  },
-  // The default, so a typed search is ranked by how well titles match it, as the site ranks
-  // one. With nothing typed there is nothing to match, and search falls back to the site's
-  // own Uploaded Date.
   { id: SortID.Relevance, title: "Best Match", isDefault: true },
+  { id: SortID.Follows, title: "Most Read", isOrderable: true, defaultAscending: false },
+  { id: SortID.Rating, title: "Top Rated", isOrderable: true, defaultAscending: false },
+  { id: SortID.Updated, title: "Latest Chapter", isOrderable: true, defaultAscending: false },
+  { id: SortID.Added, title: "Recently Added", isOrderable: true, defaultAscending: false },
   { id: SortID.Title, title: "Title", isOrderable: true, defaultAscending: true },
   { id: SortID.Year, title: "Year", isOrderable: true, defaultAscending: false },
-  { id: SortID.Rating, title: "Rating", isOrderable: true, defaultAscending: false },
-  { id: SortID.Views, title: "View Count", isOrderable: true, defaultAscending: false },
-  { id: SortID.Follows, title: "Follow Count", isOrderable: true, defaultAscending: false },
-  { id: SortID.Chapters, title: "Chapter Count", isOrderable: true, defaultAscending: false },
 ];
 
 export const SectionID = {
-  MostDiscussed: "most-discussed",
-  MostRead: "most-read",
-  Trending: "trending",
-  HiddenGems: "hidden-gems",
+  Popular: "popular",
+  Rated: "rated",
+  Genre: "genre",
+  Publisher: "publisher",
+  Best: "best",
   Latest: "latest",
-  BingeWorthy: "binge-worthy",
-  RecentlyAdded: "recently-added",
-  ThisSeason: "this-season",
+  Followed: "followed",
+  Fresh: "fresh",
+  Added: "added",
+  Views: "views90",
   Completed: "completed",
-  MostViewed: "most-viewed",
-  RisingArrivals: "rising-arrivals",
-  SchoolLife: "school-life",
-  MahouShoujo: "mahou-shoujo",
-  ShortReads: "short-reads",
-  MostSaved: "most-saved",
+  Short: "short",
+  Week: "week",
+  Binge: "binge",
+  Gems: "gems",
 } as const;
 
+/**
+ * The home rows. The titles of the rows a setting changes are filled in when the page is
+ * built; the ones here name them in the settings.
+ */
 export const DISCOVER_SECTIONS: PageSectionSpec[] = [
   {
-    id: SectionID.MostViewed,
-    title: "Most Viewed",
-    subtitle: "The catalogue's most-viewed titles",
+    id: SectionID.Popular,
+    title: "Most Popular",
     style: SectionStyle.SimpleHeroPaged,
     viewMore: false,
   },
   {
-    id: SectionID.Trending,
-    title: "Trending",
-    subtitle: "What is gaining momentum with readers",
+    id: SectionID.Rated,
+    title: "Top Rated of All Time",
+    subtitle: "The best rated titles of all",
     style: SectionStyle.DetailedDoubleRowPaged,
-    viewMore: true,
   },
   {
-    id: SectionID.HiddenGems,
-    title: "Hidden Gems",
-    subtitle: "Highly rated finds with fewer readers",
-    style: SectionStyle.SimpleSingleRow,
-    viewMore: true,
+    id: SectionID.Genre,
+    title: "Most Popular by Genre",
+    style: SectionStyle.DetailedTripleRowPaged,
   },
   {
-    id: SectionID.RisingArrivals,
-    title: "Rising Arrivals",
-    subtitle: "New series gaining readers fast",
+    id: SectionID.Publisher,
+    title: "Most Popular on a Platform",
     style: SectionStyle.SimpleSingleRow,
-    viewMore: true,
   },
   {
-    id: SectionID.MostDiscussed,
-    title: "Most Discussed",
-    subtitle: "The titles readers talk about most",
+    id: SectionID.Best,
+    title: "The Best of the Year",
     style: SectionStyle.SimpleSingleRow,
-    viewMore: false,
   },
   {
     id: SectionID.Latest,
-    title: "Latest Updates",
-    subtitle: "Fresh chapter uploads as they arrive",
+    title: "Latest Titles",
+    subtitle: "The newest chapters",
     style: SectionStyle.DetailedVerticalListGrouped,
-    viewMore: true,
   },
   {
-    id: SectionID.BingeWorthy,
-    title: "Binge-Worthy",
-    subtitle: "Long, well-rated runs to settle into",
-    style: SectionStyle.SimpleSingleRow,
-    viewMore: true,
-  },
-  {
-    id: SectionID.MostRead,
+    id: SectionID.Followed,
     title: "Most Read",
-    subtitle: "The titles readers open most",
     style: SectionStyle.SimpleSingleRow,
-    viewMore: false,
   },
   {
-    id: SectionID.RecentlyAdded,
+    id: SectionID.Fresh,
+    title: "New and Popular Right Now",
+    subtitle: "The most read titles of the last month",
+    style: SectionStyle.SimpleSingleRow,
+  },
+  {
+    id: SectionID.Added,
     title: "Recently Added",
-    subtitle: "The newest titles the site has picked up",
+    subtitle: "Titles that are new to the catalogue",
     style: SectionStyle.SimpleSingleRow,
-    viewMore: true,
   },
   {
-    id: SectionID.SchoolLife,
-    title: "School Life Spotlight",
-    subtitle: "The best-rated school stories",
+    id: SectionID.Views,
+    title: "Most Viewed in 90 Days",
+    subtitle: "The titles opened most on the site in the last 90 days",
     style: SectionStyle.DetailedTripleRowPaged,
-    viewMore: true,
-  },
-  {
-    id: SectionID.MostSaved,
-    title: "Most Saved",
-    subtitle: "The titles the most readers keep in their library",
-    style: SectionStyle.SimpleDoubleRow,
-    viewMore: false,
-  },
-  {
-    id: SectionID.ShortReads,
-    title: "Short Reads",
-    subtitle: "Well-rated stories you can finish in a sitting",
-    style: SectionStyle.SimpleDoubleRow,
-    viewMore: true,
-  },
-  {
-    id: SectionID.MahouShoujo,
-    title: "Mahou Shoujo Spotlight",
-    subtitle: "Popular magical girl stories",
-    style: SectionStyle.DetailedTripleRowPaged,
-    viewMore: true,
-  },
-  {
-    id: SectionID.ThisSeason,
-    title: "This Season",
-    subtitle: "The catalogue's seasonal picks",
-    style: SectionStyle.SimpleSingleRow,
     viewMore: false,
   },
   {
     id: SectionID.Completed,
-    title: "Completed",
-    subtitle: "Finished stories to read from start to end",
+    title: "Finished and Loved",
+    subtitle: "Completed series with the best ratings",
+    style: SectionStyle.SimpleDoubleRow,
+  },
+  {
+    id: SectionID.Short,
+    title: "Short Reads",
+    subtitle: "Finished in 30 chapters or fewer, best rated first",
+    style: SectionStyle.SimpleDoubleRow,
+  },
+  {
+    id: SectionID.Week,
+    title: "Updated This Week",
+    subtitle: "A new chapter in the last 7 days",
+    style: SectionStyle.DetailedTripleRowPaged,
+  },
+  {
+    id: SectionID.Binge,
+    title: "Long and Finished",
+    subtitle: "Completed series of 100 chapters or more",
     style: SectionStyle.SimpleSingleRow,
-    viewMore: true,
+  },
+  {
+    id: SectionID.Gems,
+    title: "Little Known, Well Rated",
+    subtitle: "Rated 8 or more, the fewest reads first",
+    style: SectionStyle.SimpleSingleRow,
   },
 ];
 
+export const POPULAR_PERIODS: readonly (Option & { words: string })[] = [
+  { id: "day", title: "Today", words: "Today" },
+  { id: "week", title: "This Week", words: "This Week" },
+  { id: "month", title: "This Month", words: "This Month" },
+  { id: "all", title: "All Time", words: "of All Time" },
+];
+
+export const MOST_READ_PERIODS: readonly (Option & { words: string })[] = [
+  { id: "all", title: "All Time", words: "of All Time" },
+  { id: "this", title: "This Year", words: "This Year" },
+  { id: "last", title: "Last Year", words: "Last Year" },
+];
+
+/** A year setting's choice as a year: this one, the last, or one named outright. */
+export function yearOf(choice: string): number {
+  if (choice === "this") return currentYear();
+  if (choice === "last") return currentYear() - 1;
+  return Number.parseInt(choice, 10) || currentYear();
+}
+
+export function bestOfYearOptions(): Option[] {
+  const years: Option[] = [];
+  for (let year = currentYear() - 2; year >= 1990; year--) {
+    years.push({ id: String(year), title: String(year) });
+  }
+  return [{ id: "this", title: "This Year" }, { id: "last", title: "Last Year" }, ...years];
+}
+
+export const ROTATE = "rotate";
+
+/** The genre row's choices, as the site's own row offers them. */
+export const GENRE_CHOICES: readonly Option[] = [
+  "Action",
+  "Adventure",
+  "Award Winning",
+  "Comedy",
+  "Drama",
+  "Ecchi",
+  "Fantasy",
+  "Gender Bender",
+  "Gourmet",
+  "Historical",
+  "Horror",
+  "Mahou Shoujo",
+  "Martial Arts",
+  "Mecha",
+  "Mystery",
+  "Psychological",
+  "Romance",
+  "School Life",
+  "Sci-Fi",
+  "Shoujo Ai",
+  "Shounen Ai",
+  "Slice Of Life",
+  "Supernatural",
+  "Suspense",
+  "Thriller",
+  "Tragedy",
+  "Yaoi",
+  "Yuri",
+  "Apocalypse",
+  "Arranged Marriage",
+  "Boys Love",
+  "Childhood Friends",
+  "Crime",
+  "Cultivation",
+  "Demons",
+  "Dungeons",
+  "Female Protagonist",
+  "Food & Cooking",
+  "Gag Comedy",
+  "Game Elements",
+  "Girls Love",
+  "Harem",
+  "Isekai",
+  "Iyashikei",
+  "Magic",
+  "Military",
+  "Monsters",
+  "Murim",
+  "Music",
+  "Office Romance",
+  "Overpowered Protagonist",
+  "Regression",
+  "Reincarnation",
+  "Revenge",
+  "Reverse Harem",
+  "Sports",
+  "Superpowers",
+  "Survival",
+  "Time Travel",
+  "Transmigration",
+  "Vampires",
+  "Video Games",
+  "Villainess",
+  "Weak to Strong",
+  "Zombies",
+].map((name) => ({ id: name, title: name === "Slice Of Life" ? "Slice of Life" : name }));
+
+/** The genres a rotating row picks from, a day at a time. */
+export const ROTATING_GENRES: readonly string[] = [
+  "Action",
+  "Revenge",
+  "Romance",
+  "Fantasy",
+  "Isekai",
+  "Comedy",
+  "Martial Arts",
+  "Drama",
+  "Mystery",
+  "Horror",
+  "Sci-Fi",
+  "Slice Of Life",
+  "Sports",
+  "Thriller",
+  "Reincarnation",
+];
+
+/** The platform row's choices, as the site's own row offers them: the publisher it asks for, and its label. */
+export const PLATFORMS: readonly Option[] = [
+  ["Tapas", "Tapas"],
+  ["INKR", "INKR Comics"],
+  ["WEBTOON", "Webtoon"],
+  ["WebComics", "WebComics"],
+  ["MANGA Plus", "MANGA Plus"],
+  ["Pocket Comics", "Pocket Comics"],
+  ["Manta", "Manta"],
+  ["Manga Planet", "Manga Planet"],
+  ["Manga UP!", "Manga Up!"],
+  ["Lezhin", "Lezhin"],
+  ["Comikey", "Comikey"],
+  ["Kodansha", "Kodansha Comics"],
+  ["VIZ", "VIZ Media"],
+  ["Toomics", "Toomics"],
+  ["Seven Seas", "Seven Seas Entertainment"],
+  ["Yen Press", "Yen Press"],
+  ["Tappytoon", "Tappytoon"],
+  ["Daycomics", "Daycomics"],
+  ["DLsite", "DLsite"],
+  ["Marvel", "Marvel Comics"],
+  ["Image", "Image Comics"],
+  ["DC", "DC Comics"],
+  ["Dark Horse", "Dark Horse Comics"],
+  ["IDW", "IDW Publishing"],
+  ["Mad Cave", "Mad Cave Studios"],
+  ["TOKYOPOP", "TOKYOPOP"],
+  ["K MANGA", "K MANGA"],
+  ["Alpha Manga", "Alpha Manga"],
+  ["J-Novel Club", "J-Novel Club"],
+  ["Dynamite", "Dynamite Entertainment"],
+  ["FAKKU", "FAKKU"],
+  ["BOOM!", "Boom! Studios"],
+  ["Renta!", "Renta!"],
+  ["Oni Press", "Oni Press"],
+  ["DENPA", "DENPA BOOKS"],
+  ["MangaPlaza", "MangaPlaza"],
+  ["Irodori", "Irodori Comics"],
+  ["Crunchyroll", "Crunchyroll"],
+  ["Ignition", "Ignition Press"],
+  ["One Peace", "One Peace Books"],
+  ["SuBLime", "SuBLime"],
+  ["Animate", "Animate International"],
+  ["Coolmic", "Coolmic"],
+].map(([title, publisher]) => ({ id: publisher!, title: title! }));
+
+/** The first platforms in the site's order, which a rotating row picks from. */
+export const ROTATING_PLATFORM_COUNT = 15;
+
+/** The site's four ratings; cards flag the last two alike as adult. */
 export const CONTENT_RATING_OPTIONS: Option[] = [
   { id: "safe", title: "Safe" },
   { id: "suggestive", title: "Suggestive" },
@@ -274,22 +396,12 @@ export const CONTENT_RATING_OPTIONS: Option[] = [
   { id: "pornographic", title: "Pornographic" },
 ];
 
-export const DEFAULT_CONTENT_RATINGS = ["safe", "suggestive", "erotica"];
-
-/** The catalogue files a series by its original language; these are the types it makes. */
-export const TYPE_OPTIONS: (Option & { languages: string[] })[] = [
-  { id: "manga", title: "Manga", languages: ["ja", "ja-ro"] },
-  { id: "manhwa", title: "Manhwa", languages: ["ko", "ko-ro"] },
-  { id: "manhua", title: "Manhua", languages: ["zh", "zh-hk", "zh-ro"] },
-  { id: "oel", title: "OEL", languages: ["en"] },
-  { id: "other", title: "Other", languages: ["xx"] },
-];
-
-export const COUNTRY_OPTIONS: Option[] = [
-  { id: "ja", title: "Japan" },
-  { id: "ko", title: "Korea" },
-  { id: "zh", title: "China" },
-  { id: "en", title: "Western" },
+/** The site files a title by its original language; the ids are those saved before it did. */
+export const TYPE_OPTIONS: readonly (Option & { origin: string; kind: string })[] = [
+  { id: "manga", title: "Manga", origin: "ja", kind: "Manga" },
+  { id: "manhwa", title: "Manhwa", origin: "ko", kind: "Manhwa" },
+  { id: "manhua", title: "Manhua", origin: "zh", kind: "Manhua" },
+  { id: "oel", title: "Comics", origin: "en", kind: "Comic" },
 ];
 
 export const DEMOGRAPHIC_OPTIONS: Option[] = [
@@ -300,223 +412,142 @@ export const DEMOGRAPHIC_OPTIONS: Option[] = [
   { id: "none", title: "None" },
 ];
 
-/** The site spells two of these differently in its filter than in its own prose. */
-export const STATUS_OPTIONS: (Option & { value: string })[] = [
-  { id: "ongoing", title: "Ongoing", value: "Ongoing" },
-  { id: "completed", title: "Completed", value: "Complete" },
-  { id: "hiatus", title: "Hiatus", value: "Hiatus" },
-  { id: "cancelled", title: "Cancelled", value: "Canceled" },
+export const STATUS_OPTIONS: Option[] = [
+  { id: "ongoing", title: "Ongoing" },
+  { id: "completed", title: "Completed" },
+  { id: "hiatus", title: "On Hiatus" },
+  { id: "cancelled", title: "Cancelled" },
 ];
 
-export const MATCH_MODE_OPTIONS: Option[] = [
-  { id: "all", title: "AND" },
-  { id: "any", title: "OR" },
+export const TAG_MODE_OPTIONS: Option[] = [
+  { id: "all", title: "All Tags" },
+  { id: "any", title: "Any Tag" },
 ];
 
-/**
- * Tags the site keeps out of its own genre list: the demographics have a filter of their
- * own, and the rest it never offers for browsing.
- */
-export const UNLISTED_TAGS = new Set([
-  "Shounen",
-  "Shoujo",
-  "Seinen",
-  "Josei",
-  "Lolicon",
-  "Shotacon",
-  "Other",
-]);
-
-export const DEMOGRAPHIC_TAGS = new Set(["Shounen", "Shoujo", "Seinen", "Josei"]);
-
-export const CONTENT_TAGS = new Set(["Ecchi", "Mature", "Smut", "Adult", "Hentai"]);
-export const THEME_TAGS = new Set([
-  "School Life",
-  "Martial Arts",
-  "Harem",
-  "Isekai",
-  "Gender Bender",
-  "Mecha",
-  "Supernatural",
-  "Historical",
-]);
-
-/** The site's picker merges catalogue categories into Theme. */
-export const TAG_GROUPS: { id: string; title: string }[] = [
-  { id: FilterID.Content, title: "Content" },
-  { id: FilterID.Format, title: "Format" },
-  { id: FilterID.Genres, title: "Genre" },
-  { id: FilterID.Themes, title: "Theme" },
+export const WEIGHT_OPTIONS: Option[] = [
+  { id: "", title: "Any" },
+  { id: "0", title: "Defining Only" },
+  { id: "1", title: "Core and Up" },
+  { id: "2", title: "Recurrent and Up" },
 ];
 
-export const STATUS_NAMES: Record<string, string> = {
-  Complete: "Completed",
-  Canceled: "Cancelled",
-};
+export const SCORE_OPTIONS: Option[] = [
+  { id: "", title: "Any" },
+  ...[6, 7, 8, 9].map((score) => ({ id: String(score), title: `${score}+` })),
+];
 
-/** The facet list changes rarely, and every filter form and home row reads it. */
-export const FACETS_LIFETIME_MS = 24 * 60 * 60 * 1000;
+export const UPDATED_OPTIONS: Option[] = [
+  { id: "", title: "Any Time" },
+  { id: "1", title: "Today" },
+  { id: "7", title: "This Week" },
+  { id: "30", title: "This Month" },
+  { id: "90", title: "The Last 3 Months" },
+  { id: "365", title: "This Year" },
+];
 
-export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean | number> & {
-  [PreferenceID.ReaderLoader]: string;
-} = {
-  [PreferenceID.ReaderLoader]: "",
-  [PreferenceID.ContentRatings]: DEFAULT_CONTENT_RATINGS,
+export const ADDED_OPTIONS: Option[] = [
+  { id: "", title: "Any Time" },
+  { id: "7", title: "This Week" },
+  { id: "30", title: "This Month" },
+  { id: "90", title: "The Last 3 Months" },
+];
+
+export const LETTER_OPTIONS: Option[] = [
+  { id: "", title: "Any" },
+  // The site asks for titles starting with anything but a letter as `0`.
+  { id: "0", title: "#" },
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => ({ id: letter, title: letter })),
+];
+
+export const TITLE_LANGUAGE_OPTIONS: Option[] = [
+  { id: "english", title: "English" },
+  { id: "native", title: "Native" },
+];
+
+export const COVER_EDITION_OPTIONS: Option[] = [
+  { id: "english", title: "English" },
+  { id: "original", title: "Original" },
+];
+
+export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = {
+  [PreferenceID.ContentRatings]: ["safe", "suggestive"],
   [PreferenceID.Types]: TYPE_OPTIONS.map((option) => option.id),
-  [PreferenceID.HiddenTags]: [] as string[],
-  [PreferenceID.HiddenGroups]: "",
+  [PreferenceID.TitleLanguage]: "english",
+  [PreferenceID.CoverEdition]: "english",
+  [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
-  [PreferenceID.ShowUploadSize]: true,
-  [PreferenceID.BestUploadPerGroup]: true,
-  [PreferenceID.SmallestUpload]: false,
+  [PreferenceID.BlockedGroups]: "",
+  [PreferenceID.BlockedPublishers]: [] as string[],
+  [PreferenceID.PopularPeriod]: "week",
+  [PreferenceID.GenreSpotlight]: ROTATE,
+  [PreferenceID.PublisherSpotlight]: ROTATE,
+  [PreferenceID.BestOfYear]: "this",
+  [PreferenceID.MostReadPeriod]: "all",
+  ...Object.fromEntries(TAG_GROUPS.map((group) => [blockedTagsKey(group.id), [] as string[]])),
   ...Object.fromEntries(
-    DISCOVER_SECTIONS.map((section) => [`${PreferenceID.SectionPrefix}-${section.id}`, true]),
+    DETAILED_TAG_KINDS.map((kind) => [blockedDetailedKey(kind.id), [] as string[]]),
+  ),
+  ...Object.fromEntries(
+    DISCOVER_SECTIONS.map((section) => [sectionPreferenceKey(section.id), true]),
   ),
 };
 
-export type ContentRatingId = "safe" | "suggestive" | "erotica" | "pornographic";
+export type Editions = { e?: string | null; o?: string | null };
 
-/** The query a catalogue request carries. The site skips empties and sends `true` as `1`. */
-export type CatalogueParams = Record<string, string | number | boolean | undefined>;
-
-export type LatestChapterRef = {
-  id?: number;
-  label?: string | null;
-  n?: number | null;
-  at?: number | null;
-};
-
-export type Series = {
-  id: number;
-  /** The short id every link and every other endpoint keys on. */
-  hid?: string | null;
-  slug?: string | null;
+/** A title as every list answers it. The flags are present only when they are true. */
+export type Card = {
+  id: string;
   title: string;
-  titles?: { english?: string | null; romaji?: string | null; native?: string | null } | null;
-  alt?: string[] | null;
-  description?: string | null;
-  year?: number | null;
-  type?: string | null;
-  tags?: string[] | null;
-  spoilerTags?: string[] | null;
-  status?: string | null;
+  altTitle?: string | null;
+  native?: string | null;
   cover?: string | null;
-  banner?: string | null;
-  hero?: string | null;
-  score?: number | null;
-  latest?: LatestChapterRef | null;
-  chapters?: number | null;
+  status?: string | null;
+  year?: number | null;
+  rating?: number | null;
+  follows?: number | null;
   authors?: string[] | null;
-  externalIds?: Record<string, string | null> | null;
-  adult?: boolean | null;
-  /** Chapter opens, which only the reading rankings count. */
-  count?: number | null;
+  artists?: string[] | null;
+  originalLanguage?: string | null;
+  demographic?: string | null;
+  chapters?: number | null;
+  publisher?: string | null;
+  tagNames?: string[] | null;
+  /** On the rankings only: the tags among `tagNames` that are genres. */
+  genres?: string[] | null;
+  adult?: boolean;
+  suggestive?: boolean;
+  editions?: Editions | null;
+  latest?: { id?: string; label?: string | null } | null;
 };
 
-export type ChapterGroup = { slug?: string | null; name?: string | null };
+/** `page` and `pages` count from zero and are missing from the lists that do not page. */
+export type CardList = { items?: Card[]; page?: number; pages?: number | null };
 
-export type ChapterRelease = {
-  id: number;
-  label?: string | null;
-  at?: number | null;
-  src?: string | null;
-  group?: ChapterGroup | null;
-  /** Download size in megabytes, which is how one team's two uploads of a chapter differ. */
-  mb?: number | null;
-  w?: number | null;
-  partial?: boolean;
+export type ChapterEntry = {
+  id: string;
+  volume?: string | number | null;
+  number?: string | null;
+  title?: string | null;
+  pages?: number | null;
+  date?: string | null;
+  added?: string | null;
+  groups?: string[] | null;
+  /** The upload the site lists after another group's for the same chapter. */
+  alt?: boolean;
 };
 
-export type ChapterEntry = ChapterRelease & {
-  n?: number | null;
-  vol?: string | number | null;
-  /** A second team's upload of the same chapter, which the app offers as a version. */
-  alts?: ChapterRelease[] | null;
-};
+export type ChaptersResponse = { chapters?: ChapterEntry[]; numbersReset?: boolean };
 
-export type SeriesListResponse = {
-  items?: Series[] | null;
-  page?: number;
-  limit?: number;
-  total?: number;
-  hasNextPage?: boolean;
-};
+export type LatestResponse = { items?: { manga: Card; chapters?: ChapterEntry[] }[] };
 
-export type LatestResponse = {
-  items?: { chapter: ChapterEntry; series: Series }[] | null;
-  page?: number;
-  hasNextPage?: boolean;
-};
+export type SiteTag = { id: string; name: string; group: string };
 
-export type SeriesResponse = {
-  series: Series;
-  chapters?: ChapterEntry[] | null;
-  recs?: Series[] | null;
-};
+export type NamedCount = { name: string; count?: number };
 
-export type Facet = { name: string; category?: string | null; isAdult?: boolean | null };
-
-export type FacetsResponse = { genres?: Facet[] | null };
-
-/** What the site's title page draws beneath the description, gathered from the trackers. */
-export type Enrichment = {
-  anilistId?: number | null;
-  myanimelistId?: number | null;
-  startDate?: { year?: number | null; month?: number | null; day?: number | null } | null;
-  staff?:
-    | { id?: number | null; name?: string | null; role?: string | null; image?: string | null }[]
-    | null;
-  officialLinks?: { url?: string | null; site?: string | null; language?: string | null }[] | null;
-  searchLinks?: { kind?: string | null; label?: string | null; url?: string | null }[] | null;
-};
-
-export type ReaderResult = {
-  /** The chapter as the site answered it, whose page list is found by `pagesIn`. */
-  body?: unknown;
-  gate?: string;
-  retryAfter?: number;
-  error?: string;
-  loader?: string;
-  /** The loader was not on this document, which is the one failure worth another page for. */
-  missingLoader?: boolean;
-};
-
-export type BrowserResponse = {
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-};
-
-export type BrowserScope = {
-  document: { querySelectorAll(selector: string): ArrayLike<{ href?: string }> };
-  performance: { getEntriesByType(type: string): { name: string }[] };
-  fetch: (
-    url: string,
-    init?: { credentials?: string; headers?: Record<string, string> },
-  ) => Promise<BrowserResponse>;
-};
-
-export type SitePage = { src?: string; k?: string; n?: string };
-export type SiteModule = { chapter(id: number): Promise<unknown> };
-export type SiteFailure = {
-  status?: number;
-  message?: string;
-  data?: {
-    code?: string;
-    reason?: string;
-    retryAfterSec?: number;
-    error?: string;
-    /** The site wants the request signed, which only its own loader can do. */
-    resign?: boolean;
-    /** A limit that lifts by itself within seconds, which the site's reader simply waits out. */
-    transient?: boolean;
-  };
-};
-
-export function seriesUrl(contentId: string, slug?: string | null): string {
-  return `${BASE_URL}/title/${contentId}${slug ? `-${slug}` : ""}`;
+export function titleUrl(contentId: string): string {
+  return `${BASE_URL}/manga/${contentId}`;
 }
 
 export function chapterUrl(chapterId: string): string {
-  return `${BASE_URL}/chapter/${chapterId}`;
+  return `${BASE_URL}/read/${chapterId}`;
 }
