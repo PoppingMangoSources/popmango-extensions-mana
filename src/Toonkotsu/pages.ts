@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { HttpClient, RequestOrigin, type HttpResponse } from "@mana-app/types";
+import { HttpClient, OutcomeKind, RequestOrigin, type HttpResponse } from "@mana-app/types";
 
-import { base64ToBytes, hostOf } from "../common/index.ts";
+import { base64ToBytes, hostOf, withQuery } from "../common/index.ts";
 import { BASE_URL, IMAGE_URL } from "./model.ts";
 
 export function pageUrl(chapterId: string, index: number): string {
@@ -137,14 +137,37 @@ async function flatten(response: HttpResponse): Promise<HttpResponse> {
 
 let pages: HttpClient | undefined;
 
-/** Pages are plain images, except the tall ones the site slices. */
+/** What the host retries by default, kept for everything but pages. */
+const TRANSIENT = new Set([429, 502, 503, 504]);
+
+/**
+ * Pages are plain images, except the tall ones the site slices.
+ *
+ * A page that fails is asked again with `?r=`, as the site's reader does: the image host then
+ * serves it itself, with the cookie its first answer set, rather than through its CDN.
+ */
 export function pageClient(): HttpClient {
-  pages ??= new HttpClient().addResponseInterceptor((response, context) =>
-    context.origin === RequestOrigin.Page &&
-    response.ok &&
-    /svg/i.test(response.headers.get("content-type") ?? "")
-      ? flatten(response)
-      : response,
-  );
+  pages ??= new HttpClient()
+    .setRetry({
+      maxRetries: 2,
+      shouldRetry: ({ context, outcome }) =>
+        outcome.kind === OutcomeKind.Error ||
+        (context.origin === RequestOrigin.Page
+          ? outcome.status >= 400
+          : TRANSIENT.has(outcome.status)),
+    })
+    .addRequestInterceptor((request, context) => {
+      if (context.origin === RequestOrigin.Page && context.attempt > 1) {
+        request.url = withQuery(request.url, { r: context.attempt - 1 });
+      }
+      return request;
+    })
+    .addResponseInterceptor((response, context) =>
+      context.origin === RequestOrigin.Page &&
+      response.ok &&
+      /svg/i.test(response.headers.get("content-type") ?? "")
+        ? flatten(response)
+        : response,
+    );
   return pages;
 }

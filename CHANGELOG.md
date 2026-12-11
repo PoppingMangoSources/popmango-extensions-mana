@@ -152,6 +152,10 @@ counted up from `1.0.0`.
 - A Hidden Uploads setting lists the other uploads the site keeps for each chapter but leaves out of its list, after the listed one. Their pages are counted from the image host when one is opened, and one the site no longer stores says so.
 - A title's Related titles name how each one relates, such as Same Franchise, beside More by its author, Similar titles and More on its publisher.
 
+### Fixed
+
+- A page that fails to load is asked for again the way the site's reader asks, so the image host serves it itself rather than through its CDN.
+
 ## Toonkotsu (v1.2.9)
 
 ### Changed

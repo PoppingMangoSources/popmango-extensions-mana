@@ -107,6 +107,9 @@ function load(settings = {}) {
               : reply(404, { error: "missing" }, url);
           }
         }
+        // The CDN can refuse a page; asked again with `r=`, the image host serves it itself.
+        if (url.endsWith("/data/2")) return reply(403, "", "https://cdn.test/p/signed", "text/plain");
+        if (url.endsWith("/data/2?r=1")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
         throw new Error(`Unexpected request: ${url}`);
@@ -183,6 +186,14 @@ function load(settings = {}) {
     ],
     "the shifted copy is painted first, then each slice in the SVG's order",
   );
+
+  const retried = await fetchPage(2);
+  assert.deepEqual(Buffer.from(await retried.bytes()), PLAIN);
+  assert.deepEqual(
+    stats.requests.filter((url) => url.includes("/data/2")),
+    [`https://img.toonkotsu.com/api/page/${CHAPTER}/data/2`, `https://img.toonkotsu.com/api/page/${CHAPTER}/data/2?r=1`],
+    "a refused page is asked again the way the site's reader asks",
+  );
 }
 
 {
@@ -195,4 +206,4 @@ function load(settings = {}) {
   assert.equal(all[0].title, "Ch. 1");
 }
 
-console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads and sliced pages.");
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, sliced and retried pages.");
