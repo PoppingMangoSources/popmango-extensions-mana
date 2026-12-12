@@ -128,6 +128,7 @@ function load(settings = {}, { longStrip = true } = {}) {
         // The CDN can refuse a page; asked again with `r=`, the image host serves it itself.
         if (url.endsWith("/data/2")) return reply(403, "", "https://cdn.test/p/signed", "text/plain");
         if (url.endsWith("/data/2?r=1")) return reply(200, PLAIN, url, "image/webp");
+        if (url.endsWith("/data/0?r=1")) return reply(200, PLAIN, url, "image/webp");
         if (url === "https://img.toonkotsu.com/robots.txt") return reply(200, "User-agent: *", url, "text/plain");
         if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
@@ -217,6 +218,9 @@ function load(settings = {}, { longStrip = true } = {}) {
     [`https://img.toonkotsu.com/api/page/${CHAPTER}/data/2`, `https://img.toonkotsu.com/api/page/${CHAPTER}/data/2?r=1`],
     "a refused page is asked again the way the site's reader asks",
   );
+  // After a page needed the image host itself, the next is asked of it from the start.
+  await fetchPage(0);
+  assert.equal(stats.requests.at(-1), `https://img.toonkotsu.com/api/page/${CHAPTER}/data/0?r=1`);
 }
 
 {

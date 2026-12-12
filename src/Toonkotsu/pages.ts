@@ -199,6 +199,12 @@ async function sliceOf(response: HttpResponse, page: string, index: number): Pro
 
 let pages: HttpClient | undefined;
 
+/**
+ * Set once a page could only be had by asking the image host itself, as on a network that
+ * cannot reach its CDN; later pages then skip the CDN rather than each failing on it first.
+ */
+let direct = false;
+
 /** What the host retries by default, kept for everything but pages. */
 const TRANSIENT = new Set([429, 502, 503, 504]);
 
@@ -220,17 +226,23 @@ export function pageClient(): HttpClient {
           : TRANSIENT.has(outcome.status)),
     })
     .addRequestInterceptor((request, context) => {
-      if (context.origin !== RequestOrigin.Page) return request;
-      if (request.fragmentParams?.["slice"] !== undefined && held.has(request.url)) {
+      if (
+        context.origin === RequestOrigin.Page &&
+        request.fragmentParams?.["slice"] !== undefined &&
+        held.has(request.url)
+      ) {
         // The page is kept by its own address, so the slice can still be told which it was.
         request.headers.set("x-page", request.url);
         request.url = STAND_IN;
-      } else if (context.attempt > 1) {
-        request.url = withQuery(request.url, { r: context.attempt - 1 });
+      } else if (request.url.includes("/api/page/") && (context.attempt > 1 || direct)) {
+        request.url = withQuery(request.url, { r: Math.max(1, context.attempt - 1) });
       }
       return request;
     })
     .addResponseInterceptor((response, context) => {
+      if (response.ok && context.attempt > 1 && response.request.url.includes("/api/page/")) {
+        direct = true;
+      }
       if (context.origin !== RequestOrigin.Page || !response.ok) return response;
       const slice = response.request.fragmentParams["slice"];
       const page = response.request.headers.get("x-page") ?? response.request.url;
