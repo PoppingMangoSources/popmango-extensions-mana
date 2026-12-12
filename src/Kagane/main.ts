@@ -129,7 +129,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "kagane",
   name: "Kagane",
-  version: "1.2.13",
+  version: "1.2.14",
   description: "Manga, manhwa, manhua and comics from kagane.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -979,21 +979,16 @@ class KaganeSource
         .map((entry) => {
           const book = entry.series;
           const info: Pair[] = [{ key: "Rank", value: String(entry.position) }];
-          if (entry.is_new) info.push({ key: "Movement", value: "New" });
-          else if (entry.delta)
-            info.push({
-              key: "Movement",
-              value: `${entry.delta > 0 ? "Up" : "Down"} ${Math.abs(entry.delta)}`,
-            });
           if (entry.lift > 1)
             info.push({ key: "Weekly growth", value: `+${Math.round((entry.lift - 1) * 100)}%` });
-          const subtitle = [
-            book.format,
-            book.current_books === undefined ? undefined : `${book.current_books} chapters`,
-            book.genres?.slice(0, 2).join(", "),
-          ]
-            .filter(Boolean)
-            .join(" · ");
+          if (book.format) info.push({ key: "Type", value: book.format });
+          const genres = book.genres?.slice(0, 2).join(", ");
+          if (genres) info.push({ key: "Genres", value: genres });
+          const count = book.current_books;
+          const subtitle =
+            typeof count === "number"
+              ? `${count} ${count === 1 ? "Chapter" : "Chapters"}`
+              : undefined;
           return {
             ...parseHighlight(book, titleOptions, (imageId) => this.api.imageUrl(imageId), {
               subtitle,
@@ -1115,7 +1110,7 @@ class KaganeSource
         return {
           subtitle: chapter,
           info: [
-            { key: chapter, value: relativeTime(parseLatestChapterDate(book)) },
+            { key: "Updated", value: relativeTime(parseLatestChapterDate(book)) },
             ...buildInfoRows(book).filter((row) => row.key !== "Chapters"),
           ].slice(0, 4),
         };
