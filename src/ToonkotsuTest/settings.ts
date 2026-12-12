@@ -110,7 +110,8 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
       header: "Tall Pages",
       footer:
         "How a tall page, which the site sends as an SVG of stacked slices, reaches the " +
-        "reader. As Sent hands Mana the SVG untouched. Slices as Pages shows each slice as its " +
+        "reader. WebView, Slices for Downloads draws them on a hidden canvas while reading and " +
+        "saves downloads as slices. As Sent hands Mana the SVG untouched. Slices as Pages shows each slice as its " +
         "own page, which needs every page read when a chapter opens. WebView joins the slices " +
         "on a hidden canvas. Reopen the chapter after changing it.",
       fields: [

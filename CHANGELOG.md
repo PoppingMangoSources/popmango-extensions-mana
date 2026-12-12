@@ -93,7 +93,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ToonkotsuTest (current: v1.0.9)
+## ToonkotsuTest (current: v1.0.10)
+
+### Added
+
+- A WebView, Slices for Downloads mode, now the default, draws tall pages whole while reading and saves downloads as slices. The log notes how each chapter was opened and how long each drawing took.
+
+## ToonkotsuTest (v1.0.9)
 
 ### Changed
 

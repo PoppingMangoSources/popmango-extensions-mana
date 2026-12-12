@@ -104,6 +104,7 @@ import {
 import {
   countPages,
   holdSlices,
+  log,
   pageClient,
   pageUrl,
   readTallPagesWith,
@@ -127,7 +128,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu-test",
   name: "ToonkotsuTest",
-  version: "1.0.9",
+  version: "1.0.10",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -195,7 +196,7 @@ class ToonkotsuSource
     | undefined;
 
   constructor() {
-    readTallPagesWith(() => this.preferences.text(PreferenceID.TallPages, "as-sent"));
+    readTallPagesWith(() => this.preferences.text(PreferenceID.TallPages, "mixed"));
   }
 
   private siteTags(): Promise<SiteTag[]> {
@@ -722,7 +723,11 @@ class ToonkotsuSource
     return parseChapters(response, { blocked, deduplicate, hidden });
   }
 
-  async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
+  async getChapterData(
+    contentId: string,
+    chapterId: string,
+    chapter?: Chapter,
+  ): Promise<ChapterData> {
     // Chapters saved before the site's rework were numbers; their uploads are under new ids.
     if (!chapterId.includes("~")) throw new Error("Refresh the chapter list to read this title.");
     const id = await this.api.currentId(contentId);
@@ -738,9 +743,15 @@ class ToonkotsuSource
       ));
     if (!count) throw new Error("This upload is no longer on Toonkotsu.");
     const urls = Array.from({ length: count }, (_, index) => pageUrl(chapterId, index));
-    if ((await this.preferences.text(PreferenceID.TallPages, "as-sent")) !== "slices") {
-      return { pages: urls.map((url) => ({ url })) };
-    }
+    const mode = await this.preferences.text(PreferenceID.TallPages, "mixed");
+    // The app names no download, so this guesses the reader is the caller that passes the chapter.
+    const slices = mode === "slices" || (mode === "mixed" && chapter === undefined);
+    log(
+      `chapter data for ${chapterId}: chapter argument ${
+        chapter ? `given (${Object.keys(chapter).join(", ")})` : "not given"
+      }, mode ${mode}, ${slices ? "slices" : "whole pages"}`,
+    );
+    if (!slices) return { pages: urls.map((url) => ({ url })) };
     return { pages: (await this.sliced(urls)).map((url) => ({ url })) };
   }
 

@@ -5,6 +5,14 @@ import { HttpClient, OutcomeKind, RequestOrigin, type HttpResponse } from "@mana
 import { base64ToBytes, hostOf, withQuery } from "../common/index.ts";
 import { BASE_URL, IMAGE_URL } from "./model.ts";
 
+// The host sends a source's console to its own log; this build's types do not declare it.
+declare const console: { log(message: string): void };
+
+/** A line in the app's log, to see on a device how tall pages are handled. */
+export function log(message: string): void {
+  console.log(`[tall-pages] ${message}`);
+}
+
 export function pageUrl(chapterId: string, index: number): string {
   return `${IMAGE_URL}/api/page/${encodeURIComponent(chapterId)}/data/${index}`;
 }
@@ -124,12 +132,21 @@ async function flatten(response: HttpResponse): Promise<HttpResponse> {
     );
   }
   const svg = await response.text();
+  const started = Date.now();
   const page = await WebViewPage.create({ timeout: 60 });
   try {
     // A script-free document on the site's origin; the slices are data URIs and need nothing else.
     await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
     const jpeg = await page.evaluate(drawSlices, svg);
+    console.log(
+      `[tall-pages] drew ${response.request.url.split("/data/")[1]} in ${Date.now() - started} ms`,
+    );
     return response.withBody(base64ToBytes(jpeg), { contentType: "image/jpeg" });
+  } catch (error) {
+    console.log(
+      `[tall-pages] drawing ${response.request.url.split("/data/")[1]} failed after ${Date.now() - started} ms: ${String(error)}`,
+    );
+    throw error;
   } finally {
     await page.close();
   }
@@ -137,12 +154,13 @@ async function flatten(response: HttpResponse): Promise<HttpResponse> {
 
 /** The ways a tall page can reach the reader, so each can be tried on a device. */
 export const TALL_PAGE_MODES = [
+  { id: "mixed", title: "WebView, Slices for Downloads" },
   { id: "as-sent", title: "As Sent" },
   { id: "slices", title: "Slices as Pages" },
   { id: "webview", title: "WebView" },
 ] as const;
 
-let tallPages: () => Promise<string> = async () => "as-sent";
+let tallPages: () => Promise<string> = async () => "mixed";
 
 export function readTallPagesWith(read: () => Promise<string>): void {
   tallPages = read;
@@ -223,7 +241,7 @@ export function pageClient(): HttpClient {
         return sliceOf(response, page, Number(slice));
       }
       if (!isSvg(response)) return response;
-      return (await tallPages()) === "webview" ? flatten(response) : response;
+      return ["webview", "mixed"].includes(await tallPages()) ? flatten(response) : response;
     });
   return pages;
 }

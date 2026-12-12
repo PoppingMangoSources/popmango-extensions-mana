@@ -153,7 +153,7 @@ function load(settings = {}) {
 }
 
 {
-  const { target, stats } = load();
+  const { target, stats } = load({ "toonkotsu-test.tall-pages": "webview" });
   const chapter = await target.getChapterData("ktm04", CHAPTER);
   // Spread into this realm: the bundle's arrays are the sandbox's, which deepEqual tells apart.
   assert.deepEqual(
@@ -229,6 +229,16 @@ function load(settings = {}) {
     1,
     "a tall page is downloaded once, when the chapter opens",
   );
+}
+
+{
+  // The reader passes the chapter and is drawn whole pages; a download is given slices.
+  const { target } = load();
+  const base = `https://img.toonkotsu.com/api/page/${CHAPTER}/data`;
+  const read = await target.getChapterData(TITLE, CHAPTER, { chapterId: CHAPTER });
+  assert.deepEqual([...read.pages.map((page) => page.url)], [0, 1, 2].map((index) => `${base}/${index}`));
+  const saved = await target.getChapterData(TITLE, CHAPTER);
+  assert.equal(saved.pages.length, 4, "a download lists each slice of a tall page");
 }
 
 {
