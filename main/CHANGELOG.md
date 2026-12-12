@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.12)
+## Toonkotsu (current: v1.2.13)
+
+### Added
+
+- A Browse Rows and Search setting sets how far adult goes there once Adult is chosen: Safe & Suggestive, Up to Erotica or Up to Pornographic. The rows that mark a title only as adult follow Content Ratings.
+
+## Toonkotsu (v1.2.12)
 
 ### Added
 
