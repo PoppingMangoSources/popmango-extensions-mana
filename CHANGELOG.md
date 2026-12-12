@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.15)
+## Toonkotsu (current: v1.2.16)
+
+### Fixed
+
+- Slices as Pages splits only titles the site reads as one long strip. The site slices paged manga too, where each slice was a strip of a page turned into a page of its own; those pages are joined whole again.
+
+## Toonkotsu (v1.2.15)
 
 ### Added
 

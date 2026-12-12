@@ -127,9 +127,10 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
       header: "Tall Pages",
       footer:
         "The site sends a tall page as a stack of slices. WebView joins them into one page " +
-        "on a hidden canvas as you read. Slices as Pages shows each slice as its own page, " +
-        "the images as the site sends them, but a chapter with tall pages is read in full " +
-        "before it opens.",
+        "on a hidden canvas as you read. Slices as Pages shows each slice of a long strip " +
+        "title as its own page, the images as the site sends them, but such a chapter is " +
+        "read in full before it opens. Paged manga, which the site slices too, is always " +
+        "joined.",
       fields: [
         {
           type: "select",

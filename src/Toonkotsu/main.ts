@@ -121,7 +121,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.15",
+  version: "1.2.16",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -179,6 +179,7 @@ class ToonkotsuSource
     LISTS_LIFETIME_MS,
   );
   private readonly groupsCache = new TimedCache<string[]>("toonkotsu.groups", LISTS_LIFETIME_MS);
+  private readonly longStrips = new Map<string, Promise<boolean>>();
   // The chapter list and the reader read the same list moments apart.
   private chapterList:
     | { id: string; expires: number; response: Promise<ChaptersResponse> }
@@ -748,21 +749,41 @@ class ToonkotsuSource
     if (!count) throw new Error("This upload is no longer on Toonkotsu.");
     const urls = Array.from({ length: count }, (_, index) => pageUrl(chapterId, index));
     const slices = (await this.preferences.text(PreferenceID.TallPages, "webview")) === "slices";
-    return { pages: (slices ? await this.sliced(urls) : urls).map((url) => ({ url })) };
+    return {
+      pages: (slices ? await this.sliced(urls, id, chapterId) : urls).map((url) => ({ url })),
+    };
+  }
+
+  /**
+   * Whether a title is read as one long strip, as the site's reader says. Only the reader's
+   * payload carries it, and it is large, so each title is asked once.
+   */
+  private longStrip(id: string, chapterId: string): Promise<boolean> {
+    let known = this.longStrips.get(id);
+    if (!known) {
+      known = this.api
+        .flight(`/read/${chapterId}`)
+        .then((payload) => /"longStrip":true/.test(payload));
+      this.longStrips.set(id, known);
+      known.catch(() => this.longStrips.delete(id));
+    }
+    return known;
   }
 
   /**
    * A chapter with tall pages listed one page per slice, which needs every page read now;
    * the slices are kept, so the reader asks the network for none of them again. Tall pages
    * fill the chapters that have them, so one with none among its first, middle and last
-   * pages opens as it is.
+   * pages opens as it is. The site slices paged manga too, where a slice is a strip of a
+   * page rather than a page; those are drawn whole instead.
    */
-  private async sliced(urls: readonly string[]): Promise<string[]> {
+  private async sliced(urls: readonly string[], id: string, chapterId: string): Promise<string[]> {
     const probes = [...new Set([0, Math.floor(urls.length / 2), urls.length - 1])];
-    const tall = await Promise.all(
-      probes.map(async (index) => isSvg(await pageClient().get(urls[index]!))),
-    );
-    if (!tall.includes(true)) return [...urls];
+    const [strip, tall] = await Promise.all([
+      this.longStrip(id, chapterId).catch(() => false),
+      Promise.all(probes.map(async (index) => isSvg(await pageClient().get(urls[index]!)))),
+    ]);
+    if (!strip || !tall.includes(true)) return [...urls];
 
     const slices = new Map<string, ReturnType<typeof slicesIn>>();
     let next = 0;

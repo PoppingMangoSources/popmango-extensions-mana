@@ -61,7 +61,7 @@ function pageGlobals(draws) {
   };
 }
 
-function load(settings = {}) {
+function load(settings = {}, { longStrip = true } = {}) {
   const bodies = new Map();
   const stats = { requests: [], gets: [], gotos: [], draws: [] };
   let next = 0;
@@ -92,6 +92,11 @@ function load(settings = {}) {
         if (url === `https://toonkotsu.com/api/chapters/${TITLE}`) {
           const entry = { id: CHAPTER, number: "1", pages: 3, groups: ["Tapas (Official)"], also: [HIDDEN, GONE] };
           return reply(200, { chapters: [entry] }, url);
+        }
+        // Only the reader's payload says whether a title is read as one long strip.
+        if (url.startsWith("https://toonkotsu.com/read/")) {
+          const reader = JSON.stringify({ manga: { id: TITLE, longStrip } });
+          return reply(200, `1:${reader}\n`, url, "text/x-component");
         }
         // A text row runs straight into the next row, with no newline between them.
         if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
@@ -237,6 +242,13 @@ function load(settings = {}) {
   assert.ok(plain.pages.every((page) => !page.url.includes("#")));
   const read = stats.gets.filter((url) => url.includes(`${HIDDEN}/data/`));
   assert.equal(read.length, 3, "only the first, middle and last pages are looked at");
+}
+
+{
+  // The site slices paged manga too; there a slice is a strip of a page, so pages stay whole.
+  const { target } = load({ "toonkotsu.tall-pages": "slices" }, { longStrip: false });
+  const chapter = await target.getChapterData(TITLE, CHAPTER);
+  assert.ok(chapter.pages.every((page) => !page.url.includes("#")), "a paged title is not split");
 }
 
 {
