@@ -11,7 +11,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Kagane (current: v1.2.13)
+## Kagane (current: v1.2.14)
+
+### Changed
+
+- Latest Updates labels the update time once under the chapter number. Trending This Week shows the chapter count above rank, weekly growth, type and up to two genres.
+
+## Kagane (v1.2.13)
 
 ### Fixed
 

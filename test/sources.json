@@ -22,12 +22,12 @@
       "path": "FlameComics",
       "environment": "source",
       "intents": 6298633,
-      "hash": "173f365a173f365a173f365a173f365a173f365a173f365a173f365a173f365a"
+      "hash": "74d1336774d1336774d1336774d1336774d1336774d1336774d1336774d13367"
     },
     {
       "id": "kagane",
       "name": "Kagane",
-      "version": "1.2.13",
+      "version": "1.2.14",
       "description": "Manga, manhwa, manhua and comics from kagane.org.",
       "website": "https://kagane.org",
       "rating": 1,
@@ -63,7 +63,7 @@
       "path": "Kagane",
       "environment": "source",
       "intents": 106961929,
-      "hash": "35ca4a8d35ca4a8d35ca4a8d35ca4a8d35ca4a8d35ca4a8d35ca4a8d35ca4a8d"
+      "hash": "7b3413e17b3413e17b3413e17b3413e17b3413e17b3413e17b3413e17b3413e1"
     },
     {
       "id": "kagane-test",
@@ -114,7 +114,7 @@
       "path": "KaganeTest",
       "environment": "source",
       "intents": 106961929,
-      "hash": "366bfaca366bfaca366bfaca366bfaca366bfaca366bfaca366bfaca366bfaca"
+      "hash": "2726022227260222272602222726022227260222272602222726022227260222"
     },
     {
       "id": "mangadex",
@@ -136,7 +136,7 @@
       "path": "MangaDex",
       "environment": "source",
       "intents": 6298633,
-      "hash": "45b8a7db45b8a7db45b8a7db45b8a7db45b8a7db45b8a7db45b8a7db45b8a7db"
+      "hash": "5cb55b375cb55b375cb55b375cb55b375cb55b375cb55b375cb55b375cb55b37"
     },
     {
       "id": "mangafire",
@@ -162,7 +162,7 @@
       "path": "MangaFire",
       "environment": "source",
       "intents": 106961929,
-      "hash": "1aa6ab391aa6ab391aa6ab391aa6ab391aa6ab391aa6ab391aa6ab391aa6ab39"
+      "hash": "42eb51be42eb51be42eb51be42eb51be42eb51be42eb51be42eb51be42eb51be"
     },
     {
       "id": "mangaupdates",
@@ -184,7 +184,7 @@
       "path": "MangaUpdates",
       "environment": "tracker",
       "intents": 20978795,
-      "hash": "4af851484af851484af851484af851484af851484af851484af851484af85148"
+      "hash": "5775b0e65775b0e65775b0e65775b0e65775b0e65775b0e65775b0e65775b0e6"
     },
     {
       "id": "mangago",
@@ -206,7 +206,7 @@
       "path": "Mangago",
       "environment": "source",
       "intents": 6822921,
-      "hash": "4f980a6c4f980a6c4f980a6c4f980a6c4f980a6c4f980a6c4f980a6c4f980a6c"
+      "hash": "52d5f92352d5f92352d5f92352d5f92352d5f92352d5f92352d5f92352d5f923"
     },
     {
       "id": "rinkocomics",
@@ -228,7 +228,7 @@
       "path": "RinkoComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "21424d4221424d4221424d4221424d4221424d4221424d4221424d4221424d42"
+      "hash": "7ed449a27ed449a27ed449a27ed449a27ed449a27ed449a27ed449a27ed449a2"
     },
     {
       "id": "rokaricomics",
@@ -250,7 +250,7 @@
       "path": "RokariComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "75443a4d75443a4d75443a4d75443a4d75443a4d75443a4d75443a4d75443a4d"
+      "hash": "17b2407d17b2407d17b2407d17b2407d17b2407d17b2407d17b2407d17b2407d"
     },
     {
       "id": "stonescape",
@@ -272,7 +272,7 @@
       "path": "StoneScape",
       "environment": "source",
       "intents": 106961929,
-      "hash": "792d40c0792d40c0792d40c0792d40c0792d40c0792d40c0792d40c0792d40c0"
+      "hash": "2940c22e2940c22e2940c22e2940c22e2940c22e2940c22e2940c22e2940c22e"
     },
     {
       "id": "toonkotsu-test",
@@ -294,7 +294,7 @@
       "path": "ToonkotsuTest",
       "environment": "source",
       "intents": 73407497,
-      "hash": "6b9155c26b9155c26b9155c26b9155c26b9155c26b9155c26b9155c26b9155c2"
+      "hash": "0dff5bf70dff5bf70dff5bf70dff5bf70dff5bf70dff5bf70dff5bf70dff5bf7"
     },
     {
       "id": "valirscans",
@@ -316,7 +316,7 @@
       "path": "ValirScans",
       "environment": "source",
       "intents": 106962217,
-      "hash": "318eb7fd318eb7fd318eb7fd318eb7fd318eb7fd318eb7fd318eb7fd318eb7fd"
+      "hash": "70df4dfd70df4dfd70df4dfd70df4dfd70df4dfd70df4dfd70df4dfd70df4dfd"
     },
     {
       "id": "xcomic",
@@ -338,7 +338,7 @@
       "path": "XCOMIC",
       "environment": "source",
       "intents": 6298633,
-      "hash": "6c93fdae6c93fdae6c93fdae6c93fdae6c93fdae6c93fdae6c93fdae6c93fdae"
+      "hash": "35d9b71f35d9b71f35d9b71f35d9b71f35d9b71f35d9b71f35d9b71f35d9b71f"
     }
   ]
 }
