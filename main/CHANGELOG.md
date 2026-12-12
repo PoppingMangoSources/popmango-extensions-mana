@@ -145,7 +145,24 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.10)
+## Toonkotsu (current: v1.2.11)
+
+### Added
+
+- Blocked Scanlation Groups can be picked from the site's list of groups, beside the ones typed in by hand.
+
+### Changed
+
+- The Content Ratings setting offers Safe, Suggestive and Adult (Erotica & Pornographic), still Safe and Suggestive by default; search keeps the site's four.
+- Search is laid out under the site's headings, Tags, Catalogue, Publication, Title and Credits, and Detailed Tags, with every filter on the form and the short choices as menus.
+- The Most Popular genre row shows two rows of titles instead of three.
+- Reads carry the views mark, and an official upload is marked with a tick instead of "(Official)".
+
+### Fixed
+
+- Related titles, more by the author, similar titles and more on the publisher show again; titles the site left unflagged were being read as adult and left out.
+
+## Toonkotsu (v1.2.10)
 
 ### Added
 
