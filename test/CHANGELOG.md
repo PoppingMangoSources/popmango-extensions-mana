@@ -93,7 +93,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ToonkotsuTest (current: v1.0.10)
+## ToonkotsuTest (current: v1.0.11)
+
+### Changed
+
+- WebView keeps one page open for every drawing instead of opening one per tall page, and is the default again. WebView, Slices for Downloads is gone: the app opens a chapter the same way for reading and for downloading, so it could not tell them apart.
+
+## ToonkotsuTest (v1.0.10)
 
 ### Added
 
