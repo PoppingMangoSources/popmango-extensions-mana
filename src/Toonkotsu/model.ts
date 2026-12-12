@@ -57,6 +57,7 @@ export const PreferenceID = {
   ShowSpoilerTags: "show-spoiler-tags",
   DeduplicateChapters: "deduplicate-chapters",
   HiddenUploads: "hidden-uploads",
+  BrowseAdult: "browse-adult",
   TallPages: "tall-pages",
   // Kept from when this was a text field of hidden groups, so the list carries over.
   BlockedGroups: "hidden-groups",
@@ -406,6 +407,22 @@ export const SETTINGS_RATING_OPTIONS: Option[] = [
   { id: "adult", title: "Adult (Erotica & Pornographic)" },
 ];
 
+/** How far adult goes where the site filters by its own four ratings, once Adult is chosen. */
+export const BROWSE_ADULT_OPTIONS: Option[] = [
+  { id: "none", title: "Safe & Suggestive" },
+  { id: "erotica", title: "Up to Erotica" },
+  { id: "pornographic", title: "Up to Pornographic" },
+];
+
+/** The ratings asked of the site's browse, which tells erotica and pornographic apart. */
+export function browseRatings(ratings: readonly string[], reach: string): string[] {
+  return ratings.filter(
+    (rating) =>
+      (rating !== "erotica" || reach !== "none") &&
+      (rating !== "pornographic" || reach === "pornographic"),
+  );
+}
+
 /** The site's ratings for those chosen in settings, including any saved before they were joined. */
 export function siteRatings(chosen: readonly string[]): string[] {
   return CONTENT_RATING_OPTIONS.map((option) => option.id).filter(
@@ -502,6 +519,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
   [PreferenceID.HiddenUploads]: false,
+  [PreferenceID.BrowseAdult]: "pornographic",
   [PreferenceID.TallPages]: "webview",
   [PreferenceID.BlockedGroups]: "",
   [PreferenceID.BlockedGroupList]: [] as string[],

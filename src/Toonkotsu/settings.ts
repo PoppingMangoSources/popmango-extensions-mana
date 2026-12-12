@@ -5,6 +5,7 @@ import type { Option } from "@mana-app/types";
 import type { PreferenceSection } from "../common/index.ts";
 import { DETAILED_TAG_KINDS } from "./detailed-tags.ts";
 import {
+  BROWSE_ADULT_OPTIONS,
   COVER_EDITION_OPTIONS,
   DISCOVER_SECTIONS,
   GENRE_CHOICES,
@@ -68,6 +69,21 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
           title: "Types",
           options: TYPE_OPTIONS.map(({ id, title }) => ({ id, title })),
           minSelectionCount: 1,
+        },
+      ],
+    },
+    {
+      header: "Browse Rows and Search",
+      footer:
+        "With Adult chosen, how far search and the rows the site browses go. Most Popular, " +
+        "Top Rated, Latest Titles, Most Read of All Time, Recently Added, Most Viewed and " +
+        "related titles mark a title only as adult, so they follow Content Ratings above.",
+      fields: [
+        {
+          type: "select",
+          key: PreferenceID.BrowseAdult,
+          title: "Adult Titles",
+          options: BROWSE_ADULT_OPTIONS,
         },
       ],
     },

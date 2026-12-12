@@ -92,6 +92,7 @@ import {
   currentYear,
   detailedFilterId,
   sectionPreferenceKey,
+  browseRatings,
   siteRatings,
   yearOf,
   type Card,
@@ -120,7 +121,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.12",
+  version: "1.2.13",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -145,7 +146,8 @@ const TILE_STYLES: Record<string, TileStyle> = {
 };
 
 /** What every list takes from the reader's settings. */
-type Settings = Shown & { display: Display; detailed: string[] };
+/** `browse` is what the site's browse is asked for, which can tell the adult ratings apart. */
+type Settings = Shown & { display: Display; detailed: string[]; browse: string[] };
 
 /** A page of a row or a search, with the settings its cards are filtered by. */
 type Listing = { cards: Card[]; more: boolean; shown: Settings };
@@ -232,8 +234,9 @@ class ToonkotsuSource
   }
 
   private async settings(context?: SourceContext): Promise<Settings> {
-    const [ratings, types, titles, covers, publishers, groups, kinds] = await Promise.all([
+    const [ratings, reach, types, titles, covers, publishers, groups, kinds] = await Promise.all([
       this.ratings(context),
+      this.preferences.text(PreferenceID.BrowseAdult, "pornographic"),
       this.preferences.strings(PreferenceID.Types),
       this.preferences.text(PreferenceID.TitleLanguage, "english"),
       this.preferences.text(PreferenceID.CoverEdition, "english"),
@@ -248,6 +251,7 @@ class ToonkotsuSource
     );
     return {
       ratings,
+      browse: browseRatings(ratings, reach),
       origins: origins.length > 0 ? origins : TYPE_OPTIONS.map((option) => option.origin),
       tags: new Set(groups.flat().map((tag) => tag.toLowerCase())),
       publishers: new Set(publishers),
@@ -595,7 +599,7 @@ class ToonkotsuSource
   ): Promise<Listing> {
     const blocked = unlessAsked([...settings.tags], tags);
     const list = await this.api.json<CardList>("/api/browse", {
-      rating: joined(settings.ratings),
+      rating: joined(settings.browse),
       origin: settings.origins.length < TYPE_OPTIONS.length ? joined(settings.origins) : undefined,
       ...params,
       tags: joined(tags),
@@ -607,7 +611,8 @@ class ToonkotsuSource
     return {
       cards: list.items ?? [],
       more: page < (list.pages ?? 0),
-      shown: { ...settings, tags: new Set(blocked) },
+      // The site has already left out the ratings not asked for.
+      shown: { ...settings, ratings: settings.browse, tags: new Set(blocked) },
     };
   }
 
@@ -631,7 +636,7 @@ class ToonkotsuSource
       pageOf(request),
       {
         ...settings,
-        ratings: asked.ratings.length > 0 ? asked.ratings : settings.ratings,
+        browse: asked.ratings.length > 0 ? asked.ratings : settings.browse,
         origins: asked.origins.length > 0 ? asked.origins : settings.origins,
         publishers: new Set([...settings.publishers].filter((name) => name !== asked.publisher)),
       },
