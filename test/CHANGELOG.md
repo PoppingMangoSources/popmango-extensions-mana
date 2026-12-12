@@ -93,7 +93,17 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ToonkotsuTest (current: v1.0.7)
+## ToonkotsuTest (current: v1.0.8)
+
+### Changed
+
+- Rebuilt on Toonkotsu 1.2.11 for the redesigned site.
+
+### Added
+
+- A Tall Pages setting to try each way a tall page can reach the reader: As Sent hands Mana the site's SVG untouched, Slices as Pages shows each slice as its own page, and WebView joins them on a hidden canvas.
+
+## ToonkotsuTest (v1.0.7)
 
 ### Fixed
 

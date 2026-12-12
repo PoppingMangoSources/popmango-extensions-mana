@@ -22,7 +22,7 @@
       "path": "FlameComics",
       "environment": "source",
       "intents": 6298633,
-      "hash": "43f60f4443f60f4443f60f4443f60f4443f60f4443f60f4443f60f4443f60f44"
+      "hash": "5604f6455604f6455604f6455604f6455604f6455604f6455604f6455604f645"
     },
     {
       "id": "kagane",
@@ -63,7 +63,7 @@
       "path": "Kagane",
       "environment": "source",
       "intents": 106961929,
-      "hash": "6281230062812300628123006281230062812300628123006281230062812300"
+      "hash": "3779e20a3779e20a3779e20a3779e20a3779e20a3779e20a3779e20a3779e20a"
     },
     {
       "id": "kagane-test",
@@ -114,7 +114,7 @@
       "path": "KaganeTest",
       "environment": "source",
       "intents": 106961929,
-      "hash": "09b5225f09b5225f09b5225f09b5225f09b5225f09b5225f09b5225f09b5225f"
+      "hash": "5c4fd8385c4fd8385c4fd8385c4fd8385c4fd8385c4fd8385c4fd8385c4fd838"
     },
     {
       "id": "mangadex",
@@ -136,7 +136,7 @@
       "path": "MangaDex",
       "environment": "source",
       "intents": 6298633,
-      "hash": "726f8087726f8087726f8087726f8087726f8087726f8087726f8087726f8087"
+      "hash": "278b84e5278b84e5278b84e5278b84e5278b84e5278b84e5278b84e5278b84e5"
     },
     {
       "id": "mangafire",
@@ -162,7 +162,7 @@
       "path": "MangaFire",
       "environment": "source",
       "intents": 106961929,
-      "hash": "12102aca12102aca12102aca12102aca12102aca12102aca12102aca12102aca"
+      "hash": "7815282e7815282e7815282e7815282e7815282e7815282e7815282e7815282e"
     },
     {
       "id": "mangaupdates",
@@ -184,7 +184,7 @@
       "path": "MangaUpdates",
       "environment": "tracker",
       "intents": 20978795,
-      "hash": "77af271877af271877af271877af271877af271877af271877af271877af2718"
+      "hash": "224bdb8f224bdb8f224bdb8f224bdb8f224bdb8f224bdb8f224bdb8f224bdb8f"
     },
     {
       "id": "mangago",
@@ -206,7 +206,7 @@
       "path": "Mangago",
       "environment": "source",
       "intents": 6822921,
-      "hash": "7c4f34f17c4f34f17c4f34f17c4f34f17c4f34f17c4f34f17c4f34f17c4f34f1"
+      "hash": "1da244511da244511da244511da244511da244511da244511da244511da24451"
     },
     {
       "id": "rinkocomics",
@@ -228,7 +228,7 @@
       "path": "RinkoComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "4df974c74df974c74df974c74df974c74df974c74df974c74df974c74df974c7"
+      "hash": "4bf801514bf801514bf801514bf801514bf801514bf801514bf801514bf80151"
     },
     {
       "id": "rokaricomics",
@@ -250,7 +250,7 @@
       "path": "RokariComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "488d15cb488d15cb488d15cb488d15cb488d15cb488d15cb488d15cb488d15cb"
+      "hash": "1d7796571d7796571d7796571d7796571d7796571d7796571d7796571d779657"
     },
     {
       "id": "stonescape",
@@ -272,13 +272,13 @@
       "path": "StoneScape",
       "environment": "source",
       "intents": 106961929,
-      "hash": "5a1be9b55a1be9b55a1be9b55a1be9b55a1be9b55a1be9b55a1be9b55a1be9b5"
+      "hash": "0be913ed0be913ed0be913ed0be913ed0be913ed0be913ed0be913ed0be913ed"
     },
     {
       "id": "toonkotsu-test",
       "name": "ToonkotsuTest",
-      "version": "1.0.7",
-      "description": "Testing build of Toonkotsu, installed separately from the main source.",
+      "version": "1.0.8",
+      "description": "Manga, manhwa and manhua from toonkotsu.com.",
       "website": "https://toonkotsu.com",
       "rating": 1,
       "supportedLanguages": [
@@ -293,8 +293,8 @@
       ],
       "path": "ToonkotsuTest",
       "environment": "source",
-      "intents": 106961929,
-      "hash": "6a6895766a6895766a6895766a6895766a6895766a6895766a6895766a689576"
+      "intents": 73407497,
+      "hash": "2ea691072ea691072ea691072ea691072ea691072ea691072ea691072ea69107"
     },
     {
       "id": "valirscans",
@@ -316,7 +316,7 @@
       "path": "ValirScans",
       "environment": "source",
       "intents": 106962217,
-      "hash": "5e45dbde5e45dbde5e45dbde5e45dbde5e45dbde5e45dbde5e45dbde5e45dbde"
+      "hash": "3bab99a43bab99a43bab99a43bab99a43bab99a43bab99a43bab99a43bab99a4"
     },
     {
       "id": "xcomic",
@@ -338,7 +338,7 @@
       "path": "XCOMIC",
       "environment": "source",
       "intents": 6298633,
-      "hash": "66b4ddf066b4ddf066b4ddf066b4ddf066b4ddf066b4ddf066b4ddf066b4ddf0"
+      "hash": "00a653e900a653e900a653e900a653e900a653e900a653e900a653e900a653e9"
     }
   ]
 }
