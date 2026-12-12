@@ -63,7 +63,7 @@ function pageGlobals(draws) {
 
 function load(settings = {}) {
   const bodies = new Map();
-  const stats = { requests: [], gotos: [], draws: [] };
+  const stats = { requests: [], gets: [], gotos: [], draws: [] };
   let next = 0;
   const keep = (bytes) => {
     const bodyID = String(++next);
@@ -83,6 +83,8 @@ function load(settings = {}) {
       if (message.operation === 0) {
         const { url } = message;
         stats.requests.push(url);
+        // Method 0 is a GET; counting a hidden upload's pages asks with HEAD.
+        if (!message.method) stats.gets.push(url);
         // The site redirects an id from before its rework to the title's new page.
         if (url === "https://toonkotsu.com/title/ktm04") {
           return reply(200, "", `https://toonkotsu.com/manga/${TITLE}`, "text/html");
@@ -121,6 +123,7 @@ function load(settings = {}) {
         // The CDN can refuse a page; asked again with `r=`, the image host serves it itself.
         if (url.endsWith("/data/2")) return reply(403, "", "https://cdn.test/p/signed", "text/plain");
         if (url.endsWith("/data/2?r=1")) return reply(200, PLAIN, url, "image/webp");
+        if (url === "https://img.toonkotsu.com/robots.txt") return reply(200, "User-agent: *", url, "text/plain");
         if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
         throw new Error(`Unexpected request: ${url}`);
@@ -199,6 +202,8 @@ function load(settings = {}) {
     ],
     "the shifted copy is painted first, then each slice in the SVG's order",
   );
+  await fetchPage(1);
+  assert.equal(stats.gotos.length, 1, "a second drawing reuses the page the first one opened");
 
   const retried = await fetchPage(2);
   assert.deepEqual(Buffer.from(await retried.bytes()), PLAIN);
@@ -207,6 +212,31 @@ function load(settings = {}) {
     [`https://img.toonkotsu.com/api/page/${CHAPTER}/data/2`, `https://img.toonkotsu.com/api/page/${CHAPTER}/data/2?r=1`],
     "a refused page is asked again the way the site's reader asks",
   );
+}
+
+{
+  // Each slice of a tall page as its own page, handed over as the image it already is.
+  const { target, stats } = load({ "toonkotsu.tall-pages": "slices" });
+  const chapter = await target.getChapterData(TITLE, CHAPTER);
+  const base = `https://img.toonkotsu.com/api/page/${CHAPTER}/data`;
+  assert.deepEqual(
+    [...chapter.pages.map((page) => page.url)],
+    [`${base}/0`, `${base}/1#slice=0`, `${base}/1#slice=1`, `${base}/2`],
+  );
+  const image = Symbol.for("mana.http.image.v1");
+  const request = { url: `${base}/1#slice=1`, origin: 2 };
+  const slice = await target.getPageTransport(request)[image](request);
+  assert.equal(slice.headers.get("content-type"), "image/avif");
+  assert.equal(Buffer.from(await slice.bytes()).toString("base64"), "BBBB");
+  const downloads = stats.requests.filter((url) => url === `${base}/1`).length;
+  assert.equal(downloads, 2, "a tall page is read when the chapter opens, and never for a slice");
+
+  // No tall page among the ones looked at: the chapter opens as it is, without being read.
+  const plain = await target.getChapterData(TITLE, HIDDEN);
+  assert.equal(plain.pages.length, HIDDEN_PAGES);
+  assert.ok(plain.pages.every((page) => !page.url.includes("#")));
+  const read = stats.gets.filter((url) => url.includes(`${HIDDEN}/data/`));
+  assert.equal(read.length, 3, "only the first, middle and last pages are looked at");
 }
 
 {
@@ -220,4 +250,4 @@ function load(settings = {}) {
   assert.equal(all[0].title, "Ch. 1");
 }
 
-console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, sliced and retried pages.");
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, sliced, split and retried pages.");

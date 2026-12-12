@@ -101,7 +101,7 @@ import {
   type NamedCount,
   type SiteTag,
 } from "./model.ts";
-import { countPages, pageClient, pageUrl } from "./pages.ts";
+import { countPages, holdSlices, isSvg, pageClient, pageUrl, slicesIn } from "./pages.ts";
 import {
   allows,
   blockedGroupKeys,
@@ -120,7 +120,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.11",
+  version: "1.2.12",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -720,9 +720,41 @@ class ToonkotsuSource
         chapters.find((entry) => entry.also?.includes(chapterId))?.pages ?? 1,
       ));
     if (!count) throw new Error("This upload is no longer on Toonkotsu.");
-    return {
-      pages: Array.from({ length: count }, (_, index) => ({ url: pageUrl(chapterId, index) })),
+    const urls = Array.from({ length: count }, (_, index) => pageUrl(chapterId, index));
+    const slices = (await this.preferences.text(PreferenceID.TallPages, "webview")) === "slices";
+    return { pages: (slices ? await this.sliced(urls) : urls).map((url) => ({ url })) };
+  }
+
+  /**
+   * A chapter with tall pages listed one page per slice, which needs every page read now;
+   * the slices are kept, so the reader asks the network for none of them again. Tall pages
+   * fill the chapters that have them, so one with none among its first, middle and last
+   * pages opens as it is.
+   */
+  private async sliced(urls: readonly string[]): Promise<string[]> {
+    const probes = [...new Set([0, Math.floor(urls.length / 2), urls.length - 1])];
+    const tall = await Promise.all(
+      probes.map(async (index) => isSvg(await pageClient().get(urls[index]!))),
+    );
+    if (!tall.includes(true)) return [...urls];
+
+    const slices = new Map<string, ReturnType<typeof slicesIn>>();
+    let next = 0;
+    const worker = async () => {
+      while (next < urls.length) {
+        const url = urls[next++]!;
+        const response = await pageClient().get(url);
+        if (isSvg(response)) slices.set(url, slicesIn(await response.text()));
+      }
     };
+    await Promise.all(Array.from({ length: 8 }, worker));
+    holdSlices(slices);
+    return urls.flatMap((url) => {
+      const count = slices.get(url)?.length ?? 0;
+      return count > 0
+        ? Array.from({ length: count }, (_, slice) => `${url}#slice=${slice}`)
+        : [url];
+    });
   }
 
   getPageTransport(_request: ImageRequest): HttpClient {

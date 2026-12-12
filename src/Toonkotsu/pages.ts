@@ -117,6 +117,39 @@ export async function drawSlices(svg: string): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.92).replace(/^data:[^,]*,/, "");
 }
 
+type CanvasPage = Awaited<ReturnType<typeof WebViewPage.create>>;
+
+/**
+ * One page kept open for every drawing. The app gives a source one WebView at a time, so
+ * opening one per drawing made each wait for the last to close and load its own document;
+ * kept open, a drawing costs only the drawing. It closes itself after 30 idle seconds.
+ */
+let canvas: Promise<CanvasPage> | undefined;
+/** A page runs one action at a time, so drawings take their turn. */
+let turn: Promise<unknown> = Promise.resolve();
+
+async function openCanvas(): Promise<CanvasPage> {
+  const page = await WebViewPage.create({ timeout: 60 });
+  // A script-free document on the site's origin; the slices are data URIs and need nothing else.
+  await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
+  return page;
+}
+
+/** A page that closed itself while idle is opened again, once. */
+async function draw(svg: string): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    canvas ??= openCanvas();
+    const opened = canvas;
+    try {
+      return await (await opened).evaluate(drawSlices, svg);
+    } catch (error) {
+      if (canvas === opened) canvas = undefined;
+      if (attempt > 0) throw error;
+      await opened.then((page) => page.close()).catch(() => undefined);
+    }
+  }
+}
+
 async function flatten(response: HttpResponse): Promise<HttpResponse> {
   if (typeof WebViewPage === "undefined") {
     throw new Error(
@@ -124,15 +157,44 @@ async function flatten(response: HttpResponse): Promise<HttpResponse> {
     );
   }
   const svg = await response.text();
-  const page = await WebViewPage.create({ timeout: 60 });
-  try {
-    // A script-free document on the site's origin; the slices are data URIs and need nothing else.
-    await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
-    const jpeg = await page.evaluate(drawSlices, svg);
-    return response.withBody(base64ToBytes(jpeg), { contentType: "image/jpeg" });
-  } finally {
-    await page.close();
-  }
+  const drawn = turn.then(() => draw(svg));
+  turn = drawn.catch(() => undefined);
+  return response.withBody(base64ToBytes(await drawn), { contentType: "image/jpeg" });
+}
+
+type Slice = { type: string; data: string };
+
+/** Each slice of a tall page, in the order the SVG stacks them. */
+export function slicesIn(svg: string): Slice[] {
+  return [...svg.matchAll(/<image\b[^>]*?\bhref="data:([^;"]+);base64,([^"]+)"/g)].map((match) => ({
+    type: match[1]!,
+    data: match[2]!,
+  }));
+}
+
+export function isSvg(response: HttpResponse): boolean {
+  return /svg/i.test(response.headers.get("content-type") ?? "");
+}
+
+/**
+ * The slices of the last chapter listed slice by slice, read when it was opened. A slice is
+ * served from here, so each page is downloaded once rather than once per slice.
+ */
+const held = new Map<string, Slice[]>();
+
+export function holdSlices(pages: ReadonlyMap<string, Slice[]>): void {
+  held.clear();
+  for (const [url, slices] of pages) held.set(url, slices);
+}
+
+/** A small answer from the image host, standing in for a page whose slices are already held. */
+const STAND_IN = `${IMAGE_URL}/robots.txt`;
+
+/** One slice of a tall page, handed to the app as the image it already is. */
+async function sliceOf(response: HttpResponse, page: string, index: number): Promise<HttpResponse> {
+  const slice = (held.get(page) ?? slicesIn(await response.text()))[index];
+  if (!slice) throw new Error("This part of the page is missing.");
+  return response.withBody(base64ToBytes(slice.data), { contentType: slice.type });
 }
 
 let pages: HttpClient | undefined;
@@ -141,7 +203,8 @@ let pages: HttpClient | undefined;
 const TRANSIENT = new Set([429, 502, 503, 504]);
 
 /**
- * Pages are plain images, except the tall ones the site slices.
+ * Pages are plain images, except the tall ones the site slices: those are drawn whole, or
+ * served one slice at a time where the chapter was listed that way.
  *
  * A page that fails is asked again with `?r=`, as the site's reader does: the image host then
  * serves it itself, with the cookie its first answer set, rather than through its CDN.
@@ -157,17 +220,25 @@ export function pageClient(): HttpClient {
           : TRANSIENT.has(outcome.status)),
     })
     .addRequestInterceptor((request, context) => {
-      if (context.origin === RequestOrigin.Page && context.attempt > 1) {
+      if (context.origin !== RequestOrigin.Page) return request;
+      if (request.fragmentParams?.["slice"] !== undefined && held.has(request.url)) {
+        // The page is kept by its own address, so the slice can still be told which it was.
+        request.headers.set("x-page", request.url);
+        request.url = STAND_IN;
+      } else if (context.attempt > 1) {
         request.url = withQuery(request.url, { r: context.attempt - 1 });
       }
       return request;
     })
-    .addResponseInterceptor((response, context) =>
-      context.origin === RequestOrigin.Page &&
-      response.ok &&
-      /svg/i.test(response.headers.get("content-type") ?? "")
-        ? flatten(response)
-        : response,
-    );
+    .addResponseInterceptor((response, context) => {
+      if (context.origin !== RequestOrigin.Page || !response.ok) return response;
+      const slice = response.request.fragmentParams["slice"];
+      const page = response.request.headers.get("x-page") ?? response.request.url;
+      if (slice !== undefined && (held.has(page) || isSvg(response))) {
+        return sliceOf(response, page, Number(slice));
+      }
+      // A tall page in a chapter listed whole, or one the slice listing did not foresee.
+      return isSvg(response) ? flatten(response) : response;
+    });
   return pages;
 }

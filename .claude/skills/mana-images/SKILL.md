@@ -33,6 +33,7 @@ Covers and pages often differ. Decide each on its own.
 | Shuffled tiles, order fixed per size | `shouldRedrawImage` + `redrawImageWithSize` | Gets only the size — the order cannot depend on the URL |
 | Shuffled tiles, order from the URL or a seed | Response interceptor rebuilding the bytes | Reads bytes into JavaScript; last resort |
 | The chapter is a ZIP/CBZ | `{ document: response }` from `getChapterData` | One download per chapter, opened natively |
+| A page sent as several images, such as an SVG of slices | Join them on a kept WebView canvas, or list each as its own page with the slice in the fragment | The app's decoder reads no SVG, and redraw moves tiles within one image only |
 
 ## 3. Rules that bite
 

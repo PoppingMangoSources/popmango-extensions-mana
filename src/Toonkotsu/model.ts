@@ -57,6 +57,7 @@ export const PreferenceID = {
   ShowSpoilerTags: "show-spoiler-tags",
   DeduplicateChapters: "deduplicate-chapters",
   HiddenUploads: "hidden-uploads",
+  TallPages: "tall-pages",
   // Kept from when this was a text field of hidden groups, so the list carries over.
   BlockedGroups: "hidden-groups",
   BlockedGroupList: "blocked-group-list",
@@ -477,6 +478,12 @@ export const LETTER_OPTIONS: Option[] = [
   ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => ({ id: letter, title: letter })),
 ];
 
+/** How a tall page, sent as an SVG of stacked slices the app cannot decode, reaches the reader. */
+export const TALL_PAGE_OPTIONS: Option[] = [
+  { id: "webview", title: "WebView" },
+  { id: "slices", title: "Slices as Pages" },
+];
+
 export const TITLE_LANGUAGE_OPTIONS: Option[] = [
   { id: "english", title: "English" },
   { id: "native", title: "Native" },
@@ -495,6 +502,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
   [PreferenceID.HiddenUploads]: false,
+  [PreferenceID.TallPages]: "webview",
   [PreferenceID.BlockedGroups]: "",
   [PreferenceID.BlockedGroupList]: [] as string[],
   [PreferenceID.BlockedPublishers]: [] as string[],

@@ -193,7 +193,10 @@ The failures this repo has actually shipped, each silent:
       gives a reading order, in which case each is numbered where it sits in it (Kagane)
 - [ ] Chapter `title` carries the whole label — the app prints it verbatim and never
       joins `volume`/`number` onto it
-- [ ] `WebViewPage` navigated before `evaluate`, bounded by a timer, closed in `finally`
+- [ ] `WebViewPage` navigated before `evaluate`, bounded by a timer, closed in `finally` — or,
+      for one page doing the same work again and again, kept open with its actions queued one
+      at a time and reopened once after it closes itself when idle (Toonkotsu's tall pages);
+      a source gets one WebView at a time, so a page opened per image makes each wait
 - [ ] `evaluate(fn, …)` everywhere, never `evaluateScript` — the host declares `args` in the
       page's own scope and it outlives the call, so a second `evaluateScript` on one page
       throws, and a polling loop that catches that waits out its budget having done nothing

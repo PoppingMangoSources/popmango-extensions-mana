@@ -14,6 +14,7 @@ import {
   PreferenceID,
   ROTATE,
   SETTINGS_RATING_OPTIONS,
+  TALL_PAGE_OPTIONS,
   TAG_GROUPS,
   TITLE_LANGUAGE_OPTIONS,
   TYPE_OPTIONS,
@@ -103,6 +104,22 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
       fields: [
         { type: "toggle", key: PreferenceID.DeduplicateChapters, title: "Deduplicate Chapters" },
         { type: "toggle", key: PreferenceID.HiddenUploads, title: "Hidden Uploads" },
+      ],
+    },
+    {
+      header: "Tall Pages",
+      footer:
+        "The site sends a tall page as a stack of slices. WebView joins them into one page " +
+        "on a hidden canvas as you read. Slices as Pages shows each slice as its own page, " +
+        "the images as the site sends them, but a chapter with tall pages is read in full " +
+        "before it opens.",
+      fields: [
+        {
+          type: "select",
+          key: PreferenceID.TallPages,
+          title: "Tall Pages",
+          options: TALL_PAGE_OPTIONS,
+        },
       ],
     },
     {

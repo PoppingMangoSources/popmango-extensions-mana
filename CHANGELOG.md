@@ -145,7 +145,17 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.11)
+## Toonkotsu (current: v1.2.12)
+
+### Added
+
+- A Tall Pages setting. WebView, the default, joins a tall page's slices into one page as you read; Slices as Pages shows each slice as its own page, as the site sends it, reading a chapter in full before it opens only when it has tall pages.
+
+### Changed
+
+- Tall pages are drawn on one WebView kept open between them rather than one opened for each, which makes reading and downloading a chapter of them much faster.
+
+## Toonkotsu (v1.2.11)
 
 ### Added
 
