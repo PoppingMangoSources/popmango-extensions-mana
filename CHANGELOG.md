@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.13)
+## Toonkotsu (current: v1.2.14)
+
+### Changed
+
+- Browse Rows and Search is Same as Content Ratings by default. Safe & Suggestive, Up to Erotica and Up to Pornographic each set exactly what search and the rows the site browses show.
+
+## Toonkotsu (v1.2.13)
 
 ### Added
 

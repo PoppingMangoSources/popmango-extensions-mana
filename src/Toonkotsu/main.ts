@@ -121,7 +121,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.13",
+  version: "1.2.14",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -222,21 +222,24 @@ class ToonkotsuSource
     return blockedGroupKeys(picked, typed);
   }
 
+  private barsExplicit(context?: SourceContext): boolean {
+    const allowed = context?.allowedContentRatings;
+    return allowed !== undefined && !allowed.includes(ContentRating.EXPLICIT);
+  }
+
   /** A host policy that bars explicit content narrows what the site is asked for. */
   private async ratings(context?: SourceContext): Promise<string[]> {
     const chosen = siteRatings(await this.preferences.strings(PreferenceID.ContentRatings));
-    const allowed = context?.allowedContentRatings;
-    const ratings =
-      allowed && !allowed.includes(ContentRating.EXPLICIT)
-        ? chosen.filter((rating) => rating === "safe" || rating === "suggestive")
-        : chosen;
+    const ratings = this.barsExplicit(context)
+      ? chosen.filter((rating) => rating === "safe" || rating === "suggestive")
+      : chosen;
     return ratings.length > 0 ? ratings : ["safe"];
   }
 
   private async settings(context?: SourceContext): Promise<Settings> {
     const [ratings, reach, types, titles, covers, publishers, groups, kinds] = await Promise.all([
       this.ratings(context),
-      this.preferences.text(PreferenceID.BrowseAdult, "pornographic"),
+      this.preferences.text(PreferenceID.BrowseAdult, "same"),
       this.preferences.strings(PreferenceID.Types),
       this.preferences.text(PreferenceID.TitleLanguage, "english"),
       this.preferences.text(PreferenceID.CoverEdition, "english"),
@@ -251,7 +254,7 @@ class ToonkotsuSource
     );
     return {
       ratings,
-      browse: browseRatings(ratings, reach),
+      browse: browseRatings(ratings, reach, this.barsExplicit(context)),
       origins: origins.length > 0 ? origins : TYPE_OPTIONS.map((option) => option.origin),
       tags: new Set(groups.flat().map((tag) => tag.toLowerCase())),
       publishers: new Set(publishers),

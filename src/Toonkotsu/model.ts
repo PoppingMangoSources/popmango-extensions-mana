@@ -407,20 +407,29 @@ export const SETTINGS_RATING_OPTIONS: Option[] = [
   { id: "adult", title: "Adult (Erotica & Pornographic)" },
 ];
 
-/** How far adult goes where the site filters by its own four ratings, once Adult is chosen. */
+/** What search and the rows the site browses ask for, where it tells the adult ratings apart. */
 export const BROWSE_ADULT_OPTIONS: Option[] = [
+  { id: "same", title: "Same as Content Ratings" },
   { id: "none", title: "Safe & Suggestive" },
   { id: "erotica", title: "Up to Erotica" },
   { id: "pornographic", title: "Up to Pornographic" },
 ];
 
-/** The ratings asked of the site's browse, which tells erotica and pornographic apart. */
-export function browseRatings(ratings: readonly string[], reach: string): string[] {
-  return ratings.filter(
-    (rating) =>
-      (rating !== "erotica" || reach !== "none") &&
-      (rating !== "pornographic" || reach === "pornographic"),
-  );
+const RATING_LADDER: Record<string, string[]> = {
+  none: ["safe", "suggestive"],
+  erotica: ["safe", "suggestive", "erotica"],
+  pornographic: ["safe", "suggestive", "erotica", "pornographic"],
+};
+
+/** The ratings asked of the site's browse; a host that bars explicit content still has its way. */
+export function browseRatings(
+  ratings: readonly string[],
+  reach: string,
+  barred: boolean,
+): string[] {
+  const ladder = RATING_LADDER[reach];
+  if (!ladder) return [...ratings];
+  return barred ? ladder.filter((rating) => rating === "safe" || rating === "suggestive") : ladder;
 }
 
 /** The site's ratings for those chosen in settings, including any saved before they were joined. */
@@ -519,7 +528,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
   [PreferenceID.HiddenUploads]: false,
-  [PreferenceID.BrowseAdult]: "pornographic",
+  [PreferenceID.BrowseAdult]: "same",
   [PreferenceID.TallPages]: "webview",
   [PreferenceID.BlockedGroups]: "",
   [PreferenceID.BlockedGroupList]: [] as string[],

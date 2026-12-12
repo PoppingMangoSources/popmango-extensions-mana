@@ -75,9 +75,10 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
     {
       header: "Browse Rows and Search",
       footer:
-        "With Adult chosen, how far search and the rows the site browses go. Most Popular, " +
-        "Top Rated, Latest Titles, Most Read of All Time, Recently Added, Most Viewed and " +
-        "related titles mark a title only as adult, so they follow Content Ratings above.",
+        "What search and the rows the site browses show, which can tell erotica from " +
+        "pornographic. Most Popular, Top Rated, Latest Titles, Most Read of All Time, Recently " +
+        "Added, Most Viewed and related titles mark a title only as adult, so they always " +
+        "follow Content Ratings above.",
       fields: [
         {
           type: "select",
