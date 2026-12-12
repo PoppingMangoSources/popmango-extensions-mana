@@ -2,116 +2,148 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import assert from "node:assert/strict";
-import { createCipheriv, createHash, createHmac } from "node:crypto";
 import fs from "node:fs";
 import vm from "node:vm";
-import { ManaStore } from "./harness/runtime.mjs";
+import { createWebViewPage, ManaStore } from "./harness/runtime.mjs";
 
 const bundle = fs.readFileSync(new URL("../dist/sources/ToonkotsuTest.mana", import.meta.url), "utf8");
-const secret = "NO57DoQRq7oxY3MCO5_SNw4_3vFRsUq7";
-const b64 = (bytes) => Buffer.from(bytes).toString("base64url");
-const xor = (bytes, mask) => Buffer.from(bytes.map((byte, i) => byte ^ mask[i % mask.length]));
-const hmac = (key, text) => createHmac("sha256", key).update(text).digest();
-const mask = createHash("sha256").update(`sign:${secret}`).digest();
-const signingKey = Buffer.alloc(32, 0x73);
-const nonce = Buffer.from("00112233445566778899aabbccddeeff", "hex");
-const plain = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(800_001, 0x5a)]);
+const TITLE = "wtest00001";
+const CHAPTER = `${TITLE}~x~abcdefghijkl~ch0001`;
+const HIDDEN = `${TITLE}~x~mnopqrstuvwx~ch0001`;
+const GONE = `${TITLE}~x~zzzzzzzzzzzz~ch0001`;
+/** Pages the hidden upload has; the listed one it belongs to has fewer. */
+const HIDDEN_PAGES = 7;
+const PLAIN = Buffer.from("RIFF0000WEBPVP8 plain page");
+const JPEG = Buffer.from("flattened jpeg");
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1600" viewBox="0 0 800 1600">\n' +
+  '<use href="#s0" y="3"/>\n' +
+  '<image id="s0" x="0" y="0" width="800" height="801" href="data:image/avif;base64,AAAA"/>\n' +
+  '<image id="s1" x="0" y="800" width="800" height="800" href="data:image/avif;base64,BBBB"/>\n' +
+  "</svg>";
 
-function load({ nativeCrypto = false, hostCrypto = false, signed = true, refresh = false, gate, invalidNonce = false, sizes = [16, 24, 32] } = {}) {
+/** Just enough of a page's DOM for the slice painter: the SVG read back, and a canvas that records. */
+function pageGlobals(draws) {
+  const attributes = (text) =>
+    Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
+  const element = (tagName, attrs) => ({
+    tagName,
+    id: attrs.id ?? "",
+    getAttribute: (name) => attrs[name] ?? null,
+  });
+  return {
+    DOMParser: class {
+      parseFromString(svg) {
+        const children = [...svg.matchAll(/<(use|image)\b([^>]*)\/>/g)].map(([, tag, attrs]) =>
+          element(tag, attributes(attrs)),
+        );
+        const root = element("svg", attributes(/<svg\b([^>]*)>/.exec(svg)[1]));
+        return {
+          documentElement: { ...root, children },
+          getElementsByTagName: (name) => children.filter((child) => child.tagName === name),
+        };
+      }
+    },
+    Image: class {
+      src = "";
+      async decode() {}
+    },
+    document: {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          drawImage: (image, x, y, width, height) => draws.push([image.src.slice(-4), x, y, width, height]),
+        }),
+        toDataURL: (type) => `data:${type};base64,${JPEG.toString("base64")}`,
+      }),
+    },
+  };
+}
+
+function load(settings = {}) {
   const bodies = new Map();
-  const stats = { keys: 0, signed: 0, requests: [], decrypted: 0 };
+  const stats = { requests: [], gotos: [], draws: [] };
   let next = 0;
   const keep = (bytes) => {
     const bodyID = String(++next);
     bodies.set(bodyID, Buffer.from(bytes));
     return { bodyID, sessionID: "test" };
   };
-  const json = (status, value, url) => ({
-    ...keep(Buffer.from(JSON.stringify(value))), status, url,
-    headers: { "content-type": "application/json" },
+  const reply = (status, body, url, type = "application/json") => ({
+    ...keep(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)),
+    status,
+    url,
+    headers: { "content-type": type },
   });
   const bridge = {
     requiresOperation: false,
-    ...(nativeCrypto ? { crypto: [0] } : {}), // CryptoAlgorithm.AesCtr
     now: () => Date.now(),
     async send(message) {
       if (message.operation === 0) {
-        const { url, headers } = message;
+        const { url } = message;
         stats.requests.push(url);
-        if (url.endsWith("/api/manga/key")) {
-          stats.keys++;
-          return json(200, { key: b64(xor(signingKey, mask)), now: Date.now() + 9000 }, url);
+        // The site redirects an id from before its rework to the title's new page.
+        if (url === "https://toonkotsu.com/title/ktm04") {
+          return reply(200, "", `https://toonkotsu.com/manga/${TITLE}`, "text/html");
         }
-        if (url.includes("/api/manga/chapter/")) {
-          if (gate) return json(429, { code: "manga-limit", reason: gate, retryAfterSec: 120 }, url);
-          const signature = headers["x-sig"];
-          if (signed && !signature) return json(429, { code: "manga-limit", resign: true }, url);
-          if (signature) {
-            stats.signed++;
-            const [version, time, token, mac] = signature.split(".");
-            assert.equal(version, "v1");
-            const path = new URL(url).pathname;
-            assert.equal(mac, b64(hmac(signingKey, `${time}.${token}.${path}`)).slice(0, 32));
-            assert.ok(Math.abs(Number(time) - Date.now() - 9000) < 2000, "server clock offset");
-            if (refresh && stats.signed === 1) {
-              return json(429, { code: "manga-limit", resign: true }, url);
-            }
+        if (url === `https://toonkotsu.com/api/chapters/${TITLE}`) {
+          const entry = { id: CHAPTER, number: "1", pages: 3, groups: ["Tapas (Official)"], also: [HIDDEN, GONE] };
+          return reply(200, { chapters: [entry] }, url);
+        }
+        // A text row runs straight into the next row, with no newline between them.
+        if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
+          const text = "héllo";
+          const card = JSON.stringify({ id: TITLE, title: "Test Title", authors: ["Author"], cover: "c.jpg" });
+          // A missing flag is written as "$undefined", which is not a title flagged adult.
+          const similar = { id: "wsimilar01", title: "Similar", adult: "$undefined", suggestive: "$undefined" };
+          const related = JSON.stringify({
+            collections: [],
+            groups: [{ key: "similar", label: "Similar titles", items: [{ manga: similar }] }],
+          });
+          return reply(
+            200,
+            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n`,
+            url,
+            "text/x-component",
+          );
+        }
+        // A page that exists redirects to the image CDN, which refuses a HEAD; one past the
+        // end is refused by the image host itself.
+        for (const [id, pages] of [[HIDDEN, HIDDEN_PAGES], [GONE, 0]]) {
+          const page = new RegExp(`/api/page/${id}/data/(\\d+)$`).exec(url);
+          if (page) {
+            return Number(page[1]) < pages
+              ? reply(404, "", "https://cdn.test/p/signed", "text/plain")
+              : reply(404, { error: "missing" }, url);
           }
-          return json(200, {
-            ...(signed ? { wrap: "v1" } : {}),
-            // The site also lists the groups that uploaded the series, each with a short `src` id.
-            sources: ["sfe851abc10", "sa20bb4ff20", "s78d90bf2e2"].map((src, i) => ({ src, name: `Group ${i}` })),
-            chapter: { pages: sizes.map((size) => {
-              const key = Buffer.alloc(size, size);
-              const n = b64(invalidNonce ? Buffer.alloc(7) : nonce);
-              return {
-                src: `https://images.test/${size}.bin`, n,
-                k: b64(signed ? xor(key, hmac(signingKey, `page.${n}`)) : key),
-              };
-            }) },
-          }, url);
         }
-        if (url.startsWith("https://images.test/")) {
-          assert.ok(!url.includes("#"), "keys must not reach the image server");
-          assert.equal(headers.referer, "https://toonkotsu.com/", "the CDN serves images only to its own site");
-          const size = Number(new URL(url).pathname.match(/\d+/)[0]);
-          const counter = Buffer.alloc(16);
-          nonce.copy(counter, 0, 0, 8);
-          const cipher = createCipheriv(`aes-${size * 8}-ctr`, Buffer.alloc(size, size), counter);
-          return { ...keep(Buffer.concat([cipher.update(plain), cipher.final()])), status: 200, url,
-            headers: { "content-type": "application/octet-stream" } };
-        }
+        // The CDN can refuse a page; asked again with `r=`, the image host serves it itself.
+        if (url.endsWith("/data/2")) return reply(403, "", "https://cdn.test/p/signed", "text/plain");
+        if (url.endsWith("/data/2?r=1")) return reply(200, PLAIN, url, "image/webp");
+        if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
+        if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
         throw new Error(`Unexpected request: ${url}`);
       }
       if (message.operation === 1) {
         return { value: bodies.get(message.bodyID).toString(message.reader === 1 ? "base64" : "utf8") };
       }
       if (message.operation === 4) return keep(Buffer.from(message.value, "base64"));
-      if (message.operation === 9) {
-        // A native host: the page is decrypted where it is held and never read by the source.
-        assert.ok(nativeCrypto, "a host without native ciphers must not be asked to decrypt");
-        const spec = JSON.parse(message.spec);
-        assert.equal(spec.algorithm, 0, "CryptoAlgorithm.AesCtr");
-        assert.equal(spec.length, 64);
-        const key = Buffer.from(spec.key, "base64");
-        const decipher = createCipheriv(`aes-${key.length * 8}-ctr`, key, Buffer.from(spec.counter, "base64"));
-        const source = bodies.get(message.bodyID);
-        const plain = Buffer.concat([decipher.update(source), decipher.final()]);
-        stats.decrypted++;
-        // The native session names the type from the decrypted bytes.
-        const png = plain.subarray(0, 4).equals(Buffer.from("89504e47", "hex"));
-        return { ...keep(plain), ...(png ? { contentType: "image/png" } : {}) };
-      }
       return {};
     },
   };
   const sandbox = {
-    __manaHTTPBridge: bridge, ObjectStore: new ManaStore(), SecureStore: new ManaStore(),
-    console, setTimeout, clearTimeout,
-    WebViewPage: { create() { throw new Error("Direct reads must not open a WebView"); } },
-    ...(hostCrypto ? { crypto: { get subtle() {
-      throw new Error("Reader must not require WebCrypto");
-    } } } : {}),
+    __manaHTTPBridge: bridge,
+    ObjectStore: new ManaStore(settings),
+    SecureStore: new ManaStore(),
+    console,
+    setTimeout,
+    clearTimeout,
+    WebViewPage: createWebViewPage({
+      goto: (url) => stats.gotos.push(url),
+      evaluate: (fn, args) => fn(...args),
+    }),
+    ...pageGlobals(stats.draws),
   };
   sandbox.self = sandbox;
   const context = vm.createContext(sandbox);
@@ -119,110 +151,88 @@ function load({ nativeCrypto = false, hostCrypto = false, signed = true, refresh
   return { target: new context.Target(), stats };
 }
 
-const { target: testingSource } = load({ signed: false });
-assert.equal(testingSource.info.id, "toonkotsu-test");
-assert.equal(testingSource.info.name, "ToonkotsuTest");
-
-for (const [nativeCrypto, hostCrypto] of [[false, false], [false, true], [true, false]]) {
-  for (const signed of [false, true]) {
-    const { target, stats } = load({ nativeCrypto, hostCrypto, signed, refresh: signed });
-    const chapter = await target.getChapterData("ktm04", "1487335");
-    assert.equal(chapter.pages.length, 3);
-    const clients = new Set();
-    for (const page of chapter.pages) {
-      const request = { url: page.url, origin: 2 };
-      const client = target.getPageTransport(request);
-      clients.add(client);
-      const response = await client[Symbol.for("mana.http.image.v1")](request);
-      assert.equal(response.headers.get("content-type"), "image/png");
-      assert.deepEqual(Buffer.from(await response.bytes()), plain);
-    }
-    assert.equal(clients.size, 1, "every page, whatever its keys, goes through one shared client");
-    await target.getChapterData("ktm04", "1487336");
-    assert.equal(stats.keys, signed ? 2 : 0, "cache the refreshed signer between chapters");
-    assert.equal(stats.decrypted, nativeCrypto ? 3 : 0, "every page decrypted natively when the host can");
-    const mode = nativeCrypto ? "native host decrypt" : hostCrypto ? "without accessing host crypto" : "bare runtime";
-    console.log(`PASS ${mode}: ${signed ? "signed, wrapped, key refresh" : "unsigned"}; AES-128/192/256 page transports`);
-  }
-}
-// A chapter with fewer pages than the series has groups: its pages, not the group list.
-for (const sizes of [[32], [16, 24, 32]]) {
-  const { target } = load({ signed: false, sizes });
-  const chapter = await target.getChapterData("ktm04", "1487335");
-  assert.equal(chapter.pages.length, sizes.length, "the chapter's own pages, not its groups");
-  for (const page of chapter.pages) {
-    assert.ok(page.url.startsWith("https://images.test/"), `a page, not a group id: ${page.url}`);
-  }
-}
-console.log("PASS short chapters read their pages, not the series' group list");
-const concurrent = load();
-await Promise.all([1487335, 1487336, 1487337].map((id) => concurrent.target.getChapterData("ktm04", String(id))));
-assert.equal(concurrent.stats.keys, 1, "parallel chapter reads share the signing key request");
-const limited = load({ gate: "wait" });
-await assert.rejects(() => limited.target.getChapterData("ktm04", "1487335"), /rate limiting/);
-assert.equal(limited.stats.keys, 0, "do not bypass a wait gate by asking for another key");
-const malformed = load({ signed: false, invalidNonce: true });
-await assert.rejects(() => malformed.target.getChapterData("ktm04", "1487335"), /invalid page encryption/);
-console.log("PASS parallel key sharing, wait gates, and malformed nonce rejection");
-
-async function chapterList(entries, preferences = {}) {
-  const { target } = load({ signed: false });
-  for (const [key, value] of Object.entries(preferences)) {
-    await target.preferences.set(key, value);
-  }
-  target.api.json = async (url) => {
-    assert.equal(url, "https://toonkotsu.com/cdn/v1/series/jq4hs");
-    return { series: { id: 26930, hid: "jq4hs", title: "Now That We Draw" }, chapters: entries };
-  };
-  return Array.from(await target.getChapters("jq4hs"));
-}
-
-const chapter65 = {
-  id: 4736992, label: "Plot 65", n: 65, vol: null, mb: 6.7,
-  group: { name: "WeebCentral" },
-  alts: [
-    { id: 4736661, label: "Chapter 65: Accident", mb: 30.6, group: { name: "Idk Either" } },
-    { id: 4736854, label: "Chapter 65", mb: 14.1, group: { name: "Idk Either" } },
-  ],
-};
-const inventory = [
-  chapter65,
-  { id: 3092917, label: "Plot 64", n: 64, vol: null },
-  { id: 700, label: "Volume 7", n: null, vol: "7" },
-];
-const versions = new Set(["4736992", "4736661", "4736854"]);
-const progress = await chapterList(inventory);
-const releases65 = progress.filter((chapter) => versions.has(chapter.chapterId));
-assert.deepEqual(releases65.map((chapter) => chapter.number), [65, 65, 65]);
-assert.ok(releases65.every((chapter) => chapter.volume === undefined));
-assert.equal(progress.find((chapter) => chapter.chapterId === "3092917").number, 64);
-assert.deepEqual(progress.map((chapter) => chapter.index).sort((a, b) => a - b), [0, 1, 2, 3, 4]);
-for (const [preferences, expected] of [
-  [{ "deduplicate-chapters": true }, ["4736992"]],
-  [{ "hidden-groups": "WeebCentral" }, ["4736661", "4736854"]],
-  [{ "hidden-groups": "WeebCentral", "deduplicate-chapters": true }, ["4736661"]],
-  [{ "show-upload-size": false }, ["4736992", "4736661", "4736854"]],
-]) {
-  const chapters = await chapterList(inventory, preferences);
-  const visible = chapters.filter((chapter) => versions.has(chapter.chapterId));
-  assert.deepEqual(visible.map((chapter) => chapter.chapterId), expected);
-  assert.ok(visible.every((chapter) => chapter.number === 65));
+{
+  const { target, stats } = load();
+  const chapter = await target.getChapterData("ktm04", CHAPTER);
+  // Spread into this realm: the bundle's arrays are the sandbox's, which deepEqual tells apart.
   assert.deepEqual(
-    chapters.map((chapter) => chapter.index).sort((a, b) => a - b),
-    Array.from({ length: chapters.length }, (_, index) => index),
+    [...chapter.pages.map((page) => page.url)],
+    [0, 1, 2].map((index) => `https://img.toonkotsu.com/api/page/${CHAPTER}/data/${index}`),
+  );
+  assert.ok(stats.requests.includes("https://toonkotsu.com/title/ktm04"), "an old id is resolved by the site");
+
+  const hidden = await target.getChapterData(TITLE, HIDDEN);
+  assert.equal(hidden.pages.length, HIDDEN_PAGES, "a hidden upload's pages are counted from the image host");
+  await assert.rejects(target.getChapterData(TITLE, GONE), /no longer on Toonkotsu/);
+
+  const content = await target.getContent(TITLE);
+  assert.equal(content.title, "Test Title", "the row after a text row is read");
+  const similar = content.additionalInfo.find((section) => section.title === "Similar titles");
+  assert.equal(similar?.items[0]?.title, "Similar", "a missing flag does not hide a related title");
+
+  await assert.rejects(target.getChapterData(TITLE, "1487335"), /Refresh the chapter list/);
+}
+
+{
+  const { target, stats } = load({ "toonkotsu-test.tall-pages": "webview" });
+  const image = Symbol.for("mana.http.image.v1");
+  const fetchPage = (index) => {
+    const request = { url: `https://img.toonkotsu.com/api/page/${CHAPTER}/data/${index}`, origin: 2 };
+    return target.getPageTransport(request)[image](request);
+  };
+
+  const plain = await fetchPage(0);
+  assert.equal(plain.headers.get("content-type"), "image/webp");
+  assert.deepEqual(Buffer.from(await plain.bytes()), PLAIN);
+  assert.equal(stats.gotos.length, 0, "a plain page opens no WebView");
+
+  const sliced = await fetchPage(1);
+  assert.equal(sliced.headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await sliced.bytes()), JPEG);
+  assert.deepEqual(stats.gotos, ["https://toonkotsu.com/robots.txt"], "the slices are drawn on a script-free page");
+  assert.deepEqual(
+    stats.draws,
+    [
+      ["AAAA", 0, 3, 800, 801],
+      ["AAAA", 0, 0, 800, 801],
+      ["BBBB", 0, 800, 800, 800],
+    ],
+    "the shifted copy is painted first, then each slice in the SVG's order",
+  );
+
+  const retried = await fetchPage(2);
+  assert.deepEqual(Buffer.from(await retried.bytes()), PLAIN);
+  assert.deepEqual(
+    stats.requests.filter((url) => url.includes("/data/2")),
+    [`https://img.toonkotsu.com/api/page/${CHAPTER}/data/2`, `https://img.toonkotsu.com/api/page/${CHAPTER}/data/2?r=1`],
+    "a refused page is asked again the way the site's reader asks",
   );
 }
-const ordered = await chapterList([
-  { id: 1, label: "Chapter 0", n: 0, vol: "1" },
-  { id: 2, label: "Chapter 19.1", n: 19.1, vol: "1" },
-  { id: 3, label: "Chapter 1", n: 1, vol: "2" },
-  { id: 4, label: "Chapter 65", n: 65, vol: null },
-  { id: 5, label: "Volume 2", n: null, vol: "2" },
-  { id: 6, label: "Chapter 1", n: 1, vol: "1" },
-]);
-assert.deepEqual(ordered.map((chapter) => chapter.chapterId), ["4", "5", "3", "2", "6", "1"]);
-assert.deepEqual(ordered.map((chapter) => chapter.index), [5, 4, 3, 2, 1, 0]);
-assert.deepEqual(ordered.map((chapter) => chapter.number), [65, 2, 1, 19.1, 1, 0]);
-assert.deepEqual(ordered.map((chapter) => chapter.volume), [undefined, 2, 2, 1, 1, 1]);
-assert.deepEqual(await chapterList([]), []);
-console.log("PASS tracker numbers, volume order, alternate uploads, and contiguous chapter indices");
+
+{
+  // Each slice of a tall page as its own page, handed over as the image it already is.
+  const { target } = load({ "toonkotsu-test.tall-pages": "slices" });
+  const chapter = await target.getChapterData(TITLE, CHAPTER);
+  const base = `https://img.toonkotsu.com/api/page/${CHAPTER}/data`;
+  assert.deepEqual(
+    [...chapter.pages.map((page) => page.url)],
+    [`${base}/0`, `${base}/1#slice=0`, `${base}/1#slice=1`, `${base}/2`],
+  );
+  const image = Symbol.for("mana.http.image.v1");
+  const request = { url: `${base}/1#slice=1`, origin: 2 };
+  const slice = await target.getPageTransport(request)[image](request);
+  assert.equal(slice.headers.get("content-type"), "image/avif");
+}
+
+{
+  const listed = await load().target.getChapters(TITLE);
+  assert.deepEqual([...listed.map((chapter) => chapter.chapterId)], [CHAPTER]);
+  assert.equal(listed[0].provider.name, "Tapas ✓", "an official upload is ticked");
+  const all = await load({ "toonkotsu-test.hidden-uploads": true }).target.getChapters(TITLE);
+  // Newest first, so the hidden uploads come before the listed one they follow.
+  assert.deepEqual([...all.map((chapter) => chapter.chapterId)], [GONE, HIDDEN, CHAPTER]);
+  assert.equal(all[0].provider.name, "Hidden Upload");
+  assert.equal(all[0].title, "Ch. 1");
+}
+
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, sliced, split and retried pages.");

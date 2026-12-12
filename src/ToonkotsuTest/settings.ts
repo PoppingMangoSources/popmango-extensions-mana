@@ -3,67 +3,217 @@
 import type { Option } from "@mana-app/types";
 
 import type { PreferenceSection } from "../common/index.ts";
-import { CONTENT_RATING_OPTIONS, DISCOVER_SECTIONS, PreferenceID, TYPE_OPTIONS } from "./model.ts";
+import { DETAILED_TAG_KINDS } from "./detailed-tags.ts";
+import {
+  COVER_EDITION_OPTIONS,
+  DISCOVER_SECTIONS,
+  GENRE_CHOICES,
+  MOST_READ_PERIODS,
+  PLATFORMS,
+  POPULAR_PERIODS,
+  PreferenceID,
+  ROTATE,
+  SETTINGS_RATING_OPTIONS,
+  TAG_GROUPS,
+  TITLE_LANGUAGE_OPTIONS,
+  TYPE_OPTIONS,
+  bestOfYearOptions,
+  blockedDetailedKey,
+  blockedTagsKey,
+  sectionPreferenceKey,
+  type SiteTag,
+} from "./model.ts";
+import { TALL_PAGE_MODES } from "./pages.ts";
+import { showsRated } from "./parsers.ts";
 
-export function sectionPreferenceKey(sectionId: string): string {
-  return `${PreferenceID.SectionPrefix}-${sectionId}`;
-}
+/** Lists read from the site; each answers empty rather than raising a challenge. */
+export type SettingsLists = {
+  tags: () => Promise<readonly SiteTag[]>;
+  publishers: () => Promise<readonly Option[]>;
+  groups: () => Promise<readonly Option[]>;
+  ratings: () => Promise<readonly string[]>;
+};
 
-export function buildSettingsSections(hiddenTags: () => Promise<Option[]>): PreferenceSection[] {
+const ROTATING: Option = { id: ROTATE, title: "Rotate Daily" };
+
+export function buildSettingsSections(lists: SettingsLists): PreferenceSection[] {
+  const tagsOf = async (group: string): Promise<Option[]> => {
+    const names = new Map(
+      (await lists.tags())
+        .filter((tag) => tag.group === group)
+        .map((tag) => [tag.name.toLowerCase(), tag.name]),
+    );
+    return [...names.values()]
+      .sort((left, right) => left.localeCompare(right))
+      .map((name) => ({ id: name, title: name }));
+  };
+
   return [
     {
       header: "Content",
       footer:
-        "Applies to the home page, browsing and search. Pornographic titles are only asked " +
-        "for when that rating is on, so turning it off costs nothing rather than filtering " +
-        "a page after the fact.",
+        "Applies to the home page and search. The Content Rating and Type filters override " +
+        "them for one search.",
       fields: [
         {
-          type: "multiselect" as const,
+          type: "multiselect",
           key: PreferenceID.ContentRatings,
           title: "Content Ratings",
-          options: CONTENT_RATING_OPTIONS,
+          options: SETTINGS_RATING_OPTIONS,
           minSelectionCount: 1,
         },
         {
-          type: "multiselect" as const,
+          type: "multiselect",
           key: PreferenceID.Types,
           title: "Types",
           options: TYPE_OPTIONS.map(({ id, title }) => ({ id, title })),
           minSelectionCount: 1,
         },
+      ],
+    },
+    {
+      header: "Titles and Covers",
+      footer: "A title with no native name, or no other edition of its cover, keeps its usual one.",
+      fields: [
         {
-          type: "multiselect" as const,
-          key: PreferenceID.HiddenTags,
-          title: "Hide Tags",
-          options: hiddenTags,
+          type: "select",
+          key: PreferenceID.TitleLanguage,
+          title: "Titles",
+          options: TITLE_LANGUAGE_OPTIONS,
+        },
+        {
+          type: "select",
+          key: PreferenceID.CoverEdition,
+          title: "Covers",
+          options: COVER_EDITION_OPTIONS,
         },
       ],
     },
     {
+      header: "Details",
+      footer: "The detailed tags the site marks as giving away the story stay hidden unless shown.",
+      fields: [{ type: "toggle", key: PreferenceID.ShowSpoilerTags, title: "Show Spoiler Tags" }],
+    },
+    {
       header: "Chapters",
       footer:
-        "Deduplicate Chapters lists only the upload the site shows first for each chapter, " +
-        "rather than one from every team. Upload Size closes a chapter's name with the " +
-        "download it is offering, which is how one team's two uploads of it differ — with " +
-        "it off they are the same row, and only one is listed. Hidden Groups leaves out " +
-        "those teams' uploads, matching the site's own setting.",
+        "Deduplicate Chapters keeps the upload the site lists first for each chapter, or " +
+        "another group's when that one is blocked. Hidden Uploads adds the other uploads the " +
+        "site keeps for a chapter but leaves out of its list; their group is unknown, and some " +
+        "are no longer stored and will not open.",
+      fields: [
+        { type: "toggle", key: PreferenceID.DeduplicateChapters, title: "Deduplicate Chapters" },
+        { type: "toggle", key: PreferenceID.HiddenUploads, title: "Hidden Uploads" },
+      ],
+    },
+    {
+      header: "Tall Pages",
+      footer:
+        "How a tall page, which the site sends as an SVG of stacked slices, reaches the " +
+        "reader. As Sent hands Mana the SVG untouched. Slices as Pages shows each slice as its " +
+        "own page, which needs every page read when a chapter opens. WebView joins the slices " +
+        "on a hidden canvas. Reopen the chapter after changing it.",
       fields: [
         {
-          type: "toggle" as const,
-          key: PreferenceID.DeduplicateChapters,
-          title: "Deduplicate Chapters",
+          type: "select",
+          key: PreferenceID.TallPages,
+          title: "Tall Pages",
+          options: TALL_PAGE_MODES.map(({ id, title }) => ({ id, title })),
+        },
+      ],
+    },
+    {
+      header: "Blocked and Hidden",
+      footer:
+        "Titles with any of these tags or from these publishers are left out of the home " +
+        "page and search, unless a search asks for them.",
+      fields: [
+        ...TAG_GROUPS.map((group) => ({
+          type: "multiselect" as const,
+          key: blockedTagsKey(group.id),
+          title: group.title,
+          options: () => tagsOf(group.id),
+        })),
+        {
+          type: "multiselect",
+          key: PreferenceID.BlockedPublishers,
+          title: "Publishers",
+          options: lists.publishers,
+          sheet: true,
+        },
+      ],
+    },
+    {
+      header: "Blocked Scanlation Groups",
+      footer:
+        "A chapter is hidden when every group on it is blocked, as the site's own setting " +
+        "does. Type any group the list does not have; upper and lower case don't matter.",
+      fields: [
+        {
+          type: "multiselect",
+          key: PreferenceID.BlockedGroupList,
+          title: "Scanlation Groups",
+          options: lists.groups,
+          sheet: true,
         },
         {
-          type: "toggle" as const,
-          key: PreferenceID.ShowUploadSize,
-          title: "Upload Size",
+          type: "text",
+          key: PreferenceID.BlockedGroups,
+          title: "Other Groups",
+          placeholder: "Other group names, comma separated",
+        },
+      ],
+    },
+    {
+      header: "Blocked Detailed Tags",
+      footer:
+        "The site's detailed tags, by kind. They apply to search and to the rows the site " +
+        "browses, unless a search asks for them; the ranked and latest rows cannot check them.",
+      fields: DETAILED_TAG_KINDS.map((kind) => ({
+        type: "multiselect" as const,
+        key: blockedDetailedKey(kind.id),
+        title: kind.title,
+        options: async () => {
+          const ratings = await lists.ratings();
+          return kind.tags
+            .filter(([, , rated]) => showsRated(rated, ratings))
+            .map(([id, name]) => ({ id: String(id), title: name }));
+        },
+      })),
+    },
+    {
+      header: "Home",
+      footer: "Rotating rows change every day.",
+      fields: [
+        {
+          type: "select",
+          key: PreferenceID.PopularPeriod,
+          title: "Most Popular",
+          options: POPULAR_PERIODS.map(({ id, title }) => ({ id, title })),
         },
         {
-          type: "text" as const,
-          key: PreferenceID.HiddenGroups,
-          title: "Hidden Groups",
-          placeholder: "Names, comma separated",
+          type: "select",
+          key: PreferenceID.GenreSpotlight,
+          title: "Most Popular by Genre",
+          options: [ROTATING, ...GENRE_CHOICES],
+        },
+        {
+          type: "select",
+          key: PreferenceID.PublisherSpotlight,
+          title: "Most Popular on a Platform",
+          options: [ROTATING, ...PLATFORMS],
+        },
+        {
+          type: "select",
+          key: PreferenceID.BestOfYear,
+          title: "The Best of",
+          options: bestOfYearOptions(),
+        },
+        {
+          type: "select",
+          key: PreferenceID.MostReadPeriod,
+          title: "Most Read",
+          options: MOST_READ_PERIODS.map(({ id, title }) => ({ id, title })),
         },
       ],
     },
