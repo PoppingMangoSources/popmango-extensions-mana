@@ -121,6 +121,7 @@ function load(settings = {}) {
         // The CDN can refuse a page; asked again with `r=`, the image host serves it itself.
         if (url.endsWith("/data/2")) return reply(403, "", "https://cdn.test/p/signed", "text/plain");
         if (url.endsWith("/data/2?r=1")) return reply(200, PLAIN, url, "image/webp");
+        if (url === "https://img.toonkotsu.com/robots.txt") return reply(200, "User-agent: *", url, "text/plain");
         if (url.endsWith("/data/0")) return reply(200, PLAIN, url, "image/webp");
         if (url.endsWith("/data/1")) return reply(200, SVG, url, "image/svg+xml");
         throw new Error(`Unexpected request: ${url}`);
@@ -211,7 +212,7 @@ function load(settings = {}) {
 
 {
   // Each slice of a tall page as its own page, handed over as the image it already is.
-  const { target } = load({ "toonkotsu-test.tall-pages": "slices" });
+  const { target, stats } = load({ "toonkotsu-test.tall-pages": "slices" });
   const chapter = await target.getChapterData(TITLE, CHAPTER);
   const base = `https://img.toonkotsu.com/api/page/${CHAPTER}/data`;
   assert.deepEqual(
@@ -222,6 +223,12 @@ function load(settings = {}) {
   const request = { url: `${base}/1#slice=1`, origin: 2 };
   const slice = await target.getPageTransport(request)[image](request);
   assert.equal(slice.headers.get("content-type"), "image/avif");
+  assert.equal(Buffer.from(await slice.bytes()).toString("base64"), "BBBB");
+  assert.equal(
+    stats.requests.filter((url) => url.endsWith("/data/1")).length,
+    1,
+    "a tall page is downloaded once, when the chapter opens",
+  );
 }
 
 {

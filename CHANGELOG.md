@@ -93,7 +93,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ToonkotsuTest (current: v1.0.8)
+## ToonkotsuTest (current: v1.0.9)
+
+### Changed
+
+- Slices as Pages keeps the slices it reads when a chapter opens, so each tall page is downloaded once rather than once per slice.
+
+## ToonkotsuTest (v1.0.8)
 
 ### Changed
 
