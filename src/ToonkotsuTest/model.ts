@@ -496,7 +496,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.ShowSpoilerTags]: false,
   [PreferenceID.DeduplicateChapters]: false,
   [PreferenceID.HiddenUploads]: false,
-  [PreferenceID.TallPages]: "mixed",
+  [PreferenceID.TallPages]: "webview",
   [PreferenceID.BlockedGroups]: "",
   [PreferenceID.BlockedGroupList]: [] as string[],
   [PreferenceID.BlockedPublishers]: [] as string[],

@@ -200,6 +200,8 @@ function load(settings = {}) {
     ],
     "the shifted copy is painted first, then each slice in the SVG's order",
   );
+  await fetchPage(1);
+  assert.equal(stats.gotos.length, 1, "a second drawing reuses the page the first one opened");
 
   const retried = await fetchPage(2);
   assert.deepEqual(Buffer.from(await retried.bytes()), PLAIN);
@@ -229,16 +231,6 @@ function load(settings = {}) {
     1,
     "a tall page is downloaded once, when the chapter opens",
   );
-}
-
-{
-  // The reader passes the chapter and is drawn whole pages; a download is given slices.
-  const { target } = load();
-  const base = `https://img.toonkotsu.com/api/page/${CHAPTER}/data`;
-  const read = await target.getChapterData(TITLE, CHAPTER, { chapterId: CHAPTER });
-  assert.deepEqual([...read.pages.map((page) => page.url)], [0, 1, 2].map((index) => `${base}/${index}`));
-  const saved = await target.getChapterData(TITLE, CHAPTER);
-  assert.equal(saved.pages.length, 4, "a download lists each slice of a tall page");
 }
 
 {

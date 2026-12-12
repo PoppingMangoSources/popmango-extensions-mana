@@ -125,6 +125,39 @@ export async function drawSlices(svg: string): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.92).replace(/^data:[^,]*,/, "");
 }
 
+type CanvasPage = Awaited<ReturnType<typeof WebViewPage.create>>;
+
+/**
+ * One page kept open for every drawing. The app gives a source one WebView at a time, so
+ * opening one per drawing made each wait for the last to close and load its own document;
+ * kept open, a drawing costs only the drawing. It closes itself after 30 idle seconds.
+ */
+let canvas: Promise<CanvasPage> | undefined;
+/** A page runs one action at a time, so drawings take their turn. */
+let turn: Promise<unknown> = Promise.resolve();
+
+async function openCanvas(): Promise<CanvasPage> {
+  const page = await WebViewPage.create({ timeout: 60 });
+  // A script-free document on the site's origin; the slices are data URIs and need nothing else.
+  await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
+  return page;
+}
+
+/** A page that closed itself while idle is opened again, once. */
+async function draw(svg: string): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    canvas ??= openCanvas();
+    const opened = canvas;
+    try {
+      return await (await opened).evaluate(drawSlices, svg);
+    } catch (error) {
+      if (canvas === opened) canvas = undefined;
+      if (attempt > 0) throw error;
+      await opened.then((page) => page.close()).catch(() => undefined);
+    }
+  }
+}
+
 async function flatten(response: HttpResponse): Promise<HttpResponse> {
   if (typeof WebViewPage === "undefined") {
     throw new Error(
@@ -132,35 +165,31 @@ async function flatten(response: HttpResponse): Promise<HttpResponse> {
     );
   }
   const svg = await response.text();
-  const started = Date.now();
-  const page = await WebViewPage.create({ timeout: 60 });
+  const page = response.request.url.split("/data/")[1];
+  const queued = Date.now();
+  const drawn = turn.then(async () => {
+    const started = Date.now();
+    const jpeg = await draw(svg);
+    log(`drew ${page} in ${Date.now() - started} ms, after ${started - queued} ms in line`);
+    return jpeg;
+  });
+  turn = drawn.catch(() => undefined);
   try {
-    // A script-free document on the site's origin; the slices are data URIs and need nothing else.
-    await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
-    const jpeg = await page.evaluate(drawSlices, svg);
-    console.log(
-      `[tall-pages] drew ${response.request.url.split("/data/")[1]} in ${Date.now() - started} ms`,
-    );
-    return response.withBody(base64ToBytes(jpeg), { contentType: "image/jpeg" });
+    return response.withBody(base64ToBytes(await drawn), { contentType: "image/jpeg" });
   } catch (error) {
-    console.log(
-      `[tall-pages] drawing ${response.request.url.split("/data/")[1]} failed after ${Date.now() - started} ms: ${String(error)}`,
-    );
+    log(`drawing ${page} failed after ${Date.now() - queued} ms: ${String(error)}`);
     throw error;
-  } finally {
-    await page.close();
   }
 }
 
 /** The ways a tall page can reach the reader, so each can be tried on a device. */
 export const TALL_PAGE_MODES = [
-  { id: "mixed", title: "WebView, Slices for Downloads" },
   { id: "as-sent", title: "As Sent" },
   { id: "slices", title: "Slices as Pages" },
   { id: "webview", title: "WebView" },
 ] as const;
 
-let tallPages: () => Promise<string> = async () => "mixed";
+let tallPages: () => Promise<string> = async () => "webview";
 
 export function readTallPagesWith(read: () => Promise<string>): void {
   tallPages = read;
@@ -241,7 +270,7 @@ export function pageClient(): HttpClient {
         return sliceOf(response, page, Number(slice));
       }
       if (!isSvg(response)) return response;
-      return ["webview", "mixed"].includes(await tallPages()) ? flatten(response) : response;
+      return (await tallPages()) === "webview" ? flatten(response) : response;
     });
   return pages;
 }
