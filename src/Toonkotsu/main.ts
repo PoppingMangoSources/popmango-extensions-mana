@@ -121,7 +121,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.14",
+  version: "1.2.15",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -139,6 +139,7 @@ const config: SourceConfig = {
 const TILE_STYLES: Record<string, TileStyle> = {
   [SectionID.Popular]: "hero",
   [SectionID.Rated]: "ranked",
+  [SectionID.TopType]: "detailed",
   [SectionID.Genre]: "detailed",
   [SectionID.Latest]: "detailed",
   [SectionID.Views]: "detailed",
@@ -427,12 +428,13 @@ class ToonkotsuSource
 
   /** The rows whose names a setting changes, worded as the site words them. */
   private async headings(): Promise<Record<string, { title: string; subtitle: string }>> {
-    const [period, genre, platform, best, read] = await Promise.all([
+    const [period, genre, platform, best, read, type] = await Promise.all([
       this.preferences.text(PreferenceID.PopularPeriod, "week"),
       this.genre(),
       this.platform(),
       this.preferences.text(PreferenceID.BestOfYear, "this"),
       this.preferences.text(PreferenceID.MostReadPeriod, "all"),
+      this.topType(),
     ]);
     const popular = POPULAR_PERIODS.find((option) => option.id === period) ?? POPULAR_PERIODS[1]!;
     const followed =
@@ -443,6 +445,10 @@ class ToonkotsuSource
       [SectionID.Popular]: {
         title: `Most Popular ${popular.words}`,
         subtitle: `The most read titles ${popular.words.toLowerCase()}`,
+      },
+      [SectionID.TopType]: {
+        title: `Top ${type.title}`,
+        subtitle: `The most read ${type.title.toLowerCase()} of all time`,
       },
       [SectionID.Genre]: {
         title: `Most Popular ${genreTitle}`,
@@ -466,6 +472,11 @@ class ToonkotsuSource
   private async genre(): Promise<string> {
     const chosen = await this.preferences.text(PreferenceID.GenreSpotlight, ROTATE);
     return chosen === ROTATE ? todays(ROTATING_GENRES) : chosen;
+  }
+
+  private async topType(): Promise<(typeof TYPE_OPTIONS)[number]> {
+    const chosen = await this.preferences.text(PreferenceID.TopType, "manga");
+    return TYPE_OPTIONS.find((option) => option.id === chosen) ?? TYPE_OPTIONS[0]!;
   }
 
   private async platform(): Promise<Option> {
@@ -553,6 +564,13 @@ class ToonkotsuSource
         });
       case SectionID.Rated:
         return top("rated");
+      case SectionID.TopType:
+        // The site's rankings refuse comics; browse by reads is the same order for all four.
+        // The row is one type by its own setting, so the Types setting does not empty it.
+        return this.browse({ sort: SortID.Follows, origin: (await this.topType()).origin }, page, {
+          ...settings,
+          origins: TYPE_OPTIONS.map((option) => option.origin),
+        });
       case SectionID.Genre:
         return browse({ sort: SortID.Follows }, { tags: [await this.genre()] });
       case SectionID.Publisher:

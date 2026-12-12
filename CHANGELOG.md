@@ -145,7 +145,17 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.14)
+## Toonkotsu (current: v1.2.15)
+
+### Added
+
+- The site's Top Manga row, under Top Rated of All Time, with a setting to show Top Manhwa, Top Manhua or Top Comics instead.
+
+### Changed
+
+- The genre row and Recently Added now follow The Best of the year on the home page.
+
+## Toonkotsu (v1.2.14)
 
 ### Changed
 

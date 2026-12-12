@@ -210,6 +210,12 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
         },
         {
           type: "select",
+          key: PreferenceID.TopType,
+          title: "Top Manga",
+          options: TYPE_OPTIONS.map(({ id, title }) => ({ id, title })),
+        },
+        {
+          type: "select",
           key: PreferenceID.GenreSpotlight,
           title: "Most Popular by Genre",
           options: [ROTATING, ...GENRE_CHOICES],

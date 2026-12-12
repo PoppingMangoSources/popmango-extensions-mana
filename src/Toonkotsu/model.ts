@@ -64,6 +64,7 @@ export const PreferenceID = {
   BlockedGroupList: "blocked-group-list",
   BlockedPublishers: "blocked-publishers",
   PopularPeriod: "popular-period",
+  TopType: "top-type",
   GenreSpotlight: "genre-spotlight",
   PublisherSpotlight: "publisher-spotlight",
   BestOfYear: "best-of-year",
@@ -115,6 +116,7 @@ export const SORT_OPTIONS: SortOption[] = [
 export const SectionID = {
   Popular: "popular",
   Rated: "rated",
+  TopType: "top-type",
   Genre: "genre",
   Publisher: "publisher",
   Best: "best",
@@ -148,9 +150,9 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     style: SectionStyle.DetailedDoubleRowPaged,
   },
   {
-    id: SectionID.Genre,
-    title: "Most Popular by Genre",
-    style: SectionStyle.DetailedDoubleRowPaged,
+    id: SectionID.TopType,
+    title: "Top Manga",
+    style: SectionStyle.DetailedSingleRowPaged,
   },
   {
     id: SectionID.Publisher,
@@ -160,6 +162,17 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
   {
     id: SectionID.Best,
     title: "The Best of the Year",
+    style: SectionStyle.SimpleSingleRow,
+  },
+  {
+    id: SectionID.Genre,
+    title: "Most Popular by Genre",
+    style: SectionStyle.DetailedDoubleRowPaged,
+  },
+  {
+    id: SectionID.Added,
+    title: "Recently Added",
+    subtitle: "Titles that are new to the catalogue",
     style: SectionStyle.SimpleSingleRow,
   },
   {
@@ -177,12 +190,6 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     id: SectionID.Fresh,
     title: "New and Popular Right Now",
     subtitle: "The most read titles of the last month",
-    style: SectionStyle.SimpleSingleRow,
-  },
-  {
-    id: SectionID.Added,
-    title: "Recently Added",
-    subtitle: "Titles that are new to the catalogue",
     style: SectionStyle.SimpleSingleRow,
   },
   {
@@ -534,6 +541,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.BlockedGroupList]: [] as string[],
   [PreferenceID.BlockedPublishers]: [] as string[],
   [PreferenceID.PopularPeriod]: "week",
+  [PreferenceID.TopType]: "manga",
   [PreferenceID.GenreSpotlight]: ROTATE,
   [PreferenceID.PublisherSpotlight]: ROTATE,
   [PreferenceID.BestOfYear]: "this",
