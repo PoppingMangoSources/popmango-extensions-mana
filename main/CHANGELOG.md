@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.16)
+## Toonkotsu (current: v1.2.17)
+
+### Fixed
+
+- On a network that cannot reach the site's image CDN, such as some VPNs, once one page has been loaded from the site's own image host the rest are asked of it straight away, rather than each waiting on the CDN first.
+
+## Toonkotsu (v1.2.16)
 
 ### Fixed
 
