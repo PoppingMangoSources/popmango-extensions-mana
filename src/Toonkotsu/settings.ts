@@ -5,7 +5,6 @@ import type { Option } from "@mana-app/types";
 import type { PreferenceSection } from "../common/index.ts";
 import { DETAILED_TAG_KINDS } from "./detailed-tags.ts";
 import {
-  CONTENT_RATING_OPTIONS,
   COVER_EDITION_OPTIONS,
   DISCOVER_SECTIONS,
   GENRE_CHOICES,
@@ -14,6 +13,7 @@ import {
   POPULAR_PERIODS,
   PreferenceID,
   ROTATE,
+  SETTINGS_RATING_OPTIONS,
   TAG_GROUPS,
   TITLE_LANGUAGE_OPTIONS,
   TYPE_OPTIONS,
@@ -29,6 +29,7 @@ import { showsRated } from "./parsers.ts";
 export type SettingsLists = {
   tags: () => Promise<readonly SiteTag[]>;
   publishers: () => Promise<readonly Option[]>;
+  groups: () => Promise<readonly Option[]>;
   ratings: () => Promise<readonly string[]>;
 };
 
@@ -57,7 +58,7 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
           type: "multiselect",
           key: PreferenceID.ContentRatings,
           title: "Content Ratings",
-          options: CONTENT_RATING_OPTIONS,
+          options: SETTINGS_RATING_OPTIONS,
           minSelectionCount: 1,
         },
         {
@@ -121,21 +122,28 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
           key: PreferenceID.BlockedPublishers,
           title: "Publishers",
           options: lists.publishers,
+          sheet: true,
         },
       ],
     },
     {
-      // The app draws a text field's placeholder but not its title, so the section names it.
       header: "Blocked Scanlation Groups",
       footer:
         "A chapter is hidden when every group on it is blocked, as the site's own setting " +
-        "does. Upper and lower case don't matter.",
+        "does. Type any group the list does not have; upper and lower case don't matter.",
       fields: [
+        {
+          type: "multiselect",
+          key: PreferenceID.BlockedGroupList,
+          title: "Scanlation Groups",
+          options: lists.groups,
+          sheet: true,
+        },
         {
           type: "text",
           key: PreferenceID.BlockedGroups,
-          title: "Blocked Scanlation Groups",
-          placeholder: "Group names, comma separated",
+          title: "Other Groups",
+          placeholder: "Other group names, comma separated",
         },
       ],
     },

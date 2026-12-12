@@ -101,6 +101,11 @@ function ratingText(card: Card): string {
     : "";
 }
 
+/** A group as the reader sees it, an official one ticked rather than labelled. */
+function groupName(name: string): string {
+  return name.replace(/\s*\(official\)/gi, " ✓").trim();
+}
+
 function chapterLabel(entry: Pick<ChapterEntry, "number" | "title">): string {
   return entry.number == null ? entry.title?.trim() || "Oneshot" : `Ch. ${entry.number}`;
 }
@@ -130,7 +135,7 @@ export function toHighlight(
   const state = statusOf(card);
   const reads = compactCount(card.follows);
   const progress = latest
-    ? [chapterLabel(latest), latest.groups?.join(" & ")].filter(Boolean).join(" • ")
+    ? [chapterLabel(latest), latest.groups?.map(groupName).join(" & ")].filter(Boolean).join(" • ")
     : progressOf(card);
 
   const pill =
@@ -164,7 +169,7 @@ export function toHighlight(
     if (rating) info.push({ key: "Rating", value: rating });
     if (kind) info.push({ key: "Type", value: kind });
     if (state) info.push({ key: "Status", value: state });
-    if (reads) info.push({ key: "Reads", value: reads });
+    if (reads) info.push({ key: "Reads", value: `${Mark.Views} ${reads}` });
   }
 
   const detailed = style === "ranked" || style === "detailed";
@@ -203,7 +208,12 @@ export function parseFlight(payload: string): unknown[] {
     const newline = payload.indexOf("\n", colon);
     const end = newline < 0 ? payload.length : newline;
     try {
-      rows.push(JSON.parse(payload.slice(colon + 1, end)));
+      // A missing value is written as the string `$undefined`, which would read as a flag that is set.
+      rows.push(
+        JSON.parse(payload.slice(colon + 1, end), (_, value: unknown) =>
+          value === "$undefined" ? undefined : value,
+        ),
+      );
     } catch {
       // A hint row, such as `:HL[…]`.
     }
@@ -392,7 +402,7 @@ export function parseContent(payload: string, contentId: string, options: Conten
   const rank = state?.["rank"] as { place?: number } | undefined;
   if (rank?.place) info.push({ key: "Rank", value: `#${rank.place.toLocaleString("en-US")}` });
   const reads = compactCount(card.follows);
-  if (reads) info.push({ key: "Reads", value: reads });
+  if (reads) info.push({ key: "Reads", value: `${Mark.Views} ${reads}` });
   if (card.chapters) info.push({ key: "Chapters", value: String(card.chapters) });
   if (card.year) info.push({ key: "Year", value: String(card.year) });
   for (const term of DETAIL_ROWS) {
@@ -532,8 +542,9 @@ function groupKey(name: string): string {
     .trim();
 }
 
-export function blockedGroupKeys(text: string): Set<string> {
-  return new Set(text.split(",").map(groupKey).filter(Boolean));
+/** Groups picked from the site's list, whole, and the ones typed in, comma separated. */
+export function blockedGroupKeys(picked: readonly string[], typed: string): Set<string> {
+  return new Set([...picked, ...typed.split(",")].map(groupKey).filter(Boolean));
 }
 
 /** As on the site: hidden only when every credit is blocked, a joint credit when all of it is. */
@@ -634,7 +645,7 @@ export function parseChapters(response: ChaptersResponse, options: ChapterOption
         ...(hidden.has(entry.id)
           ? { provider: { id: "hidden", name: "Hidden Upload" } }
           : groups
-            ? { provider: { id: groups.toLowerCase(), name: groups } }
+            ? { provider: { id: groups.toLowerCase(), name: groupName(groups) } }
             : {}),
       };
     })

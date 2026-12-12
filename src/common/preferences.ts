@@ -3,6 +3,7 @@ import {
   UIExcludableMultiPickerSheet,
   UIListSection,
   UIMultiPicker,
+  UIMultiPickerSheet,
   UIPicker,
   UIStepper,
   UITextField,
@@ -173,6 +174,8 @@ export type PreferenceField =
       options: PreferenceOptions;
       minSelectionCount?: number;
       maxSelectionCount?: number;
+      /** A list too long to draw inline, such as every group a site knows, opens as a sheet. */
+      sheet?: boolean;
     }
   /**
    * One picker over two stored lists — what to require and what to hide — tapped once to
@@ -274,7 +277,7 @@ async function buildElement(
       const known = new Set(options.map((option) => option.id));
       const stored = Array.isArray(current) ? current : [];
       const selected = stored.filter((entry) => known.has(entry));
-      return UIMultiPicker({
+      return (field.sheet ? UIMultiPickerSheet : UIMultiPicker)({
         id,
         title: field.title,
         options,

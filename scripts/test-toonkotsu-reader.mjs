@@ -88,14 +88,25 @@ function load(settings = {}) {
           return reply(200, "", `https://toonkotsu.com/manga/${TITLE}`, "text/html");
         }
         if (url === `https://toonkotsu.com/api/chapters/${TITLE}`) {
-          const entry = { id: CHAPTER, number: "1", pages: 3, groups: ["Group"], also: [HIDDEN, GONE] };
+          const entry = { id: CHAPTER, number: "1", pages: 3, groups: ["Tapas (Official)"], also: [HIDDEN, GONE] };
           return reply(200, { chapters: [entry] }, url);
         }
         // A text row runs straight into the next row, with no newline between them.
         if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
           const text = "héllo";
           const card = JSON.stringify({ id: TITLE, title: "Test Title", authors: ["Author"], cover: "c.jpg" });
-          return reply(200, `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n`, url, "text/x-component");
+          // A missing flag is written as "$undefined", which is not a title flagged adult.
+          const similar = { id: "wsimilar01", title: "Similar", adult: "$undefined", suggestive: "$undefined" };
+          const related = JSON.stringify({
+            collections: [],
+            groups: [{ key: "similar", label: "Similar titles", items: [{ manga: similar }] }],
+          });
+          return reply(
+            200,
+            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n`,
+            url,
+            "text/x-component",
+          );
         }
         // A page that exists redirects to the image CDN, which refuses a HEAD; one past the
         // end is refused by the image host itself.
@@ -156,6 +167,8 @@ function load(settings = {}) {
 
   const content = await target.getContent(TITLE);
   assert.equal(content.title, "Test Title", "the row after a text row is read");
+  const similar = content.additionalInfo.find((section) => section.title === "Similar titles");
+  assert.equal(similar?.items[0]?.title, "Similar", "a missing flag does not hide a related title");
 
   await assert.rejects(target.getChapterData(TITLE, "1487335"), /Refresh the chapter list/);
 }
@@ -199,6 +212,7 @@ function load(settings = {}) {
 {
   const listed = await load().target.getChapters(TITLE);
   assert.deepEqual([...listed.map((chapter) => chapter.chapterId)], [CHAPTER]);
+  assert.equal(listed[0].provider.name, "Tapas ✓", "an official upload is ticked");
   const all = await load({ "toonkotsu.hidden-uploads": true }).target.getChapters(TITLE);
   // Newest first, so the hidden uploads come before the listed one they follow.
   assert.deepEqual([...all.map((chapter) => chapter.chapterId)], [GONE, HIDDEN, CHAPTER]);
@@ -206,4 +220,4 @@ function load(settings = {}) {
   assert.equal(all[0].title, "Ch. 1");
 }
 
-console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, sliced and retried pages.");
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, sliced and retried pages.");

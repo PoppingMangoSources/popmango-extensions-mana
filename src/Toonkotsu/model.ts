@@ -59,6 +59,7 @@ export const PreferenceID = {
   HiddenUploads: "hidden-uploads",
   // Kept from when this was a text field of hidden groups, so the list carries over.
   BlockedGroups: "hidden-groups",
+  BlockedGroupList: "blocked-group-list",
   BlockedPublishers: "blocked-publishers",
   PopularPeriod: "popular-period",
   GenreSpotlight: "genre-spotlight",
@@ -147,7 +148,7 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
   {
     id: SectionID.Genre,
     title: "Most Popular by Genre",
-    style: SectionStyle.DetailedTripleRowPaged,
+    style: SectionStyle.DetailedDoubleRowPaged,
   },
   {
     id: SectionID.Publisher,
@@ -397,6 +398,22 @@ export const CONTENT_RATING_OPTIONS: Option[] = [
   { id: "pornographic", title: "Pornographic" },
 ];
 
+/** Settings take the two adult ratings as one, as cards do; search keeps the site's four. */
+export const SETTINGS_RATING_OPTIONS: Option[] = [
+  { id: "safe", title: "Safe" },
+  { id: "suggestive", title: "Suggestive" },
+  { id: "adult", title: "Adult (Erotica & Pornographic)" },
+];
+
+/** The site's ratings for those chosen in settings, including any saved before they were joined. */
+export function siteRatings(chosen: readonly string[]): string[] {
+  return CONTENT_RATING_OPTIONS.map((option) => option.id).filter(
+    (id) =>
+      chosen.includes(id) ||
+      (chosen.includes("adult") && (id === "erotica" || id === "pornographic")),
+  );
+}
+
 /** The site files a title by its original language; the ids are those saved before it did. */
 export const TYPE_OPTIONS: readonly (Option & { origin: string; kind: string })[] = [
   { id: "manga", title: "Manga", origin: "ja", kind: "Manga" },
@@ -479,6 +496,7 @@ export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean> = 
   [PreferenceID.DeduplicateChapters]: false,
   [PreferenceID.HiddenUploads]: false,
   [PreferenceID.BlockedGroups]: "",
+  [PreferenceID.BlockedGroupList]: [] as string[],
   [PreferenceID.BlockedPublishers]: [] as string[],
   [PreferenceID.PopularPeriod]: "week",
   [PreferenceID.GenreSpotlight]: ROTATE,

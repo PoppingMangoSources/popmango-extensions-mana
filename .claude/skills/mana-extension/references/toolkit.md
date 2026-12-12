@@ -137,7 +137,9 @@ async getPreferenceMenu(): Promise<Form> {
 ```
 
 Fields are `text`, `toggle`, `select`, `multiselect`, `stepper`; `select` and `multiselect`
-accept either an `Option[]` or an async function, so options can be fetched live.
+accept either an `Option[]` or an async function, so options can be fetched live. A
+`multiselect` with `sheet: true` opens as a sheet — use it for a list too long to draw inline,
+such as every scanlation group a site knows.
 `buildPreferenceMenu` reads current values and wires `didChange` to the store for you.
 
 Values are stored **natively** through `ObjectStore.set(key, value)` and read back with the

@@ -7,10 +7,11 @@ import {
   DefinedLanguages,
   SearchExcludableMultiPicker,
   SearchExcludableMultiPickerSheet,
-  SearchGroup,
+  SearchListSection,
+  SearchMenuPicker,
   SearchMultiPicker,
-  SearchPicker,
   SearchPickerSheet,
+  SearchSortSection,
   SearchStepper,
   SearchTagsSection,
   SearchTextField,
@@ -45,7 +46,6 @@ import {
   PreferenceStore,
   TimedCache,
   buildPreferenceMenu,
-  buildSearchForm,
   createClearanceProbe,
   fallbackUnlessCloudflare,
   isMigration,
@@ -92,6 +92,7 @@ import {
   currentYear,
   detailedFilterId,
   sectionPreferenceKey,
+  siteRatings,
   yearOf,
   type Card,
   type CardList,
@@ -119,7 +120,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.10",
+  version: "1.2.11",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -174,6 +175,7 @@ class ToonkotsuSource
     "toonkotsu.publishers",
     LISTS_LIFETIME_MS,
   );
+  private readonly groupsCache = new TimedCache<string[]>("toonkotsu.groups", LISTS_LIFETIME_MS);
   // The chapter list and the reader read the same list moments apart.
   private chapterList:
     | { id: string; expires: number; response: Promise<ChaptersResponse> }
@@ -198,9 +200,29 @@ class ToonkotsuSource
     });
   }
 
+  /** Every group the site credits, for the block list; a joint credit is listed as itself. */
+  private groups(): Promise<string[]> {
+    return this.groupsCache.get(async () => {
+      const { groups } = await this.api.json<{ groups?: NamedCount[] }>("/api/groups");
+      if (!groups?.length) throw new Error("Toonkotsu listed no groups");
+      return [...new Set(groups.map((group) => group.name.trim()).filter(Boolean))].sort(
+        (left, right) => left.localeCompare(right),
+      );
+    });
+  }
+
+  /** The groups picked from the site's list and the ones typed in, as one block list. */
+  private async blockedGroups(): Promise<Set<string>> {
+    const [picked, typed] = await Promise.all([
+      this.preferences.strings(PreferenceID.BlockedGroupList),
+      this.preferences.text(PreferenceID.BlockedGroups, ""),
+    ]);
+    return blockedGroupKeys(picked, typed);
+  }
+
   /** A host policy that bars explicit content narrows what the site is asked for. */
   private async ratings(context?: SourceContext): Promise<string[]> {
-    const chosen = await this.preferences.strings(PreferenceID.ContentRatings);
+    const chosen = siteRatings(await this.preferences.strings(PreferenceID.ContentRatings));
     const allowed = context?.allowedContentRatings;
     const ratings =
       allowed && !allowed.includes(ContentRating.EXPLICIT)
@@ -270,34 +292,97 @@ class ToonkotsuSource
     const chapters = (id: string, title: string) =>
       SearchStepper({ id, title, lowerBound: 0, upperBound: 2000, step: 10 });
 
-    const form = buildSearchForm({
-      header: "Advanced Search",
-      footer: "Content Rating and Type fall back to Settings when left empty.",
-      fields: [
-        SearchMultiPicker({ id: FilterID.Statuses, title: "Status", options: STATUS_OPTIONS }),
-        SearchMultiPicker({
-          id: FilterID.ContentRatings,
-          title: "Content Rating",
-          options: CONTENT_RATING_OPTIONS,
+    // Each part of the site's filter under its own heading, with every field on the form
+    // itself, so nothing waits behind a row that has to be opened first.
+    return {
+      sections: [
+        SearchTagsSection({
+          header: "Genres",
+          field: SearchExcludableMultiPicker({
+            id: FilterID.Genres,
+            title: "Genres",
+            options: tagOptions(FilterID.Genres),
+          }),
         }),
-        SearchMultiPicker({
-          id: FilterID.Types,
-          title: "Type",
-          options: TYPE_OPTIONS.map(({ id, title }) => ({ id, title })),
+        SearchListSection({
+          header: "Tags",
+          children: [
+            ...tagFields,
+            SearchMenuPicker({
+              id: FilterID.TagMode,
+              title: "Tag Match",
+              options: TAG_MODE_OPTIONS,
+            }),
+          ],
         }),
-        SearchMultiPicker({
-          id: FilterID.Demographics,
-          title: "Demographic",
-          options: DEMOGRAPHIC_OPTIONS,
+        SearchListSection({
+          header: "Catalogue",
+          footer: "Content Rating and Type fall back to Settings when left empty.",
+          children: [
+            SearchMultiPicker({
+              id: FilterID.ContentRatings,
+              title: "Content Rating",
+              options: CONTENT_RATING_OPTIONS,
+            }),
+            SearchMultiPicker({
+              id: FilterID.Types,
+              title: "Type",
+              options: TYPE_OPTIONS.map(({ id, title }) => ({ id, title })),
+            }),
+            SearchMultiPicker({ id: FilterID.Statuses, title: "Status", options: STATUS_OPTIONS }),
+            SearchMultiPicker({
+              id: FilterID.Demographics,
+              title: "Demographic",
+              options: DEMOGRAPHIC_OPTIONS,
+            }),
+            ...(publishers.length > 0
+              ? [
+                  SearchPickerSheet({
+                    id: FilterID.Publisher,
+                    title: "Publisher",
+                    options: [
+                      { id: "", title: "Any" },
+                      ...publishers.map((name) => ({ id: name, title: name })),
+                    ],
+                  }),
+                ]
+              : []),
+          ],
         }),
-        // A group with no fields throws and takes the form with it, which a failed tag read would do.
-        ...(tagFields.length > 0
-          ? [SearchGroup({ id: "tags", title: "Tags", children: tagFields })]
-          : []),
-        SearchPicker({ id: FilterID.TagMode, title: "Tag Match", options: TAG_MODE_OPTIONS }),
-        SearchGroup({
-          id: "detailed",
-          title: "Detailed Tags",
+        SearchListSection({
+          header: "Publication",
+          children: [
+            year(FilterID.YearFrom, "Year From"),
+            year(FilterID.YearTo, "Year To"),
+            chapters(FilterID.ChaptersMin, "Chapters From"),
+            chapters(FilterID.ChaptersMax, "Chapters To"),
+            SearchMenuPicker({
+              id: FilterID.Score,
+              title: "Minimum Rating",
+              options: SCORE_OPTIONS,
+            }),
+            SearchMenuPicker({ id: FilterID.Updated, title: "Updated", options: UPDATED_OPTIONS }),
+            SearchMenuPicker({ id: FilterID.Added, title: "Added", options: ADDED_OPTIONS }),
+          ],
+        }),
+        SearchListSection({
+          header: "Title and Credits",
+          children: [
+            SearchMenuPicker({
+              id: FilterID.Letter,
+              title: "Starts With",
+              options: LETTER_OPTIONS,
+            }),
+            SearchTextField({
+              id: FilterID.Author,
+              title: "Author or Artist",
+              placeholder: "Author or artist, e.g. Eiichiro Oda",
+            }),
+          ],
+        }),
+        SearchListSection({
+          header: "Detailed Tags",
+          footer: "Weight and spoilers narrow only the detailed tags a search asks for.",
           children: [
             ...DETAILED_TAG_KINDS.map((kind) =>
               SearchExcludableMultiPickerSheet({
@@ -308,61 +393,11 @@ class ToonkotsuSource
                   .map(([id, name]) => ({ id: String(id), title: name })),
               }),
             ),
-            SearchPicker({
-              id: FilterID.Weight,
-              title: "Detailed Tag Weight",
-              options: WEIGHT_OPTIONS,
-            }),
+            SearchMenuPicker({ id: FilterID.Weight, title: "Weight", options: WEIGHT_OPTIONS }),
             SearchToggle({ id: FilterID.Spoilers, title: "Include Spoiler Tags" }),
           ],
         }),
-        SearchPicker({ id: FilterID.Score, title: "Minimum Rating", options: SCORE_OPTIONS }),
-        SearchGroup({
-          id: "chapter_count",
-          title: "Chapters",
-          children: [
-            chapters(FilterID.ChaptersMin, "Chapters From"),
-            chapters(FilterID.ChaptersMax, "Chapters To"),
-          ],
-        }),
-        SearchGroup({
-          id: "publication",
-          title: "Year",
-          children: [year(FilterID.YearFrom, "Year From"), year(FilterID.YearTo, "Year To")],
-        }),
-        SearchPicker({ id: FilterID.Updated, title: "Updated", options: UPDATED_OPTIONS }),
-        SearchPicker({ id: FilterID.Added, title: "Added", options: ADDED_OPTIONS }),
-        SearchPicker({ id: FilterID.Letter, title: "Starts With", options: LETTER_OPTIONS }),
-        SearchTextField({
-          id: FilterID.Author,
-          title: "Author or Artist",
-          placeholder: "e.g. Eiichiro Oda",
-        }),
-        ...(publishers.length > 0
-          ? [
-              SearchPickerSheet({
-                id: FilterID.Publisher,
-                title: "Publisher",
-                options: [
-                  { id: "", title: "Any" },
-                  ...publishers.map((name) => ({ id: name, title: name })),
-                ],
-              }),
-            ]
-          : []),
-      ],
-    });
-    return {
-      sections: [
-        SearchTagsSection({
-          header: "Genre",
-          field: SearchExcludableMultiPicker({
-            id: FilterID.Genres,
-            title: "Genre",
-            options: tagOptions(FilterID.Genres),
-          }),
-        }),
-        ...form.sections,
+        SearchSortSection({ header: "Sort" }),
       ],
     };
   }
@@ -376,6 +411,8 @@ class ToonkotsuSource
         tags: () => this.siteTags().catch(() => []),
         publishers: async () =>
           (await this.publishers().catch(() => [])).map((name) => ({ id: name, title: name })),
+        groups: async () =>
+          (await this.groups().catch(() => [])).map((name) => ({ id: name, title: name })),
         ratings: () => this.ratings(),
       }),
     );
@@ -467,7 +504,7 @@ class ToonkotsuSource
 
     if (id === SectionID.Latest) {
       const { items = [] } = await this.api.json<LatestResponse>("/api/latest", { page: page - 1 });
-      const blocked = blockedGroupKeys(await this.preferences.text(PreferenceID.BlockedGroups, ""));
+      const blocked = await this.blockedGroups();
       const results = items.flatMap(({ manga, chapters = [] }) => {
         const chapter = chapters.find((entry) => !isBlocked(entry, blocked));
         return chapter && allows(manga, settings)
@@ -661,11 +698,11 @@ class ToonkotsuSource
     const id = await this.api.currentId(contentId);
     const [response, blocked, deduplicate, hidden] = await Promise.all([
       this.chaptersOf(id),
-      this.preferences.text(PreferenceID.BlockedGroups, ""),
+      this.blockedGroups(),
       this.preferences.flag(PreferenceID.DeduplicateChapters),
       this.preferences.flag(PreferenceID.HiddenUploads),
     ]);
-    return parseChapters(response, { blocked: blockedGroupKeys(blocked), deduplicate, hidden });
+    return parseChapters(response, { blocked, deduplicate, hidden });
   }
 
   async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
