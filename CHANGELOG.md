@@ -145,7 +145,24 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.17)
+## Toonkotsu (current: v1.2.18)
+
+### Added
+
+- A title's Characters, with their pictures and native names.
+- The scores other sites give a title, such as AniList, MyAnimeList, MangaUpdates and MangaBaka, with their votes or rank, among the details.
+
+### Changed
+
+- Related titles, more by the author, similar titles and more on the publisher come first in the details, under the summary, as on the site.
+- Links lists every site the title is on, the trackers first, rather than the first three.
+
+### Fixed
+
+- Staff show their pictures, and every member is listed rather than the first few.
+- A detail with two parts, such as volumes and chapters in its country, keeps them apart, and a related title already named for its relation is not named twice.
+
+## Toonkotsu (v1.2.17)
 
 ### Fixed
 

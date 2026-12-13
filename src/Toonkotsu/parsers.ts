@@ -26,6 +26,7 @@ import {
   typePill,
 } from "../common/index.ts";
 import {
+  BASE_URL,
   IMAGE_URL,
   STATUS_OPTIONS,
   TAG_GROUPS,
@@ -99,6 +100,13 @@ function ratingText(card: Card): string {
   return typeof card.rating === "number" && card.rating > 0
     ? `${Mark.Rating} ${card.rating.toFixed(1)}`
     : "";
+}
+
+/** A related title with its relation, unless the site's title already ends with it. */
+function named(title: string, relation: string | undefined): string {
+  if (!relation) return title;
+  const label = `(${titleCase(relation)})`;
+  return title.toLowerCase().endsWith(label.toLowerCase()) ? title : `${title} ${label}`;
 }
 
 /** A group as the reader sees it, an official one ticked rather than labelled. */
@@ -185,41 +193,75 @@ export function toHighlight(
 }
 
 /**
- * The payload's JSON rows, one `id:json` per line. A text row, `id:T<hex>,…`, is that many
- * UTF-8 bytes with no newline after it, so the row that follows starts on the same line.
+ * The payload's rows, one `id:json` per line. A text row, `id:T<hex>,…`, is that many UTF-8
+ * bytes with no newline after it, so the row that follows starts on the same line.
  */
 export function parseFlight(payload: string): unknown[] {
-  const rows: unknown[] = [];
+  const rows = new Map<string, unknown>();
   let at = 0;
   while (at < payload.length) {
     const colon = payload.indexOf(":", at);
     if (colon < 0) break;
+    const id = payload.slice(at, colon);
     if (payload[colon + 1] === "T") {
       const comma = payload.indexOf(",", colon);
       let left = Number.parseInt(payload.slice(colon + 2, comma), 16);
       at = comma + 1;
+      const start = at;
       while (left > 0 && at < payload.length) {
         const code = payload.codePointAt(at)!;
         left -= code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
         at += code < 0x10000 ? 1 : 2;
       }
+      rows.set(id, payload.slice(start, at));
       continue;
     }
     const newline = payload.indexOf("\n", colon);
     const end = newline < 0 ? payload.length : newline;
     try {
       // A missing value is written as the string `$undefined`, which would read as a flag that is set.
-      rows.push(
+      rows.set(
+        id,
         JSON.parse(payload.slice(colon + 1, end), (_, value: unknown) =>
           value === "$undefined" ? undefined : value,
         ),
       );
     } catch {
-      // A hint row, such as `:HL[…]`.
+      // A hint or module row, such as `:HL[…]` or `c0:I[…]`.
     }
     at = end + 1;
   }
-  return rows;
+  return resolved(rows);
+}
+
+/**
+ * Every row with the rows it refers to put in place. A row names another as `$id`, or `$Lid`
+ * for one streamed later, and the site's longer lists (staff, links) carry on in rows reached
+ * only that way.
+ */
+function resolved(rows: ReadonlyMap<string, unknown>): unknown[] {
+  const done = new Map<string, unknown>();
+  const open = new Set<string>();
+  const row = (id: string): unknown => {
+    if (!done.has(id)) {
+      open.add(id);
+      done.set(id, walk(rows.get(id)));
+      open.delete(id);
+    }
+    return done.get(id);
+  };
+  const walk = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      const id = /^\$L?([0-9a-f]+)$/.exec(value)?.[1];
+      return id !== undefined && rows.has(id) && !open.has(id) ? row(id) : value;
+    }
+    if (Array.isArray(value)) return value.map(walk);
+    if (isNode(value)) {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]));
+    }
+    return value;
+  };
+  return [...rows.keys()].map(row);
 }
 
 type Node = Record<string, unknown>;
@@ -283,11 +325,30 @@ function links(section: Node | undefined): { href: string; label: string }[] {
 }
 
 /** The details list, keyed by its terms. A term appears twice, and only the first is whole. */
+/**
+ * A details value's text. The site sets some values as text followed by a second part in its
+ * own element ("40 Volumes (Ongoing)" then "362 Chapters (Ongoing)") and spaces them with CSS,
+ * so the two are kept apart here.
+ */
+function valueOf(value: unknown): string {
+  if (!Array.isArray(value) || value[0] === "$") {
+    return isNode(value) || (Array.isArray(value) && value[0] === "$")
+      ? valueOf(isNode(value) ? value["children"] : (value[3] as Node | undefined)?.["children"])
+      : textOf(value);
+  }
+  return value.reduce<string>((text, part, index) => {
+    const next = valueOf(part);
+    const apart =
+      index > 0 && typeof value[index - 1] === "string" && Array.isArray(part) && /\S$/.test(text);
+    return next ? `${text}${apart ? " • " : ""}${next}` : text;
+  }, "");
+}
+
 function details(rows: readonly unknown[]): Map<string, string> {
   const result = new Map<string, string>();
   for (const row of rows) {
     const terms = elements(row, "dt").map(textOf);
-    const values = elements(row, "dd").map(textOf);
+    const values = elements(row, "dd").map(valueOf);
     terms.forEach((term, index) => {
       const value = values[index]?.trim();
       if (term && value && !result.has(term)) result.set(term, value);
@@ -410,7 +471,55 @@ export function parseContent(payload: string, contentId: string, options: Conten
     if (value) info.push({ key: titleCase(term.toLowerCase()), value });
   }
 
+  // The site's other scores, each with its count or rank where it gives one.
+  const scores = sectioned("Scores");
+  const sites = elements(scores, "dt").map(textOf);
+  elements(scores, "dd").forEach((cell, index) => {
+    const parts = ((cell["children"] ?? []) as unknown[]).map(textOf).filter(Boolean);
+    const site = sites[index]?.trim();
+    if (site && parts[0]) {
+      info.push({
+        key: site,
+        value: [`${Mark.Rating} ${parts[0]}`, ...parts.slice(1)].join(" • "),
+      });
+    }
+  });
+
   const sections: AdditionalInfoSection[] = [];
+
+  // Related titles, more by the author, similar titles and more on the publisher, in the
+  // site's order and first, as the site shows them under the summary. An item carries no
+  // subtitle, so a related title's relation goes in its name.
+  const related = find(rows, (node) => Array.isArray(node["groups"]) && "collections" in node);
+  for (const group of (related?.["groups"] ?? []) as {
+    key?: string;
+    label?: string;
+    items?: { manga?: Card; relation?: string }[];
+  }[]) {
+    const items = (group.items ?? []).filter(
+      (item): item is { manga: Card; relation?: string } =>
+        Boolean(item.manga?.id) && allows(item.manga!, options.shown),
+    );
+    if (items.length === 0) continue;
+    sections.push(
+      additionalInfo.highlights.section({
+        id: `related-${group.key ?? group.label}`,
+        title: group.label ?? "Similar titles",
+        hasMore: false,
+        items: items.map(({ manga, relation }) =>
+          additionalInfo.highlights.item({
+            type: AdditionalInfoType.Highlights,
+            id: manga.id,
+            title: named(titleOf(manga, display), relation),
+            cover: coverUrl(manga, display),
+            contentRating: contentRatingOf(manga),
+            webUrl: titleUrl(manga.id),
+          }),
+        ),
+      }),
+    );
+  }
+
   const tagSection = (id: string, sectionTitle: string, tags: readonly string[]) => {
     if (tags.length === 0) return;
     sections.push(
@@ -439,70 +548,68 @@ export function parseContent(payload: string, contentId: string, options: Conten
       .map((tag) => tag.name),
   );
 
-  const staff = elements(sectioned("Staff"), "li").flatMap((item, index) => {
-    const spans = elements(item, "span").map((span) => textOf(span["children"]));
-    const name = textOf(elements(item, "a")[0]?.["children"]) || spans[0] || "";
-    const role = spans[spans.length - 1];
-    const portrait = elements(item, "img")[0]?.["src"];
-    return name
-      ? [
-          additionalInfo.staff.item({
-            id: `${index}-${name}`,
-            title: name,
-            ...(role && role !== name ? { subtitle: role } : {}),
-            ...(typeof portrait === "string" ? { image: `${IMAGE_URL}${portrait}` } : {}),
-          }),
-        ]
-      : [];
-  });
-  if (staff.length > 0) {
+  // A character's row is its picture, its name and its native name; a staff row's last span
+  // is the role. Portraits are served by the site itself, not its image host.
+  const people = (label: string) =>
+    elements(sectioned(label), "li").flatMap((item, index) => {
+      // Only the innermost spans, since an outer one holds the name and the native name together.
+      const spans = elements(item, "span")
+        .filter((span) => elements(span["children"], "span").length === 0)
+        .map((span) => textOf(span["children"]).trim())
+        .filter(Boolean);
+      const name = textOf(elements(item, "a")[0]?.["children"]).trim() || spans[0] || "";
+      const detail = spans[spans.length - 1];
+      const portrait = elements(item, "img")[0]?.["src"];
+      return name
+        ? [
+            {
+              id: `${index}-${name}`,
+              title: name,
+              ...(detail && detail !== name ? { subtitle: detail } : {}),
+              ...(typeof portrait === "string" ? { image: `${BASE_URL}${portrait}` } : {}),
+            },
+          ]
+        : [];
+    });
+  const characters = people("Characters");
+  if (characters.length > 0) {
     sections.push(
-      additionalInfo.staff.section({ id: "staff", title: "Staff", hasMore: false, items: staff }),
+      additionalInfo.characters.section({
+        id: "characters",
+        title: "Characters",
+        hasMore: false,
+        items: characters.map((character) => additionalInfo.characters.item(character)),
+      }),
     );
   }
-
-  const places = links(find(rows, (node) => node["data-links"] === "places"));
-  if (places.length > 0) {
+  const staff = people("Staff");
+  if (staff.length > 0) {
     sections.push(
-      additionalInfo.links.section({
-        id: "links",
-        title: "Links",
-        items: places.map((link) =>
-          additionalInfo.links.item({ id: link.href, title: link.label, url: link.href }),
-        ),
+      additionalInfo.staff.section({
+        id: "staff",
+        title: "Staff",
+        hasMore: false,
+        items: staff.map((person) => additionalInfo.staff.item(person)),
       }),
     );
   }
 
-  // Related titles, more by the author, similar titles and more on the publisher, in the
-  // site's order. An item carries no subtitle, so a related title's relation goes in its name.
-  const related = find(rows, (node) => Array.isArray(node["groups"]) && "collections" in node);
-  for (const group of (related?.["groups"] ?? []) as {
-    key?: string;
-    label?: string;
-    items?: { manga?: Card; relation?: string }[];
-  }[]) {
-    const items = (group.items ?? []).filter(
-      (item): item is { manga: Card; relation?: string } =>
-        Boolean(item.manga?.id) && allows(item.manga!, options.shown),
-    );
-    if (items.length === 0) continue;
+  // The trackers the site links first, then the places to read and the rest.
+  const trackerLinks = links(find(rows, (node) => node["data-links"] === "trackers"));
+  const allLinks = [
+    ...new Map(
+      [...trackerLinks, ...links(find(rows, (node) => node["data-links"] === "places"))].map(
+        (link) => [link.href, link],
+      ),
+    ).values(),
+  ];
+  if (allLinks.length > 0) {
     sections.push(
-      additionalInfo.highlights.section({
-        id: `related-${group.key ?? group.label}`,
-        title: group.label ?? "Similar titles",
-        hasMore: false,
-        items: items.map(({ manga, relation }) =>
-          additionalInfo.highlights.item({
-            type: AdditionalInfoType.Highlights,
-            id: manga.id,
-            title: relation
-              ? `${titleOf(manga, display)} (${titleCase(relation)})`
-              : titleOf(manga, display),
-            cover: coverUrl(manga, display),
-            contentRating: contentRatingOf(manga),
-            webUrl: titleUrl(manga.id),
-          }),
+      additionalInfo.links.section({
+        id: "links",
+        title: "Links",
+        items: allLinks.map((link) =>
+          additionalInfo.links.item({ id: link.href, title: link.label, url: link.href }),
         ),
       }),
     );
@@ -510,9 +617,7 @@ export function parseContent(payload: string, contentId: string, options: Conten
 
   const creators = [...new Set([...(card.authors ?? []), ...(card.artists ?? [])])];
   const panel = panelMode({ type: contentType, tags: tagNames });
-  const tracked = trackers(
-    links(find(rows, (node) => node["data-links"] === "trackers")).map((link) => link.href),
-  );
+  const tracked = trackers(trackerLinks.map((link) => link.href));
   const synopsis = typeof summary?.["text"] === "string" ? summary["text"].trim() : "";
 
   return {

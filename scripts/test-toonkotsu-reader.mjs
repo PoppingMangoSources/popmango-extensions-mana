@@ -108,9 +108,40 @@ function load(settings = {}, { longStrip = true } = {}) {
             collections: [],
             groups: [{ key: "similar", label: "Similar titles", items: [{ manga: similar }] }],
           });
+          // The site lists the first few staff and leaves the rest to a row it names as `$L5`.
+          const person = (name, role, picture) => [
+            "$",
+            "li",
+            name,
+            {
+              children: [
+                ...(picture ? [["$", "img", null, { src: picture }]] : []),
+                ["$", "span", null, { children: name }],
+                ["$", "span", null, { children: role }],
+              ],
+            },
+          ];
+          const staff = JSON.stringify([
+            "$",
+            "section",
+            null,
+            { "aria-label": "Staff", children: ["$", "ul", null, { children: [person("Writer One", "Story", `/api/portrait/${TITLE}/s0`), "$L5"] }] },
+          ]);
+          const scores = JSON.stringify([
+            "$",
+            "section",
+            null,
+            {
+              "aria-label": "Scores",
+              children: [
+                ["$", "dt", null, { children: "AniList" }],
+                ["$", "dd", null, { children: [["$", "span", null, { children: "8.2" }], ["$", "span", null, { children: ["296", " votes"] }], null] }],
+              ],
+            },
+          ]);
           return reply(
             200,
-            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n`,
+            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n4:${staff}\n5:${JSON.stringify(person("Artist Two", "Art"))}\n6:${scores}\n`,
             url,
             "text/x-component",
           );
@@ -178,6 +209,18 @@ function load(settings = {}, { longStrip = true } = {}) {
   assert.equal(content.title, "Test Title", "the row after a text row is read");
   const similar = content.additionalInfo.find((section) => section.title === "Similar titles");
   assert.equal(similar?.items[0]?.title, "Similar", "a missing flag does not hide a related title");
+  assert.equal(content.additionalInfo[0], similar, "related titles come first, under the summary");
+  const staff = content.additionalInfo.find((section) => section.title === "Staff");
+  assert.deepEqual(
+    [...staff.items.map((person) => `${person.title}/${person.subtitle}`)],
+    ["Writer One/Story", "Artist Two/Art"],
+    "staff in a row named by reference are read",
+  );
+  assert.equal(staff.items[0].image, `https://toonkotsu.com/api/portrait/${TITLE}/s0`);
+  assert.ok(
+    content.info.some((row) => row.key === "AniList" && row.value === "★ 8.2 • 296 votes"),
+    "another site's score is listed with its votes",
+  );
 
   await assert.rejects(target.getChapterData(TITLE, "1487335"), /Refresh the chapter list/);
 }
@@ -266,4 +309,4 @@ function load(settings = {}, { longStrip = true } = {}) {
   assert.equal(all[0].title, "Ch. 1");
 }
 
-console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, sliced, split and retried pages.");
+console.log("Toonkotsu reader checks passed: old ids, page counts, hidden uploads, related titles, staff, scores, sliced, split and retried pages.");
