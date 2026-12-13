@@ -145,7 +145,14 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.2.18)
+## Toonkotsu (current: v1.3.0)
+
+### Changed
+
+- New and Popular Right Now follows The Best of the year on the home page, and the genre row follows Most Viewed in 90 Days as three rows of detailed titles.
+- Most Viewed in 90 Days is a single row of covers.
+
+## Toonkotsu (v1.2.18)
 
 ### Added
 

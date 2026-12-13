@@ -27,7 +27,7 @@ behaviour is a review task, not something a filename comparison establishes.
 | Source catalog includes every Target, with unique identities and languages | Catalog/source checks |
 | Packaged thumbnail and README artwork exist | Source checks |
 | Every probe has a usable search query | Source checks; live contract chooses a returned title if no fixed id is provided |
-| Changed source advances exactly one patch, with matching CHANGELOG heading | Source diff/version checks; mutation tests reject a missing, skipped or minor bump |
+| Changed source advances exactly one patch (or one minor, patch reset, when asked by name), with matching CHANGELOG heading | Source diff/version checks; mutation tests reject a missing, skipped, major or patch-keeping minor bump |
 | A new source starts at 1.0.0; saved source id stays stable | Source diff checks |
 | README and count badge match the built catalog | Generate and compare during validation |
 | JavaScript and hook syntax is valid, hooks are executable | Node/shell syntax checks and filesystem modes |

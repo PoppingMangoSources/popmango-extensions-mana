@@ -121,7 +121,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.2.18",
+  version: "1.3.0",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -142,7 +142,6 @@ const TILE_STYLES: Record<string, TileStyle> = {
   [SectionID.TopType]: "detailed",
   [SectionID.Genre]: "detailed",
   [SectionID.Latest]: "detailed",
-  [SectionID.Views]: "detailed",
   [SectionID.Week]: "detailed",
 };
 

@@ -165,9 +165,10 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     style: SectionStyle.SimpleSingleRow,
   },
   {
-    id: SectionID.Genre,
-    title: "Most Popular by Genre",
-    style: SectionStyle.DetailedDoubleRowPaged,
+    id: SectionID.Fresh,
+    title: "New and Popular Right Now",
+    subtitle: "The most read titles of the last month",
+    style: SectionStyle.SimpleSingleRow,
   },
   {
     id: SectionID.Added,
@@ -187,17 +188,16 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     style: SectionStyle.SimpleSingleRow,
   },
   {
-    id: SectionID.Fresh,
-    title: "New and Popular Right Now",
-    subtitle: "The most read titles of the last month",
-    style: SectionStyle.SimpleSingleRow,
-  },
-  {
     id: SectionID.Views,
     title: "Most Viewed in 90 Days",
     subtitle: "The titles opened most on the site in the last 90 days",
-    style: SectionStyle.DetailedTripleRowPaged,
+    style: SectionStyle.SimpleSingleRow,
     viewMore: false,
+  },
+  {
+    id: SectionID.Genre,
+    title: "Most Popular by Genre",
+    style: SectionStyle.DetailedTripleRowPaged,
   },
   {
     id: SectionID.Completed,

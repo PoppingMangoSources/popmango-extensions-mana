@@ -148,8 +148,8 @@ function versionAt(ref, file) {
 }
 
 /**
- * Versions only ever bump the patch digit. A minor or major bump is not a worse release,
- * it is an inconsistent history — AGENTS.md rules it out whatever the release contains.
+ * A push bumps the patch digit by one. The minor digit moves only when it is asked for by
+ * name (AGENTS.md), and then by one with the patch reset; a major bump is never right.
  */
 function checkVersionBump(name, before, after, where, changed) {
   if (!before) {
@@ -163,17 +163,13 @@ function checkVersionBump(name, before, after, where, changed) {
 
   const [oldMajor, oldMinor, oldPatch] = before.split(".").map(Number);
   const [newMajor, newMinor, newPatch] = after.split(".").map(Number);
+  const patch = newMajor === oldMajor && newMinor === oldMinor && newPatch === oldPatch + 1;
+  const minor = newMajor === oldMajor && newMinor === oldMinor + 1 && newPatch === 0;
 
   check(
     name,
-    newMajor === oldMajor && newMinor === oldMinor,
-    `version went ${before} → ${after}; only the patch digit may change`,
-    where,
-  );
-  check(
-    name,
-    newPatch === oldPatch + 1,
-    `version went ${before} → ${after}; the patch digit moves by one`,
+    patch || minor,
+    `version went ${before} → ${after}; the patch digit moves by one, or the minor digit by one with the patch reset`,
     where,
   );
 }

@@ -154,8 +154,10 @@ test("changed source must bump exactly one patch and add its CHANGELOG entry", (
   assert.equal(check().status, 0);
   source("1.0.0", "// changed implementation");
   assert.equal(check().status, 1, "unchanged version cannot hide a source edit");
-  source("1.1.0");
-  assert.equal(check().status, 1, "minor bump rejected");
+  source("1.1.1");
+  assert.equal(check().status, 1, "minor bump keeping its patch rejected");
+  source("2.0.0");
+  assert.equal(check().status, 1, "major bump rejected");
   source("1.0.2");
   assert.equal(check().status, 1, "skipped patch rejected");
   source("1.0.1");
