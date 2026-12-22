@@ -25,13 +25,6 @@ const SVG =
 /** What the site answers a page request without its cookie: a 200 that sets it and reloads. */
 const COOKIE_PAGE = '<!DOCTYPE html><html><body><script>document.cookie="tkv=1;path=/";location.reload()</script></body></html>';
 
-/** A page as the site serves it, its payload split across scripts mid-row. */
-function pageOf(payload) {
-  const middle = Math.floor(payload.length / 2);
-  const script = (row) => `<script nonce="n">self.__next_f.push(${JSON.stringify(row).replaceAll("<", "\\u003c")})</script>`;
-  return `<!DOCTYPE html><html><body>${script([0])}${script([1, payload.slice(0, middle)])}${script([1, payload.slice(middle)])}</body></html>`;
-}
-
 /** Just enough of a page's DOM for the slice painter: the SVG read back, and a canvas that records. */
 function pageGlobals(draws) {
   const attributes = (text) =>
@@ -110,7 +103,7 @@ function load(settings = {}, { longStrip = true } = {}) {
         // Only the reader's payload says whether a title is read as one long strip.
         if (url.startsWith("https://toonkotsu.com/read/")) {
           const reader = JSON.stringify({ manga: { id: TITLE, longStrip } });
-          return reply(200, pageOf(`1:${reader}\n`), url, "text/html");
+          return reply(200, `1:${reader}\n`, url, "text/x-component");
         }
         // A text row runs straight into the next row, with no newline between them.
         if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
@@ -155,9 +148,9 @@ function load(settings = {}, { longStrip = true } = {}) {
           ]);
           return reply(
             200,
-            pageOf(`1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n4:${staff}\n5:${JSON.stringify(person("Artist Two", "Art"))}\n6:${scores}\n`),
+            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n4:${staff}\n5:${JSON.stringify(person("Artist Two", "Art"))}\n6:${scores}\n`,
             url,
-            "text/html",
+            "text/x-component",
           );
         }
         // A page that exists redirects to the image CDN, which refuses a HEAD; one past the

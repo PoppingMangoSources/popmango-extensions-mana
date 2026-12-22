@@ -2,18 +2,17 @@
 
 import { CloudflareError, type HttpClient } from "@mana-app/types";
 
-import { buildClient, HTML_ACCEPT, withQuery, type QueryParams } from "../common/index.ts";
+import { buildClient, withQuery, type QueryParams } from "../common/index.ts";
 import { BASE_URL } from "./model.ts";
-import { embeddedFlight } from "./parsers.ts";
 
 /** Ids from before the site's rework; the site still redirects them to the new ones. */
 const OLD_ID = /^[a-z][0-9a-z]{4}$/;
 
 /**
- * What the site's pages want on a request. Without the cookie they answer 200 with a script
- * that sets it and reloads, and nothing of the page; the API does not ask for it.
+ * The cookie the site's pages want. Without it they answer 200 with a script that sets it and
+ * reloads, and nothing of the page; the API does not ask for it.
  */
-const PAGE_HEADERS = { accept: HTML_ACCEPT, cookie: "tkv=1" };
+const PAGE_COOKIE = "tkv=1";
 
 export class ToonkotsuApi {
   private client: HttpClient | undefined;
@@ -48,11 +47,13 @@ export class ToonkotsuApi {
     return running;
   }
 
-  /** A page's server component payload, read out of the page as a browser is served it. */
+  /** A page's server component payload, which the site sends for the `RSC` header. */
   flight(path: string): Promise<string> {
     return this.request(async () => {
-      const response = await this.http.get(`${BASE_URL}${path}`, { headers: PAGE_HEADERS });
-      return embeddedFlight(await response.text());
+      const response = await this.http.get(withQuery(`${BASE_URL}${path}`, { _rsc: "1" }), {
+        headers: { rsc: "1", accept: "*/*", cookie: PAGE_COOKIE },
+      });
+      return response.text();
     });
   }
 
@@ -63,7 +64,7 @@ export class ToonkotsuApi {
     if (!running) {
       running = this.request(async () => {
         const response = await this.http.head(`${BASE_URL}/title/${contentId}`, {
-          headers: PAGE_HEADERS,
+          headers: { cookie: PAGE_COOKIE },
         });
         const id = /\/manga\/([0-9a-z]+)/.exec(response.url)?.[1];
         if (!id)

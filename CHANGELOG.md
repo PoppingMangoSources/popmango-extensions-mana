@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.1)
+## Toonkotsu (current: v1.3.2)
+
+### Changed
+
+- Opening a title downloads only its data again, rather than the whole page.
+
+## Toonkotsu (v1.3.1)
 
 ### Fixed
 
