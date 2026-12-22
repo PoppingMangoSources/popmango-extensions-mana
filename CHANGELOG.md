@@ -149,6 +149,7 @@ counted up from `1.0.0`.
 
 ### Changed
 
+- Top Manga comes before Top Rated of All Time on the home page.
 - New and Popular Right Now follows Updated This Week on the home page, and Recently Added follows Most Read.
 
 ## Toonkotsu (v1.3.2)
