@@ -145,7 +145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.2)
+## Toonkotsu (current: v1.3.3)
+
+### Changed
+
+- New and Popular Right Now follows Updated This Week on the home page, and Recently Added follows Most Read.
+
+## Toonkotsu (v1.3.2)
 
 ### Changed
 

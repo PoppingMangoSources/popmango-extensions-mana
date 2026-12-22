@@ -165,18 +165,6 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     style: SectionStyle.SimpleSingleRow,
   },
   {
-    id: SectionID.Fresh,
-    title: "New and Popular Right Now",
-    subtitle: "The most read titles of the last month",
-    style: SectionStyle.SimpleSingleRow,
-  },
-  {
-    id: SectionID.Added,
-    title: "Recently Added",
-    subtitle: "Titles that are new to the catalogue",
-    style: SectionStyle.SimpleSingleRow,
-  },
-  {
     id: SectionID.Latest,
     title: "Latest Titles",
     subtitle: "The newest chapters",
@@ -185,6 +173,12 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
   {
     id: SectionID.Followed,
     title: "Most Read",
+    style: SectionStyle.SimpleSingleRow,
+  },
+  {
+    id: SectionID.Added,
+    title: "Recently Added",
+    subtitle: "Titles that are new to the catalogue",
     style: SectionStyle.SimpleSingleRow,
   },
   {
@@ -216,6 +210,12 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     title: "Updated This Week",
     subtitle: "A new chapter in the last 7 days",
     style: SectionStyle.DetailedTripleRowPaged,
+  },
+  {
+    id: SectionID.Fresh,
+    title: "New and Popular Right Now",
+    subtitle: "The most read titles of the last month",
+    style: SectionStyle.SimpleSingleRow,
   },
   {
     id: SectionID.Binge,
