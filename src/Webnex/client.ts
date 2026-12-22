@@ -13,7 +13,7 @@ import {
   type Catalogue,
   type PopularPeriod,
 } from "./model.ts";
-import { parseReader } from "./parsers.ts";
+import { flightOf, parseReader } from "./parsers.ts";
 
 /** The highest rating chosen, which the site shows everything up to. */
 export function ceilingOf(ratings: readonly string[]): string {
@@ -107,14 +107,28 @@ export class WebnexApi {
     );
   }
 
-  /** A title's page, or a further page of its chapters. The first is kept for a moment. */
-  async title(id: string, page = 1): Promise<string> {
-    const url = withQuery(titleUrl(id), { page: page > 1 ? page : undefined });
+  /** A title's page, which has its details and its newest chapters. Kept for a moment. */
+  async title(id: string): Promise<string> {
+    const url = titleUrl(id);
     const { recent } = this;
     if (recent?.url === url && Date.now() - recent.at < PAGE_CACHE_MS) return recent.html;
     const html = await this.page(url);
-    if (page === 1) this.recent = { url, at: Date.now(), html };
+    this.recent = { url, at: Date.now(), html };
     return html;
+  }
+
+  /**
+   * The data of a further page of a title's chapters, without the markup. The site redirects
+   * a request that has the header and not the parameter.
+   */
+  async chapterPage(id: string, page: number): Promise<string> {
+    const url = `${titleUrl(id)}?page=${page}`;
+    const response = await this.http.get(`${url}&_rsc=`, {
+      headers: { accept: "*/*", rsc: "1" },
+    });
+    const data = await response.text();
+    // A title put behind the cookie page has no rows here; its full page is opened past it.
+    return data.includes('"ch-row"') ? data : flightOf(await this.page(url));
   }
 
   chapter(id: string): Promise<string> {

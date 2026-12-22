@@ -60,6 +60,7 @@ import {
 } from "./model.ts";
 import {
   chapterIdFrom,
+  flightOf,
   parseContent,
   parseHome,
   parseListing,
@@ -75,7 +76,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -253,12 +254,12 @@ class WebnexSource
 
   async getChapters(contentId: string): Promise<Chapter[]> {
     const [first, rules] = await Promise.all([
-      this.api.title(contentId).then(parseChapterPage),
+      this.api.title(contentId).then((html) => parseChapterPage(flightOf(html))),
       this.groupRules(),
     ]);
     const rest = await Promise.all(
       Array.from({ length: first.pages - 1 }, async (_, index) => {
-        const page = parseChapterPage(await this.api.title(contentId, index + 2));
+        const page = parseChapterPage(await this.api.chapterPage(contentId, index + 2));
         // A gap would look like chapters the site took down.
         if (page.uploads.length === 0) throw new Error("Webnex did not return every chapter.");
         return page.uploads;

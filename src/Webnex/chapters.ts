@@ -1,12 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { Cheerio } from "cheerio";
-import type { Element } from "domhandler";
 import type { Chapter } from "@mana-app/types";
 
-import { parseDate, placeUnnumbered, text } from "../common/index.ts";
+import {
+  clean,
+  isNode,
+  parseDate,
+  parseFlight,
+  placeUnnumbered,
+  type FlightNode,
+} from "../common/index.ts";
 import { chapterUrl } from "./model.ts";
-import { chapterIdFrom, loadPage } from "./parsers.ts";
+import { chapterIdFrom } from "./parsers.ts";
 
 export type GroupRules = {
   /** Lowercase names, the preferred ones in the reader's order. */
@@ -22,92 +27,111 @@ type Upload = {
   numbered: boolean;
   group: string;
   official: boolean;
-  /** The site marks an upload it has had complaints about. */
-  warning: boolean;
   likes: number;
   date: Date | undefined;
 };
 
 export type ChapterPage = { uploads: Upload[][]; pages: number };
 
-/** One page of a title's chapters, each row with every group's upload of it. */
-export function parseChapterPage(html: string): ChapterPage {
-  const $ = loadPage(html);
-  const pages = $("a[href*='page='][href$='#chapters']")
-    .toArray()
-    .map((link) => Number(/[?&]page=(\d+)/.exec(link.attribs["href"] ?? "")?.[1] ?? 1));
+/** The props of every element inside that has the class, in the order they are drawn. */
+function classed(value: unknown, name: string): FlightNode[] {
+  if (Array.isArray(value)) return value.flatMap((item) => classed(item, name));
+  if (!isNode(value)) return [];
+  const own = String(value["className"] ?? "")
+    .split(" ")
+    .includes(name)
+    ? [value]
+    : [];
+  return [...own, ...classed(value["children"], name)];
+}
 
-  const uploads = $("section#chapters li.ch-row")
-    .toArray()
+/** What an element shows. A `$` string points elsewhere, and one the text starts with is doubled. */
+function shown(value: unknown): string {
+  if (typeof value === "string")
+    return value.replace(/^\$(?:\$|.*)/, (start) => (start === "$$" ? "$" : ""));
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return (value[0] === "$" ? [value[3]] : value).map(shown).join("");
+  // The number is written once to be seen and once to be read aloud.
+  return isNode(value) && value["className"] !== "visually-hidden" ? shown(value["children"]) : "";
+}
+
+/** An upload in the menu a row gets when several groups have the chapter. */
+type Choice = {
+  href: string;
+  name: string;
+  official: boolean;
+  likes: number;
+  time: string;
+};
+
+function menuIn(value: unknown): { current: Choice; choices: Choice[] } | undefined {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const menu = menuIn(item);
+      if (menu) return menu;
+    }
+    return undefined;
+  }
+  if (!isNode(value)) return undefined;
+  return Array.isArray(value["choices"]) && isNode(value["current"])
+    ? (value as unknown as { current: Choice; choices: Choice[] })
+    : menuIn(value["children"]);
+}
+
+/**
+ * One page of a title's chapters, each row with every group's upload of it. Read from the
+ * page's data: its markup is several times the size, and parsing that is what a long title's
+ * list would wait for.
+ */
+export function parseChapterPage(payload: string): ChapterPage {
+  const pages = [...payload.matchAll(/[?&]page=(\d+)#chapters"/g)].map((match) => Number(match[1]));
+  const list = classed(parseFlight(payload), "ch-list")[0];
+
+  const uploads = classed(list, "ch-row")
     .filter(
       (row) =>
-        row.attribs["aria-hidden"] !== "true" &&
-        !/display:\s*none/.test(row.attribs["style"] ?? ""),
+        String(row["aria-hidden"]) !== "true" &&
+        !(isNode(row["style"]) && row["style"]["display"] === "none"),
     )
-    .map((element) => {
-      const row = $(element);
-      const name = row.find(".ch-num").first().clone();
-      // The number is written once to be seen and once to be read aloud.
-      name.find(".visually-hidden").remove();
-      const written = text(name);
+    .map((row) => {
+      const part = (name: string) => classed(row, name)[0];
+      const written = clean(shown(part("ch-num")));
       const value = Number.parseFloat(/^\D*(\d+(?:\.\d+)?)$/.exec(written)?.[1] ?? "");
-      const title = text(row.find(".ch-title").first());
       const chapter = {
-        label: [written, title].filter(Boolean).join(" - ") || "Oneshot",
+        label: [written, clean(shown(part("ch-title")))].filter(Boolean).join(" - ") || "Oneshot",
         number: Number.isFinite(value) ? value : 0,
         numbered: Number.isFinite(value),
       };
-      const likes = (node: Cheerio<Element>) =>
-        Number.parseInt(text(node.first()).replace(/,/g, ""), 10) || 0;
-
-      const listed: Upload[] = row
-        .find("a.ch-link")
-        .first()
-        .toArray()
-        .map((link) => ({
-          ...chapter,
-          id: chapterIdFrom(link.attribs["href"]),
-          group:
-            text(row.find(".ch-source-name, .ch-credit-group").first()) ||
-            text(row.find(".ch-source").first()),
-          official:
-            row.find(
-              ".ch-source .verified-mark, .ch-source-trigger .verified-mark, .ch-sources-item.is-current .verified-mark",
-            ).length > 0,
-          warning: false,
-          likes: likes(row.find(".ch-likes")),
-          date: parseDate(row.find("time.ch-time").attr("datetime")),
-        }));
-      const others: Upload[] = row
-        .find("a.ch-sources-item")
-        .toArray()
-        .map((link) => ({
-          ...chapter,
-          id: chapterIdFrom(link.attribs["href"]),
-          group: text($(link).find(".ch-sources-name")),
-          official: $(link).find(".verified-mark").length > 0,
-          warning: $(link).find(".dot-warn").length > 0,
-          likes: likes($(link).find(".ch-sources-likes")),
-          date: parseDate(text($(link).find(".ch-sources-time"))),
-        }));
-      return [...listed, ...others].filter((upload) => upload.id);
+      const menu = menuIn(row);
+      const listed: Upload = {
+        ...chapter,
+        id: chapterIdFrom(String(part("ch-link")?.["href"] ?? "")),
+        group: clean(menu?.current.name ?? shown(part("ch-credit-group") ?? part("ch-source"))),
+        official: menu?.current.official ?? part("verified-mark") !== undefined,
+        likes: Number.parseInt(clean(shown(part("ch-likes"))).replace(/,/g, ""), 10) || 0,
+        date: parseDate(String(part("ch-time")?.["dateTime"] ?? "")),
+      };
+      const others = (menu?.choices ?? []).map((choice): Upload => ({
+        ...chapter,
+        id: chapterIdFrom(choice.href),
+        group: clean(choice.name),
+        official: choice.official,
+        likes: choice.likes,
+        date: parseDate(choice.time),
+      }));
+      return [listed, ...others].filter((upload) => upload.id);
     });
 
   return { uploads, pages: Math.max(1, ...pages) };
 }
 
-/** Best first: the reader's preferred groups, then no warning, then the most liked. */
+/** Best first: the reader's preferred groups, then the most liked. */
 function compare(left: Upload, right: Upload, preferred: readonly string[]): number {
   const place = (upload: Upload) => {
     const position = preferred.indexOf(upload.group.toLowerCase());
     return position < 0 ? preferred.length : position;
   };
-  return (
-    place(left) - place(right) ||
-    Number(left.warning) - Number(right.warning) ||
-    right.likes - left.likes ||
-    (left.id < right.id ? -1 : 1)
-  );
+  return place(left) - place(right) || right.likes - left.likes || (left.id < right.id ? -1 : 1);
 }
 
 /**

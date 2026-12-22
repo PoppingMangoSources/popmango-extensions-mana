@@ -5,7 +5,13 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## Webnex (current: v1.0.2)
+## Webnex (current: v1.0.3)
+
+### Fixed
+
+- Title pages and long chapter lists open much faster: chapters are read from the site's own data instead of the whole page.
+
+## Webnex (v1.0.2)
 
 ### Changed
 
@@ -178,7 +184,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.4)
+## Toonkotsu (current: v1.3.5)
+
+### Changed
+
+- The code that reads a title's page data is now shared with Webnex. Nothing looks or works differently.
+
+## Toonkotsu (v1.3.4)
 
 ### Fixed
 

@@ -47,7 +47,7 @@ export function buildSettingsSections(): PreferenceSection[] {
       header: "Chapters",
       footer:
         "One per Chapter keeps a single upload of each chapter: your preferred groups first, " +
-        "in the order you list them, then the most liked one without a warning.",
+        "in the order you list them, then the most liked one.",
       fields: [
         {
           type: "select",

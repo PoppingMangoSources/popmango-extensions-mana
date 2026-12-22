@@ -44,10 +44,11 @@ import {
 
 /**
  * A page with its streamed parts put in place. The site sends slots, `<template id="P:x">`,
- * and fills each later from a `<div id="S:x">`, which can hold slots of its own.
+ * and fills each later from a `<div id="S:x">`, which can hold slots of its own. Scripts and
+ * icons are most of a page and nothing here reads them, so they are not parsed.
  */
-export function loadPage(html: string): CheerioAPI {
-  const $ = load(html);
+function loadPage(html: string): CheerioAPI {
+  const $ = load(html.replace(/<(script|svg)\b[\s\S]*?<\/\1>/g, ""));
   const chunks = new Map(
     $("div[id^='S:']")
       .toArray()
@@ -61,19 +62,25 @@ export function loadPage(html: string): CheerioAPI {
 }
 
 /** The page's data, which the site pushes as strings one script at a time. */
-function flightOf($: CheerioAPI): string {
-  const start = "self.__next_f.push([1,";
+export function flightOf(html: string): string {
   let flight = "";
-  for (const script of $("script").toArray()) {
-    const body = $(script).text().trim();
-    if (!body.startsWith(start)) continue;
+  for (const [, pushed] of html.matchAll(/self\.__next_f\.push\(\[1,([\s\S]*?)\]\)<\/script>/g)) {
     try {
-      flight += JSON.parse(body.slice(start.length, body.lastIndexOf("])"))) as string;
+      flight += JSON.parse(pushed!) as string;
     } catch {
       // A push that is not a lone string carries no page data.
     }
   }
   return flight;
+}
+
+/** The page without the chapter rows it streams, which are most of it and read from its data. */
+function withoutChapters(html: string): string {
+  const start = '<div hidden id="S:';
+  return html
+    .split(start)
+    .filter((part) => !/^\w+"><li class="ch-row"/.test(part))
+    .join(start);
 }
 
 export function titleIdFrom(href: string | undefined): string {
@@ -307,7 +314,7 @@ function distinct(names: readonly string[]): string[] {
 }
 
 export function parseContent(html: string, id: string): Content {
-  const $ = loadPage(html);
+  const $ = loadPage(withoutChapters(html));
   const texts = (selector: string) =>
     $(selector)
       .toArray()
@@ -323,7 +330,7 @@ export function parseContent(html: string, id: string): Content {
   const status = parseStatus(state ?? "");
 
   // The details list stops at a dozen tags; the page's data has them all.
-  const listed = /"genres":(\[[^\]]*\]),"tags":(\[[^\]]*\])/.exec(flightOf($));
+  const listed = /"genres":(\[[^\]]*\]),"tags":(\[[^\]]*\])/.exec(flightOf(html));
   const all = listed
     ? [listed[1]!, listed[2]!].flatMap((list) => JSON.parse(list) as string[])
     : texts(".detail-list a.chip:not(.detail-group)");
@@ -434,7 +441,7 @@ export function parseReader(html: string): {
   message: string;
 } {
   const $ = load(html);
-  const flight = flightOf($);
+  const flight = flightOf(html);
   return {
     pagesUrl: /"pagesUrl":"(\/[^"]+)"/.exec(flight)?.[1] ?? "",
     titleId: titleIdFrom(/"series":\{[^{}]*"href":"([^"]+)"/.exec(flight)?.[1]),
