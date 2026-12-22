@@ -5,7 +5,15 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## Webnex (current: v1.0.0)
+## Webnex (current: v1.0.1)
+
+### Changed
+
+- Popular is now three home rows, one each for today, this week and this month, in place of the setting that chose one.
+- The home rows are reordered and carry subtitles, and Popular this week shows each title's rank, readers and type.
+- Types and statuses carry the same marks as the other sources, and the title page now lists both.
+
+## Webnex (v1.0.0)
 
 ### Added
 
