@@ -2,9 +2,16 @@
 
 import { CloudflareError, HttpClient } from "@mana-app/types";
 
-import { ACCEPT_LANGUAGE, challengedUrl, isApiChallenge, withDefaults } from "../common/index.ts";
 import {
-  API_URL,
+  ACCEPT_LANGUAGE,
+  HTML_ACCEPT,
+  TimedCache,
+  challengedUrl,
+  isApiChallenge,
+  withDefaults,
+} from "../common/index.ts";
+import {
+  API_PATH,
   BASE_URL,
   CHAPTER_PAGE_SIZE,
   PAGE_SIZE,
@@ -16,7 +23,10 @@ import {
   type TitleItem,
   type VolumeItem,
 } from "./model.ts";
-import { canonicalise, sign, type QueryParam } from "./vrf.ts";
+import { readBody, readSiteKeys, sign, type QueryParam, type SiteKeys } from "./vrf.ts";
+
+/** The site says when its keys are retired, so this only bounds a copy nobody asked about. */
+const KEYS_LIFETIME_MS = 30 * 24 * 60 * 60_000;
 
 /** Surfaces the API's own error text instead of a bare status code. */
 function errorMessage(body: string): string | undefined {
@@ -37,6 +47,28 @@ function errorMessage(body: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Escapes the marks `encodeURIComponent` leaves alone too. A URL parser may escape some of them
+ * on the way out, and a query that changes after it was signed is refused.
+ */
+function encode(value: string): string {
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (mark) => `%${mark.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+/** `with_total` is what makes the site report the last page, so the rest can load together. */
+function listParams(language: string, page: number): QueryParam[] {
+  return [
+    ["language", language],
+    ["order", "desc"],
+    ["page", String(page)],
+    ["limit", String(CHAPTER_PAGE_SIZE)],
+    ["with_total", "1"],
+  ];
+}
+
 export type TitleQuery = {
   page: number;
   keyword?: string | undefined;
@@ -48,6 +80,8 @@ export class MangaFireApi {
   private client: HttpClient | undefined;
   // The home page fires every row at once; identical calls in flight share one response.
   private readonly inFlight = new Map<string, Promise<unknown>>();
+  // Stored, so a launch after the first signs its requests without opening a WebView.
+  private readonly keys = new TimedCache<SiteKeys>("mangafire.keys", KEYS_LIFETIME_MS);
 
   private get http(): HttpClient {
     this.client ??= new HttpClient()
@@ -61,8 +95,8 @@ export class MangaFireApi {
         return request;
       })
       .addResponseInterceptor(async (response) => {
-        // This API also says no to a stale signature, which is an ordinary error a WebView
-        // cannot help with — so a refusal is only a challenge when Cloudflare wrote it.
+        // This API also refuses a retired key, which no challenge page can help with, so a
+        // refusal is only a challenge when Cloudflare wrote it.
         if (await isApiChallenge(response)) {
           throw new CloudflareError(challengedUrl(response, BASE_URL));
         }
@@ -71,35 +105,32 @@ export class MangaFireApi {
     return this.client;
   }
 
-  /**
-   * Builds a signed API URL.
-   *
-   * The signature is taken over the parameters in sorted order, so the request has to carry
-   * them in that same order — a server checking the signature rebuilds it from what it
-   * received. `withQuery` cannot be used here for that reason: it preserves the caller's
-   * order, and the sort is part of what is signed.
-   */
-  private url(path: string, params: readonly QueryParam[] = []): string {
-    const sorted = [...params].sort(([left], [right]) =>
-      left < right ? -1 : left > right ? 1 : 0,
-    );
+  private loadKeys = async (): Promise<SiteKeys> => {
+    const home = await this.http.get(`${BASE_URL}/`, { headers: { accept: HTML_ACCEPT } });
+    return readSiteKeys(BASE_URL, await home.requireOk().text());
+  };
 
-    const query = sorted
-      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-      .join("&");
-
-    const vrf = `vrf=${sign(canonicalise(path, sorted))}`;
-    return `${API_URL}${path}?${query ? `${query}&` : ""}${vrf}`;
+  /** Drops keys the site retired, unless another request already replaced them. */
+  private async retire(used: SiteKeys): Promise<void> {
+    const current = await this.keys.get(this.loadKeys);
+    if (current.sign === used.sign) await this.keys.clear();
   }
 
-  private async get<T>(url: string): Promise<T> {
-    const running = this.inFlight.get(url) as Promise<T> | undefined;
-    if (running) return running;
+  private async request<T>(target: string): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      const keys = await this.keys.get(this.loadKeys);
+      const vrf = `${target.includes("?") ? "&" : "?"}vrf=${sign(target, keys)}`;
+      const response = await this.http.get(`${BASE_URL}${target}${vrf}`);
+      const body = await readBody(response, keys);
 
-    const request = (async () => {
-      const response = await this.http.get(url);
-      const body = await response.text();
-
+      if (response.status === 403 && body.includes('"key_retired"') && attempt === 0) {
+        await this.retire(keys);
+        continue;
+      }
+      // The site's own puzzle, which a reader solves on the page like any other challenge.
+      if (response.status === 403 && body.includes('"captcha_required"')) {
+        throw new CloudflareError(BASE_URL);
+      }
       if (response.status >= 400) {
         const stated = errorMessage(body);
         throw new Error(
@@ -112,13 +143,22 @@ export class MangaFireApi {
       try {
         return JSON.parse(body) as T;
       } catch {
-        throw new Error(`MangaFire returned a response that was not JSON: ${url}`);
+        throw new Error(`MangaFire returned a response that was not JSON: ${target}`);
       }
-    })().finally(() => {
-      if (this.inFlight.get(url) === request) this.inFlight.delete(url);
-    });
+    }
+  }
 
-    this.inFlight.set(url, request);
+  private get<T>(path: string, params: readonly QueryParam[] = []): Promise<T> {
+    const query = params.map(([key, value]) => `${encode(key)}=${encode(value)}`).join("&");
+    const target = `${API_PATH}${path}${query ? `?${query}` : ""}`;
+
+    const running = this.inFlight.get(target) as Promise<T> | undefined;
+    if (running) return running;
+
+    const request = this.request<T>(target).finally(() => {
+      if (this.inFlight.get(target) === request) this.inFlight.delete(target);
+    });
+    this.inFlight.set(target, request);
     return request;
   }
 
@@ -134,50 +174,31 @@ export class MangaFireApi {
       params.push([`order[${key}]`, direction ?? "desc"]);
     }
 
-    return this.get<ApiList<TitleItem>>(this.url("/titles", params));
+    return this.get<ApiList<TitleItem>>("/titles", params);
   }
 
-  /** The trending run the site's own home page shows: one page, no paging. */
-  fetchTrending(limit: number): Promise<ApiList<TitleItem>> {
-    return this.get<ApiList<TitleItem>>(
-      this.url("/top-titles", [
-        ["type", "trending"],
-        ["days", "1"],
-        ["limit", String(limit)],
-      ]),
-    );
+  fetchDetails(id: string): Promise<DetailsResponse> {
+    return this.get<DetailsResponse>(`/titles/${id}`);
   }
 
-  fetchDetails(hid: string): Promise<DetailsResponse> {
-    return this.get<DetailsResponse>(this.url(`/titles/${hid}`));
+  fetchChapters(id: string, language: string, page: number): Promise<ApiList<ChapterItem>> {
+    return this.get<ApiList<ChapterItem>>(`/titles/${id}/chapters`, listParams(language, page));
   }
 
-  fetchChapters(hid: string, language: string, page: number): Promise<ApiList<ChapterItem>> {
-    return this.get<ApiList<ChapterItem>>(
-      this.url(`/titles/${hid}/chapters`, [
-        ["language", language],
-        ["sort", "number"],
-        ["order", "desc"],
-        ["page", String(page)],
-        ["limit", String(CHAPTER_PAGE_SIZE)],
-      ]),
-    );
-  }
-
-  fetchVolumes(hid: string): Promise<ApiList<VolumeItem>> {
-    return this.get<ApiList<VolumeItem>>(this.url(`/titles/${hid}/volumes`));
+  fetchVolumes(id: string, language: string, page: number): Promise<ApiList<VolumeItem>> {
+    return this.get<ApiList<VolumeItem>>(`/titles/${id}/volumes`, listParams(language, page));
   }
 
   fetchPages(chapterId: string): Promise<PagesResponse> {
-    return this.get<PagesResponse>(this.url(`/chapters/${chapterId}`));
+    return this.get<PagesResponse>(`/chapters/${chapterId}`);
   }
 
   fetchVolumePages(volumeId: string): Promise<PagesResponse> {
-    return this.get<PagesResponse>(this.url(`/volumes/${volumeId}`));
+    return this.get<PagesResponse>(`/volumes/${volumeId}`);
   }
 
   /** Names are searched as tags; an author filter has to become an id before it is used. */
   fetchTags(keyword: string): Promise<TagsResponse> {
-    return this.get<TagsResponse>(this.url("/tags", [["keyword", keyword]]));
+    return this.get<TagsResponse>("/tags", [["keyword", keyword]]);
   }
 }

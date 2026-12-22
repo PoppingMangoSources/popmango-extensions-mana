@@ -61,18 +61,16 @@ import {
   GENRE_MODE_OPTIONS,
   GENRE_OPTIONS,
   MAX_CHAPTER_PAGES,
-  PAGE_SIZE,
   PREFERENCE_DEFAULTS,
   PreferenceID,
   SECTION_ORDERS,
   SECTION_SUBTITLES,
   SORT_OPTIONS,
   STATUS_OPTIONS,
-  SectionID,
   SortID,
   THEME_OPTIONS,
   TYPE_OPTIONS,
-  type ChapterItem,
+  type ApiList,
   type SubtitleStyle,
 } from "./model.ts";
 import {
@@ -86,7 +84,6 @@ import {
   parseVolumes,
   titleUrl,
   volumeIdOf,
-  type ChapterOptions,
 } from "./parsers.ts";
 import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 import type { QueryParam } from "./vrf.ts";
@@ -94,7 +91,7 @@ import type { QueryParam } from "./vrf.ts";
 const info: SourceInfo = {
   id: "mangafire",
   name: "MangaFire",
-  version: "1.2.4",
+  version: "1.2.5",
   description: "Manga, manhwa and manhua from mangafire.to.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -122,6 +119,19 @@ const RATING_CODES: Record<string, string> = {
   [ContentRating.MATURE]: "erotica",
   [ContentRating.EXPLICIT]: "pornographic",
 };
+
+/**
+ * One language is already indexed. Two are each indexed from zero, so a merged list has to be
+ * indexed again, otherwise both claim index 0 and the app resumes in whichever it meets first.
+ */
+function mergeLanguages(lists: readonly Chapter[][]): Chapter[] {
+  if (lists.length === 1) return lists[0] ?? [];
+  return lists
+    .flat()
+    .sort((left, right) => left.number - right.number)
+    .map((chapter, index) => ({ ...chapter, index }))
+    .reverse();
+}
 
 class MangaFireSource
   implements
@@ -220,13 +230,7 @@ class MangaFireSource
     page: number,
     context?: SourceContext,
   ): Promise<PagedSearchResult> {
-    const subtitle: SubtitleStyle = SECTION_SUBTITLES[sectionID] ?? "chapter";
-
-    if (sectionID === SectionID.Trending) {
-      // The site publishes this run whole and pages nothing, so it is shown as given.
-      const response = await this.api.fetchTrending(PAGE_SIZE);
-      return { results: parseHighlights(response.items, subtitle), isLastPage: true };
-    }
+    const subtitle: SubtitleStyle = SECTION_SUBTITLES[sectionID] ?? "kind";
 
     const response = await this.api.fetchTitles({
       page,
@@ -235,8 +239,8 @@ class MangaFireSource
     });
 
     return {
-      results: parseHighlights(response.items, subtitle),
-      isLastPage: response.meta?.hasNext !== true,
+      results: parseHighlights(response.data, subtitle),
+      isLastPage: response.meta?.has_more !== true,
     };
   }
 
@@ -268,7 +272,7 @@ class MangaFireSource
 
     // Every grade wanted is the same as stating no policy, and a shorter URL to sign.
     if (codes.length === CONTENT_RATINGS.length) return [];
-    return codes.map((code) => ["content_rating[]", code] as QueryParam);
+    return codes.map((code) => ["content_ratings[]", code] as QueryParam);
   }
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {
@@ -300,8 +304,9 @@ class MangaFireSource
     for (const theme of filters.options(FilterID.Themes)) params.push(["theme_ids[]", theme]);
     for (const type of filters.options(FilterID.Types)) params.push(["types[]", type]);
     for (const status of filters.options(FilterID.Statuses)) params.push(["statuses[]", status]);
-    // The site files demographics among its themes, under ids of their own.
-    for (const group of filters.options(FilterID.Demographics)) params.push(["theme_ids[]", group]);
+    for (const group of filters.options(FilterID.Demographics)) {
+      params.push(["demographics[]", group]);
+    }
 
     // The site matches genres and themes on one mode, so the single control sets both.
     if (filters.has(FilterID.GenreMode)) {
@@ -324,11 +329,11 @@ class MangaFireSource
 
     const author = (filters.text(FilterID.Author) ?? "").trim();
     if (author) {
-      const id = await this.authorId(author);
+      const creator = await this.creatorParam(author);
       // A name the site does not know matches nothing, which is the honest answer — not
       // the whole catalogue with the filter quietly dropped.
-      if (!id) return { results: [], isLastPage: true };
-      params.push(["authors[]", id]);
+      if (!creator) return { results: [], isLastPage: true };
+      params.push(creator);
     }
 
     const page = pageOf(request);
@@ -340,13 +345,16 @@ class MangaFireSource
     });
 
     return {
-      results: parseHighlights(response.items, "kind"),
-      isLastPage: response.meta?.hasNext !== true,
+      results: parseHighlights(response.data, "kind"),
+      isLastPage: response.meta?.has_more !== true,
     };
   }
 
-  /** The site addresses a creator by id, so a typed name is looked up before it is used. */
-  private async authorId(name: string): Promise<string | undefined> {
+  /**
+   * The site addresses a creator by id, so a typed name is looked up before it is used.
+   * An author and an artist are separate ids, and one sent as the other filters nothing.
+   */
+  private async creatorParam(name: string): Promise<QueryParam | undefined> {
     const response = await this.api
       .fetchTags(name)
       .catch((error: unknown) => fallbackUnlessCloudflare(error, undefined));
@@ -355,8 +363,9 @@ class MangaFireSource
     );
 
     const exact = tags.find((tag) => (tag.name ?? "").toLowerCase() === name.toLowerCase());
-    const id = (exact ?? tags[0])?.id;
-    return id == null ? undefined : String(id);
+    const tag = exact ?? tags[0];
+    if (tag?.id == null) return undefined;
+    return [tag.type === "artist" ? "artists[]" : "authors[]", String(tag.id)];
   }
 
   async getContent(contentId: string): Promise<Content> {
@@ -378,65 +387,42 @@ class MangaFireSource
     const wanted = languages.length > 0 ? languages : ["en"];
 
     if (showVolumes) {
-      const volumes = await this.volumes(hid, wanted);
+      const volumes = mergeLanguages(
+        await Promise.all(
+          wanted.map(async (language) =>
+            parseVolumes(
+              await this.everyPage((page) => this.api.fetchVolumes(hid, language, page)),
+              language,
+            ),
+          ),
+        ),
+      );
       // Not every title is published in volumes. Falling back to the chapters is what keeps
       // the ones that are not from opening to an empty list.
       if (volumes.length > 0) return volumes;
     }
 
     const lists = await Promise.all(
-      wanted.map((language) => this.chaptersInLanguage(hid, language, { merge, officialFirst })),
-    );
-
-    // One language is already indexed. Two are each indexed from zero, so a merged list has
-    // to be indexed again — otherwise both claim index 0 and the app resumes in whichever
-    // it meets first.
-    if (lists.length === 1) return lists[0] ?? [];
-
-    return lists
-      .flat()
-      .sort((left, right) => left.number - right.number)
-      .map((chapter, index) => ({ ...chapter, index }))
-      .reverse();
-  }
-
-  /** The whole volume list arrives at once, so the reader's languages are picked out here. */
-  private async volumes(hid: string, languages: readonly string[]): Promise<Chapter[]> {
-    const response = await this.api.fetchVolumes(hid);
-    const lists = languages.map((language) => parseVolumes(response.items, language));
-
-    if (lists.length === 1) return lists[0] ?? [];
-
-    return lists
-      .flat()
-      .sort((left, right) => left.number - right.number)
-      .map((volume, index) => ({ ...volume, index }))
-      .reverse();
-  }
-
-  private async chaptersInLanguage(
-    hid: string,
-    language: string,
-    options: ChapterOptions,
-  ): Promise<Chapter[]> {
-    const items: ChapterItem[] = [];
-
-    // The first page reports how many there are, so the rest are asked for together rather
-    // than one after another — a long series is otherwise a dozen round trips deep.
-    const first = await this.api.fetchChapters(hid, language, 1);
-    items.push(...(first.items ?? []));
-
-    const lastPage = Math.min(first.meta?.lastPage ?? 1, MAX_CHAPTER_PAGES);
-    if (lastPage > 1) {
-      const rest = await Promise.all(
-        Array.from({ length: lastPage - 1 }, (_, offset) =>
-          this.api.fetchChapters(hid, language, offset + 2),
+      wanted.map(async (language) =>
+        parseChapters(
+          await this.everyPage((page) => this.api.fetchChapters(hid, language, page)),
+          language,
+          { merge, officialFirst },
         ),
-      );
-      for (const page of rest) items.push(...(page.items ?? []));
-    }
+      ),
+    );
+    return mergeLanguages(lists);
+  }
 
-    return parseChapters(items, language, options);
+  /** Every page of a list, the first of which reports how many there are. */
+  private async everyPage<T>(load: (page: number) => Promise<ApiList<T>>): Promise<T[]> {
+    const first = await load(1);
+    const lastPage = Math.min(first.meta?.last_page ?? 1, MAX_CHAPTER_PAGES);
+    // Asked for together: one after another, a long series is a dozen round trips deep.
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(lastPage - 1, 0) }, (_, offset) => load(offset + 2)),
+    );
+    return [first, ...rest].flatMap((page) => page.data ?? []);
   }
 
   async getChapterData(_contentId: string, chapterId: string): Promise<ChapterData> {

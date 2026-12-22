@@ -14,6 +14,7 @@ import {
 } from "@mana-app/types";
 
 import {
+  Mark,
   panelMode,
   clean,
   decodeEntities,
@@ -111,21 +112,20 @@ function kindLabel(type: string | null | undefined): string {
   return titleCase(clean(type ?? ""));
 }
 
-const EXPLICIT_GENRES = new Set(["hentai", "adult", "smut"]);
-const MATURE_GENRES = new Set(["mature"]);
-const SUGGESTIVE_GENRES = new Set(["ecchi"]);
-
-/**
- * A listing carries no genres, so only a title's own page can be graded. The host's policy
- * is pushed into the request instead, which is why a row never needs this.
- */
-export function parseRating(genres: readonly Entity[] | null | undefined): ContentRating {
-  const names = (genres ?? []).map((genre) => clean(genre.title ?? "").toLowerCase());
-
-  if (names.some((name) => EXPLICIT_GENRES.has(name))) return ContentRating.EXPLICIT;
-  if (names.some((name) => MATURE_GENRES.has(name))) return ContentRating.MATURE;
-  if (names.some((name) => SUGGESTIVE_GENRES.has(name))) return ContentRating.SUGGESTIVE;
-  return ContentRating.SAFE;
+/** The site grades every title itself, on a scale of its own. */
+function parseRating(grade: string | null | undefined): ContentRating | undefined {
+  switch (grade) {
+    case "safe":
+      return ContentRating.SAFE;
+    case "suggestive":
+      return ContentRating.SUGGESTIVE;
+    case "erotica":
+      return ContentRating.MATURE;
+    case "pornographic":
+      return ContentRating.EXPLICIT;
+    default:
+      return undefined;
+  }
 }
 
 /** `12` reads better than `12.0`, and `12.5` has to survive. */
@@ -134,16 +134,13 @@ export function formatChapterNumber(value: number | null | undefined): string {
   return String(Number(value));
 }
 
-function parseTimestamp(value: string | number | null | undefined): Date | undefined {
-  if (value == null || value === "") return undefined;
-  // The chapter endpoint counts in seconds; the listing writes an ISO string.
-  const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+function parseTimestamp(seconds: number | null | undefined): Date | undefined {
+  return seconds ? new Date(seconds * 1000) : undefined;
 }
 
 function formatScore(rating: number | null | undefined): string {
   if (rating == null || !Number.isFinite(rating) || rating <= 0) return "";
-  return `★ ${rating.toFixed(1)}`;
+  return `${Mark.Rating} ${rating.toFixed(1)}`;
 }
 
 /**
@@ -154,26 +151,17 @@ function formatScore(rating: number | null | undefined): string {
  * against. Only `buildInfoRows` and the title page use them.
  */
 function buildSubtitle(item: TitleItem, style: SubtitleStyle, taken: string): string {
-  const chapter = formatChapterNumber(item.latestChapter);
+  const chapter = formatChapterNumber(item.latest_chapter);
   const chapterLabel = chapter ? `Chapter ${chapter}` : "";
   const kind = kindLabel(item.type);
-  const updated = parseTimestamp(item.chapterUpdatedAt);
-  const rank = item.rank != null && Number.isFinite(item.rank) && item.rank > 0 ? item.rank : 0;
+  const updated = parseTimestamp(item.chapter_updated_at);
 
-  switch (style) {
-    // The pill above may already be saying what the title is, in which case this line
-    // does not repeat it.
-    case "hero":
-      return [chapterLabel, taken.endsWith(kind) && kind ? "" : kind].filter(Boolean).join(" | ");
-    // A ranked row says where the site put it; the same row on a title it did not rank
-    // falls back to the chapter rather than showing an empty line.
-    case "kind":
-      return (rank ? `#${rank}` : "") || chapterLabel;
-    case "updated":
-      return [chapterLabel, updated ? relativeTime(updated) : ""].filter(Boolean).join(" • ");
-    default:
-      return chapterLabel;
+  if (style === "updated") {
+    return [chapterLabel, updated ? relativeTime(updated) : ""].filter(Boolean).join(" • ");
   }
+  // The pill above may already be saying what the title is, in which case this line does not
+  // repeat it.
+  return [chapterLabel, taken === kind ? "" : kind].filter(Boolean).join(" | ");
 }
 
 /**
@@ -183,37 +171,41 @@ function buildSubtitle(item: TitleItem, style: SubtitleStyle, taken: string): st
 function buildInfoRows(item: TitleItem): Pair[] {
   const rows: Pair[] = [];
 
-  const chapter = formatChapterNumber(item.latestChapter);
+  const score = formatScore(item.rated_avg);
+  if (score) rows.push({ key: "Rating", value: score });
+
+  const kind = kindLabel(item.type);
+  if (kind) rows.push({ key: "Type", value: `${Mark.Type} ${kind}` });
+
+  const state = statusLabel(item.status);
+  if (state) rows.push({ key: "Status", value: `${Mark.Status} ${state}` });
+
+  const chapter = formatChapterNumber(item.latest_chapter);
   if (chapter) rows.push({ key: "Latest", value: `Chapter ${chapter}` });
 
-  const updated = parseTimestamp(item.chapterUpdatedAt);
+  const updated = parseTimestamp(item.chapter_updated_at);
   if (updated) rows.push({ key: "Updated", value: relativeTime(updated) });
-
-  // No pill is drawn over the thumbnail a vertical list uses, so this row says what the
-  // title is even though the pill elsewhere says it too.
-  const kind = kindLabel(item.type);
-  if (kind) rows.push({ key: "Type", value: `♤ ${kind}` });
 
   return rows;
 }
 
-export function parseHighlight(item: TitleItem, style: SubtitleStyle = "chapter"): Highlight {
-  // A listing row here carries no rating, no count and no status, so the pill says the one
-  // thing it does carry: what the title is.
+export function parseHighlight(item: TitleItem, style: SubtitleStyle): Highlight {
   const kind = kindLabel(item.type);
-  const badge = toBadge(firstFilled(typePill(kind)));
+  const badge = toBadge(firstFilled(formatScore(item.rated_avg), typePill(kind)));
 
   const subtitle = buildSubtitle(item, style, badge?.text ?? "");
   const info = style === "updated" ? buildInfoRows(item) : [];
+  const contentRating = parseRating(item.content_rating);
 
   return {
-    id: item.hid,
+    id: item.id,
     title: decodeEntities(clean(item.title)),
     cover: coverUrl(item),
     ...(subtitle ? { subtitle } : {}),
     ...(badge === undefined ? {} : { badge }),
     ...(info.length === 0 ? {} : { info }),
-    webUrl: titleUrl(item.hid),
+    ...(contentRating === undefined ? {} : { contentRating }),
+    webUrl: titleUrl(item.id),
   };
 }
 
@@ -223,42 +215,42 @@ export function parseHighlights(
 ): Highlight[] {
   // A row without a cover draws a blank tile, which reads as a broken source.
   return (items ?? [])
-    .filter((item) => item.hid && item.title)
+    .filter((item) => item.id && item.title)
     .map((item) => parseHighlight(item, style));
 }
 
 function entityTitles(entities: readonly Entity[] | null | undefined): string[] {
-  return (entities ?? [])
-    .map((entity) => decodeEntities(clean(entity.title ?? "")))
-    .filter(Boolean);
+  return (entities ?? []).map((entity) => decodeEntities(clean(entity.name ?? ""))).filter(Boolean);
 }
 
 export function parseContent(details: TitleDetails): Content {
-  const genres = details.genres ?? [];
-  const themes = details.themes ?? [];
-
-  const tags: Tag[] = [...genres, ...themes]
-    .filter((entity) => entity.title)
+  const tags: Tag[] = [
+    ...(details.genres ?? []),
+    ...(details.themes ?? []),
+    ...(details.demographics ?? []),
+  ]
+    .filter((entity) => entity.name)
     // The id stays the site's own numeric tag id, which is what the genre filter matches on.
     .map((entity) => ({
-      id: String(entity.id ?? clean(entity.title ?? "")),
-      title: decodeEntities(clean(entity.title ?? "")),
+      id: String(entity.id ?? clean(entity.name ?? "")),
+      title: decodeEntities(clean(entity.name ?? "")),
     }));
 
   const title = decodeEntities(clean(details.title));
   const status = parseStatus(details.status);
+  const contentRating = parseRating(details.content_rating);
   const creators = [...entityTitles(details.authors), ...entityTitles(details.artists)];
 
   // The stat line the site prints under the title, in its own order.
   const info: Pair[] = [];
-  const score = formatScore(details.rating);
+  const score = formatScore(details.rated_avg);
   if (score) info.push({ key: "Rating", value: score });
   const kind = kindLabel(details.type);
-  if (kind) info.push({ key: "Type", value: `♤ ${kind}` });
+  if (kind) info.push({ key: "Type", value: `${Mark.Type} ${kind}` });
   const state = statusLabel(details.status);
-  if (state) info.push({ key: "Status", value: `◌ ${state}` });
+  if (state) info.push({ key: "Status", value: `${Mark.Status} ${state}` });
 
-  const alternates = (details.altTitles ?? [])
+  const alternates = (details.alt_titles ?? [])
     .map((name) => decodeEntities(clean(name)))
     .filter((name) => name && name.toLowerCase() !== title.toLowerCase());
 
@@ -270,16 +262,16 @@ export function parseContent(details: TitleDetails): Content {
   return {
     title,
     cover: coverUrl(details),
-    summary: summaryFromHtml(details.synopsisHtml ?? ""),
+    summary: summaryFromHtml(details.synopsis_html ?? ""),
     additionalTitles: [...new Set(alternates)],
     tags,
     ...(status === undefined ? {} : { status }),
     contentType: parseContentType(details.type),
     ...(panel === undefined ? {} : { recommendedPanelMode: panel }),
-    contentRating: parseRating(genres),
+    ...(contentRating === undefined ? {} : { contentRating }),
     ...(creators.length > 0 ? { creators: [...new Set(creators)] } : {}),
     ...(info.length > 0 ? { info } : {}),
-    webUrl: titleUrl(details.hid),
+    webUrl: titleUrl(details.id),
   };
 }
 
@@ -345,11 +337,11 @@ export function parseChapters(
     const provider = parseProvider(item.type);
 
     return {
-      chapterId: String(item.id),
+      chapterId: item.id,
       number: numbered ? value : 0,
       index: 0,
       ...(title ? { title } : {}),
-      date: parseTimestamp(item.createdAt) ?? new Date(0),
+      date: parseTimestamp(item.created_at) ?? new Date(0),
       language: definedLanguage(language),
       webUrl: undefined,
       ...(provider ? { provider } : {}),
@@ -406,25 +398,23 @@ export function parseVolumes(
   items: readonly VolumeItem[] | null | undefined,
   language: string,
 ): Chapter[] {
-  const parsed = (items ?? [])
-    .filter((item) => (item.language ?? "").toLowerCase() === language.toLowerCase())
-    .map((item) => {
-      const value = Number(item.number);
-      const number = Number.isFinite(value) && value > 0 ? value : 0;
-      const name = decodeEntities(clean(item.name ?? ""));
-      const label = `Vol. ${number || "?"}`;
+  const parsed = (items ?? []).map((item) => {
+    const value = Number(item.number);
+    const number = Number.isFinite(value) && value > 0 ? value : 0;
+    const name = decodeEntities(clean(item.name ?? ""));
+    const label = `Vol. ${number || "?"}`;
 
-      return {
-        chapterId: `${VOLUME_PREFIX}:${item.id}`,
-        number,
-        index: 0,
-        title: name ? `${label} - ${name}` : label,
-        // The site publishes no date for a volume, and an invalid one renders broken.
-        date: new Date(0),
-        language: definedLanguage(language),
-        webUrl: undefined,
-      };
-    });
+    return {
+      chapterId: `${VOLUME_PREFIX}:${item.id}`,
+      number,
+      index: 0,
+      title: name ? `${label} - ${name}` : label,
+      // The site publishes no date for a volume, and an invalid one renders broken.
+      date: new Date(0),
+      language: definedLanguage(language),
+      webUrl: undefined,
+    };
+  });
 
   // index 0 must be the earliest volume, or the app resumes partway through.
   return parsed
@@ -442,5 +432,5 @@ export function volumeIdOf(chapterId: string): string {
 }
 
 export function parsePages(response: PagesResponse): string[] {
-  return (response.data?.pages ?? []).map((page) => clean(page.url ?? "")).filter(Boolean);
+  return (response.data?.pages?.items ?? []).map((page) => clean(page.url ?? "")).filter(Boolean);
 }

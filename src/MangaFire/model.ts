@@ -5,7 +5,7 @@ import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 import type { PageSectionSpec } from "../common/index.ts";
 
 export const BASE_URL = "https://mangafire.to";
-export const API_URL = `${BASE_URL}/api`;
+export const API_PATH = "/api/v2";
 
 /** What the site's own browse page asks for, and what a "view more" page then continues. */
 export const PAGE_SIZE = 30;
@@ -15,7 +15,7 @@ export const CHAPTER_PAGE_SIZE = 200;
 
 /**
  * A title with more chapters than this is read in several requests, and a long-running
- * series can be thousands. The cap stops a broken `hasNext` from paging forever.
+ * series can be thousands. The cap stops a wrong page count from paging forever.
  */
 export const MAX_CHAPTER_PAGES = 20;
 
@@ -46,9 +46,6 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     title: "Trending",
     subtitle: "Climbing today",
     style: SectionStyle.SimpleDoubleRow,
-    // The trending endpoint answers with one fixed run and takes no page, so there is no
-    // longer list for a "view more" to open.
-    viewMore: false,
   },
   {
     id: SectionID.LatestUpdates,
@@ -71,15 +68,16 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
 /** The ranking each listing row is built on, in the site's own sort vocabulary. */
 export const SECTION_ORDERS: Record<string, string> = {
   [SectionID.MostViewed]: "views_total",
+  [SectionID.Trending]: "trending",
   [SectionID.LatestUpdates]: "chapter_updated_at",
   [SectionID.RecentlyAdded]: "created_at",
 };
 
-/** What a tile writes under its title. A hero card draws no info rows, so it says more. */
-export type SubtitleStyle = "chapter" | "kind" | "updated" | "hero";
+/** What a tile writes under its title. */
+export type SubtitleStyle = "kind" | "updated";
 
 export const SECTION_SUBTITLES: Record<string, SubtitleStyle> = {
-  [SectionID.MostViewed]: "hero",
+  [SectionID.MostViewed]: "kind",
   [SectionID.Trending]: "kind",
   [SectionID.LatestUpdates]: "updated",
   [SectionID.RecentlyAdded]: "kind",
@@ -107,6 +105,8 @@ export const SortID = {
   YearNewest: "year:desc",
   YearOldest: "year:asc",
   Rated: "score:desc",
+  Rank: "rank:asc",
+  Trending: "trending:desc",
   Views7Days: "views_7d:desc",
   Views30Days: "views_30d:desc",
   ViewsTotal: "views_total:desc",
@@ -123,6 +123,8 @@ export const SORT_OPTIONS: SortOption[] = [
   { id: SortID.YearNewest, title: "Year (Newest)" },
   { id: SortID.YearOldest, title: "Year (Oldest)" },
   { id: SortID.Rated, title: "Highest Rated" },
+  { id: SortID.Rank, title: "Rank" },
+  { id: SortID.Trending, title: "Trending" },
   { id: SortID.Views7Days, title: "Most Viewed (7 Days)" },
   { id: SortID.Views30Days, title: "Most Viewed (30 Days)" },
   { id: SortID.ViewsTotal, title: "Most Viewed (All Time)" },
@@ -149,60 +151,37 @@ export const GENRE_MODE_OPTIONS: Option[] = [
   { id: "or", title: "Match any" },
 ];
 
-/** The site's own tag ids. A genre is addressed by number, never by name. */
+/** The site's own tag ids. One it does not list is ignored, not refused, so a dead one filters nothing. */
 export const GENRE_OPTIONS: Option[] = [
   { id: "1", title: "Action" },
   { id: "268929", title: "Adult" },
   { id: "78", title: "Adventure" },
-  { id: "3", title: "Avant Garde" },
   { id: "4", title: "Boys Love" },
   { id: "5", title: "Comedy" },
   { id: "268921", title: "Crime" },
-  { id: "77", title: "Demons" },
   { id: "6", title: "Drama" },
   { id: "7", title: "Ecchi" },
   { id: "79", title: "Fantasy" },
   { id: "9", title: "Girls Love" },
-  { id: "10", title: "Gourmet" },
-  { id: "11", title: "Harem" },
   { id: "268930", title: "Hentai" },
   { id: "268922", title: "Historical" },
   { id: "530", title: "Horror" },
   { id: "13", title: "Isekai" },
-  { id: "531", title: "Iyashikei" },
-  { id: "15", title: "Josei" },
-  { id: "532", title: "Kids" },
-  { id: "539", title: "Magic" },
   { id: "268923", title: "Magical Girls" },
-  { id: "533", title: "Mahou Shoujo" },
-  { id: "534", title: "Martial Arts" },
   { id: "268931", title: "Mature" },
   { id: "19", title: "Mecha" },
   { id: "268924", title: "Medical" },
-  { id: "535", title: "Military" },
-  { id: "21", title: "Music" },
   { id: "22", title: "Mystery" },
-  { id: "23", title: "Parody" },
   { id: "268925", title: "Philosophical" },
   { id: "536", title: "Psychological" },
-  { id: "25", title: "Reverse Harem" },
   { id: "26", title: "Romance" },
-  { id: "73", title: "School" },
   { id: "28", title: "Sci-Fi" },
-  { id: "537", title: "Seinen" },
-  { id: "30", title: "Shoujo" },
-  { id: "31", title: "Shounen" },
   { id: "538", title: "Slice of Life" },
   { id: "268932", title: "Smut" },
-  { id: "33", title: "Space" },
   { id: "34", title: "Sports" },
-  { id: "75", title: "Super Power" },
   { id: "268926", title: "Superhero" },
-  { id: "76", title: "Supernatural" },
-  { id: "37", title: "Suspense" },
   { id: "38", title: "Thriller" },
   { id: "268927", title: "Tragedy" },
-  { id: "39", title: "Vampire" },
   { id: "268928", title: "Wuxia" },
 ];
 
@@ -248,6 +227,7 @@ export const THEME_OPTIONS: Option[] = [
 
 export const DEMOGRAPHIC_OPTIONS: Option[] = [
   { id: "268919", title: "Josei" },
+  { id: "340652", title: "Kodomo" },
   { id: "268920", title: "Seinen" },
   { id: "268917", title: "Shoujo" },
   { id: "268918", title: "Shounen" },
@@ -300,8 +280,8 @@ export const PREFERENCE_DEFAULTS = {
 
 /** The envelope every listing endpoint answers with. */
 export type ApiList<T> = {
-  items?: T[] | null;
-  meta?: { hasNext?: boolean | null; lastPage?: number | null } | null;
+  data?: T[] | null;
+  meta?: { has_more?: boolean | null; last_page?: number | null } | null;
 };
 
 export type Poster = {
@@ -312,57 +292,58 @@ export type Poster = {
 
 export type Entity = {
   id?: number | null;
-  title?: string | null;
+  name?: string | null;
 };
 
+/** Every date the API writes is in seconds. */
 export type TitleItem = {
-  hid: string;
-  slug?: string | null;
+  id: string;
   title: string;
   type?: string | null;
+  status?: string | null;
+  content_rating?: string | null;
   poster?: Poster | null;
-  latestChapter?: number | null;
-  chapterUpdatedAt?: string | null;
-  rank?: number | null;
+  latest_chapter?: number | null;
+  chapter_updated_at?: number | null;
+  rated_avg?: number | null;
 };
 
 export type TitleDetails = TitleItem & {
-  status?: string | null;
-  synopsisHtml?: string | null;
-  altTitles?: string[] | null;
-  rating?: number | null;
+  synopsis_html?: string | null;
+  alt_titles?: string[] | null;
   authors?: Entity[] | null;
   artists?: Entity[] | null;
   genres?: Entity[] | null;
   themes?: Entity[] | null;
+  demographics?: Entity[] | null;
 };
 
 export type DetailsResponse = { data?: TitleDetails | null };
 
 export type ChapterItem = {
-  id: number;
+  id: string;
   number?: number | null;
   name?: string | null;
   type?: string | null;
-  createdAt?: number | null;
+  created_at?: number | null;
 };
 
 /**
  * The site also collects chapters into volumes, which is a different list rather than a
- * different view of the same one — a volume opens as one long read of its own.
+ * different view of the same one, a volume opens as one long read of its own.
  */
 export type VolumeItem = {
-  id: number;
+  id: string;
   number?: number | null;
   name?: string | null;
-  chapterCount?: number | null;
-  language?: string | null;
 };
 
 /** A volume's pages come from an endpoint of its own, so its id is marked as it is stored. */
 export const VOLUME_PREFIX = "v";
 
-export type PagesResponse = { data?: { pages?: { url?: string | null }[] | null } | null };
+export type PagesResponse = {
+  data?: { pages?: { items?: { url?: string | null }[] | null } | null } | null;
+};
 
 export type TagsResponse = {
   data?: { id?: number | null; name?: string | null; type?: string | null }[] | null;

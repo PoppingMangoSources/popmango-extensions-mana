@@ -1,97 +1,120 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { base64ToBytes, bytesToBase64Url, utf8ToBytes } from "../common/index.ts";
+import { Cipher, Crypto, type HttpResponse } from "@mana-app/types";
+// The two modules this needs rather than the whole library, which is ten times their size.
+import Hex from "crypto-js/enc-hex";
+import HmacSHA256 from "crypto-js/hmac-sha256";
+import { inflateSync } from "fflate";
 
-/**
- * The signature the site's API asks for on every request.
- *
- * Each call to `/api/…` carries a `vrf` parameter derived from the request itself. Without
- * it the API refuses, so this is not an optimisation — nothing here reads without it.
- *
- * The scheme is three chained substitution passes over the canonical request line. Each
- * pass walks the bytes left to right, combining the byte with a repeating key and with the
- * byte it produced last, then looking the result up in a 256-entry table; the running value
- * makes every byte depend on all the bytes before it. The three tables, their keys and the
- * value each pass starts from are the site's own, and are what make the output verifiable
- * at its end. The result is base64url with no padding, so it survives a query string as-is.
- */
+import { bytesToBase64Url, bytesToUtf8, decodeHex } from "../common/index.ts";
 
-// Verbatim from the site's own client. They are lookup tables and repeating keys, not
-// secrets to be derived: the API is signed, not authenticated.
-const STAGE_TABLES = [
-  "yINlmUNho8VYJT+ibTIP+9ESiULpVEtMOoD6U6lRE0R/xwXo/Xp9NrUgC4cw/Lmo33vUyjUE40kUoEWIr/fxfNNcq2s79ShQ5NhNrFnJ4hXPwOu/SuXzIbuTQKGFvfm08E9jvCfqAtoDqvQq3dVWPQFmJjgvkISBeXY3BgANR+yVnjGbcxZ47d6kLNfZPIayTq3/YGySb1KuVZodWp/WGNAO5pfMcpaK53Hhs0allBszaMaxuouOwdxbwgxIw6YunSsXjI05Yi0j9j4eHKfSXR8Ifo/Od+8iamRfCXTyvm7NGRGYdcQ0ywcK/u6RXhrbcCm4t2eCtrDgQVecJGkQ+A==",
-  "IUFltCxD3Oc2cwCgkJffthaOg9cgPUb0LgW6H/VtfcF0kc5F25t+aWj6JH9VOhOaY0rAFdUxlDnl5BLNvwEJvQtP5qcw7vdb/K+chnbwnspSHT8mz5lqwz41TezG0hkO06FTjJZhsyNuFLDpD2ZZxQj/QIRcF90zpmQ7Byu483WsQqUE0C342HL+JXngRB6fRzxRyVTaKu83h7UYTJ0QMt6ixFh6S3F8gqkKwrGTL3jHNBsD45UnifK8+RGtishQV2K3rujLKEkiZxpr2dYcudFW4oFsDKhad3CLBvuyTqsCo4B7mL5IKQ1vXo/MOOvq1I1d8ar9X6Ttu5KF4fZgiA==",
-  "NQHlu1/wVO5EmkwQymF810qqY2xG1k2obcas4Z9mCsPEIFl9pRIjFxbJ7ybMHbBckT5Ton85E0FOeHezbh/mjlEYpmpnlXOS8dgrqeq2KfxImTh1YK9y0PeMNhzA1OQzSY9brYOJq/l2QnE/hwOeZIhPixVSKIUlDb5vLcH6RWKxkIEMuP0bDwIqQ71AJJaEaMJL7A6YtyIwoRT+L5v4aZzodN/0+3nOGsfblFjgxSfPzVDjNFeNl5P26+kEC/8AHgdrpAbt3hHz3HrRN1Y6e+JHgF7ncFWnoF0y3THL1S71WgWGCa6KtSzTCCG58n68nTyj2T3Sshk7utqCtMi/ZQ==",
-];
-
-const STAGE_KEYS = [
-  "0Ec58JOY3uBzJK9m3zqIOpdlF7UFiax9DmA=",
-  "AAdjb1iPY8CiDmq9H34tKTBF8a3oDQ==",
-  "DELOJgPsVaCcblDtTGMdHzM=",
-];
-
-const STAGE_SEEDS = [0x5a, 0x35, 0xba];
-
-type Stage = { table: Uint8Array; key: Uint8Array; seed: number };
-
-let stages: Stage[] | undefined;
-
-/** Decoded once: the tables are a kilobyte each and every request signs through them. */
-function stageTable(): Stage[] {
-  stages ??= STAGE_TABLES.map((table, index) => ({
-    table: base64ToBytes(table),
-    key: base64ToBytes(STAGE_KEYS[index]!),
-    seed: STAGE_SEEDS[index]!,
-  }));
-  return stages;
-}
-
-function substitute(data: Uint8Array, stage: Stage): Uint8Array {
-  const output = new Uint8Array(data.length);
-  let previous = stage.seed;
-
-  for (let index = 0; index < data.length; index++) {
-    previous =
-      stage.table[(data[index]! ^ stage.key[index % stage.key.length]! ^ previous) & 0xff]!;
-    output[index] = previous;
-  }
-
-  return output;
-}
-
-/** Signs a canonical request line. See `canonicalise` for how one is spelled. */
-export function sign(canonical: string): string {
-  let data = utf8ToBytes(canonical);
-  for (const stage of stageTable()) data = substitute(data, stage);
-  return bytesToBase64Url(data);
-}
+/** What the site's own script signs and decrypts with, as hex. A new site build replaces them. */
+export type SiteKeys = { prefix: string; sign: string; data: string };
 
 export type QueryParam = readonly [key: string, value: string];
 
+const PERIOD_SECONDS = 600;
+const MAC_BYTES = 12;
+const IV_BYTES = 12;
+
 /**
- * The exact line the signature is taken over, which is not the URL that gets sent.
+ * The `vrf` the API asks for on every request.
  *
- * Three details have to match the site's own client or the signature is refused:
- * the `/api` prefix is dropped, the parameters are sorted by key, and a repeated key
- * written `name[]` is numbered `name[0]`, `name[1]` in the order it repeats. Values are
- * spelled out raw — the signature covers what was asked for, not how it was escaped.
+ * It covers the path and query exactly as they are sent, escapes included, so `target` has
+ * to be the string that goes into the URL and not a tidier spelling of it.
  */
-export function canonicalise(path: string, params: readonly QueryParam[]): string {
-  if (params.length === 0) return path;
+export function sign(target: string, keys: SiteKeys, now = Date.now()): string {
+  const period = Math.floor(now / 1000 / PERIOD_SECONDS).toString(36);
+  const mac = HmacSHA256(`${period}\n${target}`, Hex.parse(keys.sign)).toString(Hex);
+  return `${keys.prefix}.${period}.${bytesToBase64Url(decodeHex(mac).subarray(0, MAC_BYTES))}`;
+}
 
-  const sorted = [...params].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+/** The response's text. One marked `x-enc` is an IV, then AES-GCM over deflated JSON. */
+export async function readBody(response: HttpResponse, keys: SiteKeys): Promise<string> {
+  if (response.headers.get("x-enc") !== "1") return response.text();
 
-  let lastKey = "";
-  let repeat = 0;
+  const bytes = await response.bytes();
+  const cipher = Cipher.aesGcm({ key: decodeHex(keys.data), iv: bytes.slice(0, IV_BYTES) });
+  return bytesToUtf8(inflateSync(await Crypto.decrypt(cipher, bytes.slice(IV_BYTES))));
+}
 
-  const query = sorted
-    .map(([key, value]) => {
-      if (!key.endsWith("[]")) return `${key}=${value}`;
-      if (key !== lastKey) repeat = 0;
-      lastKey = key;
-      return `${key.slice(0, -2)}[${repeat++}]=${value}`;
-    })
-    .join("&");
+/**
+ * Runs inside the WebView, so nothing outside this body is in scope. That includes the helpers
+ * the bundler puts in place of `async` and `import()`, which is why it is written without them.
+ *
+ * The site's script imports its keys as non-extractable, so they are only readable on their
+ * way in. Its signer is the one export taking two arguments, and signing anything with it
+ * shows the prefix.
+ */
+function captureKeys(script: string): Promise<SiteKeys> {
+  type ImportKey = (...args: unknown[]) => unknown;
+  type Request = { url: string };
+  type Signer = (request: Request, urlOf: (request: Request) => string) => Promise<Request>;
+  type Tag = { type: string; textContent: string; onerror: () => void };
+  const browser = globalThis as unknown as {
+    SubtleCrypto: { prototype: { importKey: ImportKey } };
+    location: { origin: string };
+    document: { createElement(name: string): Tag; documentElement: { append(tag: Tag): void } };
+    readSiteScript: (site: Record<string, unknown>) => void;
+  };
 
-  return `${path}?${query}`;
+  const found: Record<string, string> = {};
+  const subtle = browser.SubtleCrypto.prototype;
+  const importKey = subtle.importKey;
+  subtle.importKey = function (this: unknown, ...args: unknown[]) {
+    const algorithm = args[2] as string | { name: string };
+    const name = typeof algorithm === "string" ? algorithm : algorithm.name;
+    found[name] = Array.from(new Uint8Array(args[1] as ArrayBuffer), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return importKey.apply(this, args);
+  };
+
+  return new Promise((resolve, reject) => {
+    browser.readSiteScript = (site) => {
+      const signer = Object.values(site).find(
+        (value): value is Signer => typeof value === "function" && value.length === 2,
+      );
+      if (!signer) return reject(new Error("The site's script has no signer"));
+      signer({ url: `${browser.location.origin}/api/v2/me` }, (request) => request.url).then(
+        (signed) =>
+          resolve({
+            prefix: /[?&]vrf=([^.&]+)\./.exec(signed.url)?.[1] ?? "",
+            sign: found["HMAC"] ?? "",
+            data: found["AES-GCM"] ?? "",
+          }),
+        reject,
+      );
+    };
+
+    const tag = browser.document.createElement("script");
+    tag.type = "module";
+    tag.textContent = `import * as site from ${JSON.stringify(script)}; readSiteScript(site);`;
+    tag.onerror = () => reject(new Error("The site's script did not load"));
+    browser.document.documentElement.append(tag);
+  });
+}
+
+const WEBVIEW_TIMEOUT_SECONDS = 30;
+
+/** Reads the current keys out of the script the site's front page names. */
+export async function readSiteKeys(baseUrl: string, home: string): Promise<SiteKeys> {
+  const script = /https:[^"]+\/polyfill-[^"]+\.js/.exec(home)?.[0];
+  if (!script) throw new Error("MangaFire's page no longer names the script its keys come from.");
+  if (typeof WebViewPage === "undefined") {
+    throw new Error("This version of Mana cannot read MangaFire's keys (no WebView support).");
+  }
+
+  const page = await WebViewPage.create({ timeout: WEBVIEW_TIMEOUT_SECONDS });
+  try {
+    // A script-free document on the site's origin; the one script needed is imported there.
+    await page.goto(`${baseUrl}/robots.txt`, { waitUntil: "domcontentloaded" });
+    const keys = await page.evaluate(captureKeys, script);
+    if (!keys.prefix || !keys.sign || !keys.data) {
+      throw new Error("MangaFire's script no longer gives up its keys.");
+    }
+    return keys;
+  } finally {
+    await page.close().catch(() => undefined);
+  }
 }
