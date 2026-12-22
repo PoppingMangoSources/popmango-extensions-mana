@@ -49,7 +49,19 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaFire (current: v1.2.4)
+## MangaFire (current: v1.2.5)
+
+### Fixed
+
+- MangaFire works again after the site moved to a new API with keys that change. The source reads the current keys from the site itself and replaces them when they expire.
+- The demographic filter works again, and genres the site no longer has are gone from the list instead of doing nothing.
+
+### Changed
+
+- Covers show the site's rating where it has one, Latest Updates lists rating and status, and Trending can be opened in full.
+- Added the Rank and Trending sorts and the Kodomo demographic. Content ratings now come from the site.
+
+## MangaFire (v1.2.4)
 
 ### Fixed
 
