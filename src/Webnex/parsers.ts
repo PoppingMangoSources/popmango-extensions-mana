@@ -17,6 +17,7 @@ import {
   absoluteImage,
   clean,
   compactCount,
+  firstFilled,
   contentTypeOf,
   hasNextPage,
   imageSrc,
@@ -32,11 +33,11 @@ import {
 } from "../common/index.ts";
 import {
   BASE_URL,
-  HOME_SECTIONS,
   SHELF_PREFIX,
   TYPE_OPTIONS,
   titleUrl,
   type Card,
+  type HomeSection,
   type Shelf,
   type TileStyle,
 } from "./model.ts";
@@ -171,18 +172,29 @@ export function toHighlight(card: Card, style: TileStyle): Highlight {
     webUrl: titleUrl(card.id),
   };
   const [newest] = card.chapters;
+  const reads = compactCount(Number(card.readers.replace(/,/g, "")));
+  const kind = card.kind && `${Mark.Type} ${card.kind}`;
 
-  if (style === "detailed") {
-    const info: Pair[] = card.kind ? [{ key: "Type", value: card.kind }] : [];
+  if (style === "ranked") {
+    const info: Pair[] = [
+      { key: "Rank", value: card.rank && `#${card.rank}` },
+      { key: "Readers", value: reads && `${Mark.Views} ${reads}` },
+      { key: "Type", value: kind },
+    ].filter((pair) => pair.value);
+    return { ...base, info };
+  }
+
+  if (style === "detailed" || style === "finished") {
+    const info: Pair[] = kind ? [{ key: "Type", value: kind }] : [];
+    // No card names its status, but every title in this row has the same one.
+    if (style === "finished") info.push({ key: "Status", value: `${Mark.Status} Completed` });
     for (const { label, age } of card.chapters.slice(0, 3)) {
       info.push({ key: label, value: age });
     }
     return { ...base, info };
   }
 
-  const reads = compactCount(Number(card.readers.replace(/,/g, "")));
-  // A row of one type is titled with it, so a pill repeating it on every cover says nothing.
-  const pill = reads ? `${Mark.Views} ${reads}` : style === "typed" ? "" : typePill(card.kind);
+  const pill = firstFilled(reads && `${Mark.Views} ${reads}`, typePill(card.kind));
   const subtitle = [
     card.rank ? `#${card.rank}` : "",
     reads ? card.kind : "",
@@ -209,11 +221,14 @@ export function shelfHighlight(shelf: Shelf): Highlight {
 
 export type HomeRow = { title: string; items: Highlight[] };
 
-/** Every row the page carries, by section id, under the heading it was given there. */
-export function parseHome(html: string): Map<string, HomeRow> {
+/**
+ * The rows asked for that the page carries, by section id, under the heading each was given
+ * there. The Popular rows share one heading, so those keep the name of their period.
+ */
+export function parseHome(html: string, sections: readonly HomeSection[]): Map<string, HomeRow> {
   const $ = loadPage(html);
   const rows = new Map<string, HomeRow>();
-  for (const section of HOME_SECTIONS) {
+  for (const section of sections) {
     const root = $<Element, string>(section.selector)
       .filter((_, element) => section.heading?.test(text($(element).find("h2").first())) ?? true)
       .first();
@@ -222,13 +237,10 @@ export function parseHome(html: string): Map<string, HomeRow> {
       ...parseShelves($, root).map(shelfHighlight),
     ];
     if (items.length > 0) {
-      rows.set(section.id, {
-        title: text(root.find("h2").first()) || section.title,
-        items,
-      });
+      const heading = section.period ? "" : text(root.find("h2").first());
+      rows.set(section.id, { title: heading || section.title, items });
     }
   }
-  if (rows.size === 0) throw new Error("Webnex did not return its home page.");
   return rows;
 }
 
@@ -302,7 +314,8 @@ export function parseContent(html: string, id: string): Content {
   const facts = texts(".series-badges > li");
   const fact = (pattern: RegExp) => facts.find((value) => pattern.test(value));
   const kind = fact(/^(?:manga|manhwa|manhua)$/i);
-  const status = facts.map((value) => parseStatus(value)).find((value) => value !== undefined);
+  const state = facts.find((value) => parseStatus(value) !== undefined);
+  const status = parseStatus(state ?? "");
 
   // The details list stops at a dozen tags; the page's data has them all.
   const listed = /"genres":(\[[^\]]*\]),"tags":(\[[^\]]*\])/.exec(flightOf($));
@@ -364,6 +377,8 @@ export function parseContent(html: string, id: string): Content {
   }
   const views = Number(text($(".series-stats strong").first()).replace(/,/g, ""));
   add("Views", compactCount(views) && `${Mark.Views} ${compactCount(views)}`);
+  add("Type", kind && `${Mark.Type} ${titleCase(kind)}`);
+  add("Status", state && `${Mark.Status} ${titleCase(state)}`);
   add("Chapters", text($(".cover-chapters strong").first()));
   add("Year", fact(/^\d{4}$/));
   add("Language", fact(/^(?:japanese|korean|chinese)/i));

@@ -55,6 +55,7 @@ import {
   TYPE_OPTIONS,
   sectionPreferenceKey,
   type Catalogue,
+  type HomeSection,
   type TileStyle,
 } from "./model.ts";
 import {
@@ -66,6 +67,7 @@ import {
   shelfHighlight,
   titleIdFrom,
   toHighlight,
+  type HomeRow,
 } from "./parsers.ts";
 import { buildForm, readSearch } from "./search.ts";
 import { buildSettingsSections } from "./settings.ts";
@@ -73,7 +75,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -139,40 +141,50 @@ class WebnexSource
   }
 
   /**
-   * One page carries every row, so it is read here and the rows are handed over filled in,
-   * under the headings it gives them. A challenge is met here too, where the app passes it.
+   * One page carries every row but two, so it is read here and its rows are handed over
+   * filled in, under the headings it gives them. A challenge is met here too, where the app
+   * passes it. Popular's other periods are pages of their own, left for the app to ask for.
    */
   async getSectionsForPage(link: PageLink): Promise<PageSection[]> {
     if (link.id !== "home") return [];
-    const [catalogue, period, enabled] = await Promise.all([
+    const [catalogue, switches] = await Promise.all([
       this.catalogue(link.context),
-      this.preferences.text(PreferenceID.PopularPeriod, "week"),
       Promise.all(
-        HOME_SECTIONS.map((section) => this.preferences.flag(sectionPreferenceKey(section.id))),
+        HOME_SECTIONS.map(
+          async ({ id }) => [id, await this.preferences.flag(sectionPreferenceKey(id))] as const,
+        ),
       ),
     ]);
+    const enabled = new Map(switches);
     const kinds = TYPE_OPTIONS.map((option) => option.id);
-    const sections = HOME_SECTIONS.filter(
-      ({ id }, index) => enabled[index] && (!kinds.includes(id) || catalogue.types.includes(id)),
+    const exact = skipsRating(catalogue.ratings);
+    const sections = (exact ? EXACT_SECTIONS : HOME_SECTIONS).filter(
+      ({ id }) => enabled.get(id) && (!kinds.includes(id) || catalogue.types.includes(id)),
     );
-    if (sections.length === 0) return [];
+    if (exact) return toPageSections(sections);
 
-    if (skipsRating(catalogue.ratings)) {
-      return toPageSections(sections.filter((section) => EXACT_SECTIONS.has(section.id)));
+    const later = (section: HomeSection) => section.period === "day" || section.period === "month";
+    const here = sections.filter((section) => !later(section));
+    const rows: Map<string, HomeRow> =
+      here.length > 0 ? parseHome(await this.api.home(catalogue, "week"), here) : new Map();
+    if (here.length > 0 && rows.size === 0) {
+      throw new Error("Webnex did not return its home page.");
     }
-
-    const rows = parseHome(await this.api.home(catalogue, period));
-    return toPageSections(sections.filter((section) => rows.has(section.id))).map((section) => ({
-      ...section,
-      ...rows.get(section.id)!,
-    }));
+    return toPageSections(sections.filter((section) => later(section) || rows.has(section.id))).map(
+      (section) => ({ ...section, ...rows.get(section.id) }),
+    );
   }
 
-  /** Reached only by the rows browse fills. */
+  /** Reached only by Popular's other periods and by the rows browse fills. */
   async resolvePageSection(link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
     const section = sectionById(HOME_SECTIONS, sectionID);
-    if (!section?.browse) return { items: [] };
+    if (!section) return { items: [] };
     const catalogue = await this.catalogue(link.context);
+    if (section.period && !skipsRating(catalogue.ratings)) {
+      const rows = parseHome(await this.api.home(catalogue, section.period), [section]);
+      return { items: rows.get(section.id)?.items ?? [] };
+    }
+    if (!section.browse) return { items: [] };
     const { results } = await this.browse(catalogue, section.browse(), 1, section.tile);
     return { items: results };
   }

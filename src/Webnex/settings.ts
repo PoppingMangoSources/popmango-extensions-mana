@@ -5,7 +5,6 @@ import {
   CHAPTER_LIST_OPTIONS,
   GENRE_OPTIONS,
   HOME_SECTIONS,
-  POPULAR_PERIODS,
   PreferenceID,
   RATING_OPTIONS,
   TYPE_OPTIONS,
@@ -79,17 +78,6 @@ export function buildSettingsSections(): PreferenceSection[] {
           key: PreferenceID.HiddenGroups,
           title: "Hidden Groups",
           placeholder: "Hidden group names, comma separated",
-        },
-      ],
-    },
-    {
-      header: "Home",
-      fields: [
-        {
-          type: "select",
-          key: PreferenceID.PopularPeriod,
-          title: "Popular",
-          options: POPULAR_PERIODS,
         },
       ],
     },

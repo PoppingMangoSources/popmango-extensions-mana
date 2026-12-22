@@ -11,6 +11,7 @@ import {
   chapterUrl,
   titleUrl,
   type Catalogue,
+  type PopularPeriod,
 } from "./model.ts";
 import { parseReader } from "./parsers.ts";
 
@@ -77,7 +78,7 @@ export class WebnexApi {
     return get([cookie, opened].filter(Boolean).join("; "));
   }
 
-  home(catalogue: Catalogue, period: string): Promise<string> {
+  home(catalogue: Catalogue, period: PopularPeriod): Promise<string> {
     // This week is the page without the parameter, which is how the site links it.
     const popular = period === "week" ? undefined : period;
     return this.page(withQuery(`${BASE_URL}/`, { popular }), catalogueCookie(catalogue));

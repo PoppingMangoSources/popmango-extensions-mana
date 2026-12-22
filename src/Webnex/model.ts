@@ -211,7 +211,10 @@ export function currentYear(): number {
   return new Date().getFullYear();
 }
 
-export type TileStyle = "hero" | "simple" | "typed" | "detailed";
+export type TileStyle = "hero" | "ranked" | "simple" | "detailed" | "finished";
+
+/** The site's Popular row over a day, a week (its own choice) or a month. */
+export type PopularPeriod = "day" | "week" | "month";
 
 export type HomeSection = PageSectionSpec & {
   /** Where the row is on the home page. */
@@ -219,6 +222,8 @@ export type HomeSection = PageSectionSpec & {
   /** Two rows can carry one heading id, so those are told apart by how the heading starts. */
   heading?: RegExp;
   tile: TileStyle;
+  /** Set on the Popular rows, which the site keeps behind tabs under one heading. */
+  period?: PopularPeriod;
   /** The browse the site's own "View all" opens, or that stands in for the row. */
   browse?: () => QueryParams;
 };
@@ -228,18 +233,70 @@ export const SectionID = {
   Shelves: "shelves",
 } as const;
 
+const POPULAR_SELECTOR = "section[aria-labelledby=popular-heading]";
+
+const updatedType = (id: string, title: string): HomeSection => ({
+  id,
+  title,
+  subtitle: `The latest ${id} chapters`,
+  style: SectionStyle.SimpleSingleRow,
+  selector: `section[aria-labelledby=${id}-heading]`,
+  tile: "simple",
+  browse: () => ({ kind: id, sort: SortID.Updated }),
+});
+
 /**
- * The home rows in the site's order, under the site's names. A row takes its heading off the
- * page when it is drawn; the title here names it in the settings and when browse fills it.
+ * The home rows, under the site's names. A row takes its heading off the page when it is
+ * drawn; the title here names it in the settings and when browse fills it.
  */
 export const HOME_SECTIONS: HomeSection[] = [
   {
     id: SectionID.Popular,
-    title: "Popular",
+    title: "Popular this month",
+    subtitle: "The most read titles of the month",
     style: SectionStyle.SimpleHeroPaged,
     viewMore: false,
-    selector: "section[aria-labelledby=popular-heading]",
+    selector: POPULAR_SELECTOR,
     tile: "hero",
+    period: "month",
+    browse: () => ({ sort: SortID.Popular }),
+  },
+  {
+    id: "popular-week",
+    title: "Popular this week",
+    subtitle: "The most read titles of the week",
+    style: SectionStyle.DetailedDoubleRowPaged,
+    viewMore: false,
+    selector: POPULAR_SELECTOR,
+    tile: "ranked",
+    period: "week",
+  },
+  {
+    id: "popular-today",
+    title: "Popular today",
+    subtitle: "The most read titles today",
+    style: SectionStyle.SimpleSingleRow,
+    viewMore: false,
+    selector: POPULAR_SELECTOR,
+    tile: "hero",
+    period: "day",
+  },
+  {
+    id: "latest",
+    title: "Latest updates",
+    subtitle: "The newest chapters",
+    style: SectionStyle.DetailedVerticalListGrouped,
+    selector: "section[aria-labelledby=latest-heading]",
+    tile: "detailed",
+    browse: () => ({ sort: SortID.Updated }),
+  },
+  {
+    id: "trending",
+    title: "Recently popular",
+    subtitle: "What readers have been opening lately",
+    style: SectionStyle.SimpleSingleRow,
+    selector: "section[aria-labelledby=trending-heading]",
+    tile: "simple",
     browse: () => ({ sort: SortID.Popular }),
   },
   {
@@ -254,6 +311,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   {
     id: "taste",
     title: "Readers’ favourites",
+    subtitle: "Titles other readers love",
     style: SectionStyle.SimpleDoubleRow,
     viewMore: false,
     selector: "section[aria-labelledby$=-heading]",
@@ -261,81 +319,58 @@ export const HOME_SECTIONS: HomeSection[] = [
     tile: "simple",
   },
   {
-    id: "latest",
-    title: "Latest updates",
-    style: SectionStyle.DetailedVerticalListGrouped,
-    selector: "section[aria-labelledby=latest-heading]",
-    tile: "detailed",
-    browse: () => ({ sort: SortID.Updated }),
-  },
-  {
-    id: "trending",
-    title: "Recently popular",
-    style: SectionStyle.SimpleSingleRow,
-    selector: "section[aria-labelledby=trending-heading]",
-    tile: "simple",
-    browse: () => ({ sort: SortID.Popular }),
-  },
-  {
-    id: "new",
-    title: `New in ${currentYear()}`,
-    style: SectionStyle.SimpleSingleRow,
-    selector: "section[aria-labelledby=new-heading]",
-    tile: "simple",
-    browse: () => ({ from: currentYear(), sort: SortID.Updated }),
-  },
-  ...TYPE_OPTIONS.map(({ id, title }) => ({
-    id,
-    title,
-    style: SectionStyle.SimpleSingleRow,
-    selector: `section[aria-labelledby=${id}-heading]`,
-    tile: "typed" as const,
-    browse: () => ({ kind: id, sort: SortID.Updated }),
-  })),
-  {
-    id: SectionID.Shelves,
-    title: "Reader shelves",
-    style: SectionStyle.SimpleSingleRow,
-    selector: "section[aria-labelledby=reader-shelves-heading]",
-    tile: "simple",
-  },
-  {
     id: "added",
     title: "Just added",
+    subtitle: "Titles that are new to the site",
     style: SectionStyle.DetailedTripleRowPaged,
     viewMore: false,
     selector: "[role=tabpanel][id$=-added]",
     tile: "detailed",
   },
   {
+    id: "new",
+    title: `New in ${currentYear()}`,
+    subtitle: "Released this year",
+    style: SectionStyle.SimpleSingleRow,
+    selector: "section[aria-labelledby=new-heading]",
+    tile: "simple",
+    browse: () => ({ from: currentYear(), sort: SortID.Updated }),
+  },
+  ...TYPE_OPTIONS.map(({ id, title }) => updatedType(id, title)),
+  {
     id: "finished",
     title: "Finished",
+    subtitle: "Series you can read to the end",
     style: SectionStyle.DetailedTripleRowPaged,
     viewMore: false,
     selector: "[role=tabpanel][id$=-finished]",
-    tile: "detailed",
+    tile: "finished",
+  },
+  {
+    id: SectionID.Shelves,
+    title: "Reader shelves",
+    subtitle: "Lists put together by readers",
+    style: SectionStyle.SimpleSingleRow,
+    selector: "section[aria-labelledby=reader-shelves-heading]",
+    tile: "simple",
   },
 ];
 
 /**
  * The rows browse can fill when the chosen ratings skip a lower one, which the home page
- * cannot do. Recently popular is left out: its browse is Popular's.
+ * cannot do. Browse has no periods, so one Popular stands for all three, and Recently
+ * popular, whose browse is the same, is left out.
  */
-export const EXACT_SECTIONS = new Set<string>([
-  SectionID.Popular,
-  "latest",
-  "new",
-  ...TYPE_OPTIONS.map((option) => option.id),
-]);
+export const EXACT_SECTIONS: HomeSection[] = HOME_SECTIONS.filter(
+  (section) => section.browse && section.id !== "trending",
+).map((section) =>
+  section.id === SectionID.Popular
+    ? { ...section, title: "Popular", subtitle: "The most read titles on the site" }
+    : section,
+);
 
 /** A reader's shelf, opened as a list of its titles. */
 export const SHELF_PREFIX = "shelf:";
-
-export const POPULAR_PERIODS: Option[] = [
-  { id: "day", title: "Today" },
-  { id: "week", title: "This week" },
-  { id: "month", title: "This month" },
-];
 
 export const CHAPTER_LIST_OPTIONS: Option[] = [
   { id: "group", title: "One per Group" },
@@ -346,7 +381,6 @@ export const PreferenceID = {
   Ratings: "content-ratings",
   Types: "types",
   HiddenGenres: "hidden-genres",
-  PopularPeriod: "popular-period",
   ChapterList: "chapter-list",
   HiddenGroups: "hidden-groups",
   PreferredGroups: "preferred-groups",
@@ -358,7 +392,6 @@ export const PREFERENCE_DEFAULTS: Record<string, PreferenceValue> = {
   [PreferenceID.Ratings]: ["safe", "suggestive"],
   [PreferenceID.Types]: TYPE_OPTIONS.map((option) => option.id),
   [PreferenceID.HiddenGenres]: [],
-  [PreferenceID.PopularPeriod]: "week",
   [PreferenceID.ChapterList]: "group",
   [PreferenceID.HiddenGroups]: "",
   [PreferenceID.PreferredGroups]: "",
