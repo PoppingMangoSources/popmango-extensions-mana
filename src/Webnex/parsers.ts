@@ -219,6 +219,11 @@ export function shelfHighlight(shelf: Shelf): Highlight {
   };
 }
 
+/** The site writes its headings in sentence case; the rows here capitalise every word. */
+function capitalise(heading: string): string {
+  return heading.replace(/(^|\s)\p{Ll}/gu, (start) => start.toUpperCase());
+}
+
 export type HomeRow = { title: string; items: Highlight[] };
 
 /**
@@ -238,7 +243,7 @@ export function parseHome(html: string, sections: readonly HomeSection[]): Map<s
     ];
     if (items.length > 0) {
       const heading = section.period ? "" : text(root.find("h2").first());
-      rows.set(section.id, { title: heading || section.title, items });
+      rows.set(section.id, { title: capitalise(heading) || section.title, items });
     }
   }
   return rows;

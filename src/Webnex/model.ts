@@ -252,7 +252,7 @@ const updatedType = (id: string, title: string): HomeSection => ({
 export const HOME_SECTIONS: HomeSection[] = [
   {
     id: SectionID.Popular,
-    title: "Popular this month",
+    title: "Popular This Month",
     subtitle: "The most read titles of the month",
     style: SectionStyle.SimpleHeroPaged,
     viewMore: false,
@@ -263,7 +263,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   },
   {
     id: "popular-week",
-    title: "Popular this week",
+    title: "Popular This Week",
     subtitle: "The most read titles of the week",
     style: SectionStyle.DetailedDoubleRowPaged,
     viewMore: false,
@@ -272,8 +272,27 @@ export const HOME_SECTIONS: HomeSection[] = [
     period: "week",
   },
   {
+    id: "yours",
+    title: "Your Taste",
+    style: SectionStyle.SimpleDoubleRow,
+    viewMore: false,
+    selector: "section[aria-labelledby$=-heading]",
+    heading: /^your/i,
+    tile: "simple",
+  },
+  {
+    id: "taste",
+    title: "Readers’ Favourites",
+    subtitle: "Titles other readers love",
+    style: SectionStyle.SimpleDoubleRow,
+    viewMore: false,
+    selector: "section[aria-labelledby$=-heading]",
+    heading: /^readers/i,
+    tile: "simple",
+  },
+  {
     id: "popular-today",
-    title: "Popular today",
+    title: "Popular Today",
     subtitle: "The most read titles today",
     style: SectionStyle.SimpleSingleRow,
     viewMore: false,
@@ -283,7 +302,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   },
   {
     id: "latest",
-    title: "Latest updates",
+    title: "Latest Updates",
     subtitle: "The newest chapters",
     style: SectionStyle.DetailedVerticalListGrouped,
     selector: "section[aria-labelledby=latest-heading]",
@@ -292,35 +311,16 @@ export const HOME_SECTIONS: HomeSection[] = [
   },
   {
     id: "trending",
-    title: "Recently popular",
+    title: "Recently Popular",
     subtitle: "What readers have been opening lately",
-    style: SectionStyle.SimpleSingleRow,
+    style: SectionStyle.SimpleDoubleRow,
     selector: "section[aria-labelledby=trending-heading]",
     tile: "simple",
     browse: () => ({ sort: SortID.Popular }),
   },
   {
-    id: "yours",
-    title: "Your taste",
-    style: SectionStyle.SimpleDoubleRow,
-    viewMore: false,
-    selector: "section[aria-labelledby$=-heading]",
-    heading: /^your/i,
-    tile: "simple",
-  },
-  {
-    id: "taste",
-    title: "Readers’ favourites",
-    subtitle: "Titles other readers love",
-    style: SectionStyle.SimpleDoubleRow,
-    viewMore: false,
-    selector: "section[aria-labelledby$=-heading]",
-    heading: /^readers/i,
-    tile: "simple",
-  },
-  {
     id: "added",
-    title: "Just added",
+    title: "Just Added",
     subtitle: "Titles that are new to the site",
     style: SectionStyle.DetailedTripleRowPaged,
     viewMore: false,
@@ -329,7 +329,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   },
   {
     id: "new",
-    title: `New in ${currentYear()}`,
+    title: `New In ${currentYear()}`,
     subtitle: "Released this year",
     style: SectionStyle.SimpleSingleRow,
     selector: "section[aria-labelledby=new-heading]",
@@ -348,7 +348,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   },
   {
     id: SectionID.Shelves,
-    title: "Reader shelves",
+    title: "Reader Shelves",
     subtitle: "Lists put together by readers",
     style: SectionStyle.SimpleSingleRow,
     selector: "section[aria-labelledby=reader-shelves-heading]",
@@ -359,7 +359,7 @@ export const HOME_SECTIONS: HomeSection[] = [
 /**
  * The rows browse can fill when the chosen ratings skip a lower one, which the home page
  * cannot do. Browse has no periods, so one Popular stands for all three, and Recently
- * popular, whose browse is the same, is left out.
+ * Popular, whose browse is the same, is left out.
  */
 export const EXACT_SECTIONS: HomeSection[] = HOME_SECTIONS.filter(
   (section) => section.browse && section.id !== "trending",

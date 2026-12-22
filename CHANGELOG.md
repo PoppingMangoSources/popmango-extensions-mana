@@ -5,7 +5,14 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## Webnex (current: v1.0.1)
+## Webnex (current: v1.0.2)
+
+### Changed
+
+- Every word in a home row's title is capitalised.
+- Readers' Favourites follows Popular This Week, and Recently Popular has two rows of covers.
+
+## Webnex (v1.0.1)
 
 ### Changed
 

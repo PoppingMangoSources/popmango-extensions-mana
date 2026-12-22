@@ -83,7 +83,7 @@ export function buildSettingsSections(): PreferenceSection[] {
     },
     {
       header: "Home Sections",
-      footer: "Your taste appears only when the site offers it.",
+      footer: "Your Taste appears only when the site offers it.",
       fields: HOME_SECTIONS.map((section) => ({
         type: "toggle" as const,
         key: sectionPreferenceKey(section.id),
