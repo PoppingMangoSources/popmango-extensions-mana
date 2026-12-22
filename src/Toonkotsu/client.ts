@@ -9,6 +9,12 @@ import { embeddedFlight } from "./parsers.ts";
 /** Ids from before the site's rework; the site still redirects them to the new ones. */
 const OLD_ID = /^[a-z][0-9a-z]{4}$/;
 
+/**
+ * What the site's pages want on a request. Without the cookie they answer 200 with a script
+ * that sets it and reloads, and nothing of the page; the API does not ask for it.
+ */
+const PAGE_HEADERS = { accept: HTML_ACCEPT, cookie: "tkv=1" };
+
 export class ToonkotsuApi {
   private client: HttpClient | undefined;
   private readonly inFlight = new Map<string, Promise<unknown>>();
@@ -42,15 +48,10 @@ export class ToonkotsuApi {
     return running;
   }
 
-  /**
-   * A page's server component payload, read out of the page itself. Asked for on its own with
-   * the `rsc` header, the site answers 200 with a stub that has none of the page in it.
-   */
+  /** A page's server component payload, read out of the page as a browser is served it. */
   flight(path: string): Promise<string> {
     return this.request(async () => {
-      const response = await this.http.get(`${BASE_URL}${path}`, {
-        headers: { accept: HTML_ACCEPT },
-      });
+      const response = await this.http.get(`${BASE_URL}${path}`, { headers: PAGE_HEADERS });
       return embeddedFlight(await response.text());
     });
   }
@@ -61,7 +62,9 @@ export class ToonkotsuApi {
     let running = this.moved.get(contentId);
     if (!running) {
       running = this.request(async () => {
-        const response = await this.http.head(`${BASE_URL}/title/${contentId}`);
+        const response = await this.http.head(`${BASE_URL}/title/${contentId}`, {
+          headers: PAGE_HEADERS,
+        });
         const id = /\/manga\/([0-9a-z]+)/.exec(response.url)?.[1];
         if (!id)
           throw new Error("This title is no longer on Toonkotsu. Migrate it to keep reading.");

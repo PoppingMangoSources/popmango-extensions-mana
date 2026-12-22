@@ -22,8 +22,8 @@ const SVG =
   '<image id="s1" x="0" y="800" width="800" height="800" href="data:image/avif;base64,BBBB"/>\n' +
   "</svg>";
 
-/** What the site answers a request carrying the `rsc` header: a 200 with none of the page in it. */
-const STUB = '0:{"b":"build","q":"","i":false}\n';
+/** What the site answers a page request without its cookie: a 200 that sets it and reloads. */
+const COOKIE_PAGE = '<!DOCTYPE html><html><body><script>document.cookie="tkv=1;path=/";location.reload()</script></body></html>';
 
 /** A page as the site serves it, its payload split across scripts mid-row. */
 function pageOf(payload) {
@@ -95,6 +95,10 @@ function load(settings = {}, { longStrip = true } = {}) {
         stats.requests.push(url);
         // Method 0 is a GET; counting a hidden upload's pages asks with HEAD.
         if (!message.method) stats.gets.push(url);
+        const cookies = new Headers(message.headers).get("cookie") ?? "";
+        if (/^https:\/\/toonkotsu\.com\/(read|manga|title)\//.test(url) && !/\btkv=1\b/.test(cookies)) {
+          return reply(200, COOKIE_PAGE, url, "text/html");
+        }
         // The site redirects an id from before its rework to the title's new page.
         if (url === "https://toonkotsu.com/title/ktm04") {
           return reply(200, "", `https://toonkotsu.com/manga/${TITLE}`, "text/html");
@@ -104,10 +108,6 @@ function load(settings = {}, { longStrip = true } = {}) {
           return reply(200, { chapters: [entry] }, url);
         }
         // Only the reader's payload says whether a title is read as one long strip.
-        const header = (name) => new Headers(message.headers).get(name);
-        if (/^https:\/\/toonkotsu\.com\/(read|manga)\//.test(url) && header("rsc")) {
-          return reply(200, STUB, url, "text/x-component");
-        }
         if (url.startsWith("https://toonkotsu.com/read/")) {
           const reader = JSON.stringify({ manga: { id: TITLE, longStrip } });
           return reply(200, pageOf(`1:${reader}\n`), url, "text/html");
