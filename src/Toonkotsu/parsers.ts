@@ -192,6 +192,18 @@ export function toHighlight(
   };
 }
 
+/** The payload a page carries, which its scripts push in pieces that can end mid-row. */
+export function embeddedFlight(html: string): string {
+  let payload = "";
+  for (const [, pushed] of html.matchAll(
+    /<script[^>]*>self\.__next_f\.push\(([\s\S]*?)\)<\/script>/g,
+  )) {
+    const row: unknown = JSON.parse(pushed!);
+    if (Array.isArray(row) && typeof row[1] === "string") payload += row[1];
+  }
+  return payload;
+}
+
 /**
  * The payload's rows, one `id:json` per line. A text row, `id:T<hex>,…`, is that many UTF-8
  * bytes with no newline after it, so the row that follows starts on the same line.

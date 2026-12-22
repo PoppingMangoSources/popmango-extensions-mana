@@ -2,8 +2,9 @@
 
 import { CloudflareError, type HttpClient } from "@mana-app/types";
 
-import { buildClient, withQuery, type QueryParams } from "../common/index.ts";
+import { buildClient, HTML_ACCEPT, withQuery, type QueryParams } from "../common/index.ts";
 import { BASE_URL } from "./model.ts";
+import { embeddedFlight } from "./parsers.ts";
 
 /** Ids from before the site's rework; the site still redirects them to the new ones. */
 const OLD_ID = /^[a-z][0-9a-z]{4}$/;
@@ -41,13 +42,16 @@ export class ToonkotsuApi {
     return running;
   }
 
-  /** A page's server component payload, which the site sends for the `RSC` header. */
+  /**
+   * A page's server component payload, read out of the page itself. Asked for on its own with
+   * the `rsc` header, the site answers 200 with a stub that has none of the page in it.
+   */
   flight(path: string): Promise<string> {
     return this.request(async () => {
-      const response = await this.http.get(withQuery(`${BASE_URL}${path}`, { _rsc: "1" }), {
-        headers: { rsc: "1", accept: "*/*" },
+      const response = await this.http.get(`${BASE_URL}${path}`, {
+        headers: { accept: HTML_ACCEPT },
       });
-      return response.text();
+      return embeddedFlight(await response.text());
     });
   }
 

@@ -22,6 +22,16 @@ const SVG =
   '<image id="s1" x="0" y="800" width="800" height="800" href="data:image/avif;base64,BBBB"/>\n' +
   "</svg>";
 
+/** What the site answers a request carrying the `rsc` header: a 200 with none of the page in it. */
+const STUB = '0:{"b":"build","q":"","i":false}\n';
+
+/** A page as the site serves it, its payload split across scripts mid-row. */
+function pageOf(payload) {
+  const middle = Math.floor(payload.length / 2);
+  const script = (row) => `<script nonce="n">self.__next_f.push(${JSON.stringify(row).replaceAll("<", "\\u003c")})</script>`;
+  return `<!DOCTYPE html><html><body>${script([0])}${script([1, payload.slice(0, middle)])}${script([1, payload.slice(middle)])}</body></html>`;
+}
+
 /** Just enough of a page's DOM for the slice painter: the SVG read back, and a canvas that records. */
 function pageGlobals(draws) {
   const attributes = (text) =>
@@ -94,9 +104,13 @@ function load(settings = {}, { longStrip = true } = {}) {
           return reply(200, { chapters: [entry] }, url);
         }
         // Only the reader's payload says whether a title is read as one long strip.
+        const header = (name) => new Headers(message.headers).get(name);
+        if (/^https:\/\/toonkotsu\.com\/(read|manga)\//.test(url) && header("rsc")) {
+          return reply(200, STUB, url, "text/x-component");
+        }
         if (url.startsWith("https://toonkotsu.com/read/")) {
           const reader = JSON.stringify({ manga: { id: TITLE, longStrip } });
-          return reply(200, `1:${reader}\n`, url, "text/x-component");
+          return reply(200, pageOf(`1:${reader}\n`), url, "text/html");
         }
         // A text row runs straight into the next row, with no newline between them.
         if (url.startsWith(`https://toonkotsu.com/manga/${TITLE}`)) {
@@ -141,9 +155,9 @@ function load(settings = {}, { longStrip = true } = {}) {
           ]);
           return reply(
             200,
-            `1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n4:${staff}\n5:${JSON.stringify(person("Artist Two", "Art"))}\n6:${scores}\n`,
+            pageOf(`1:T${Buffer.byteLength(text).toString(16)},${text}2:${card}\n3:${related}\n4:${staff}\n5:${JSON.stringify(person("Artist Two", "Art"))}\n6:${scores}\n`),
             url,
-            "text/x-component",
+            "text/html",
           );
         }
         // A page that exists redirects to the image CDN, which refuses a HEAD; one past the
