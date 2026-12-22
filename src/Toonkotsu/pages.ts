@@ -80,41 +80,43 @@ type PageScope = {
  * paints them onto one canvas in the order the SVG does — the shifted `<use>` copies first,
  * so they only show in the gaps between slices — and hands it back as JPEG.
  *
- * Runs inside the WebView through `evaluate`, so nothing outside this body is in scope.
+ * Runs inside the WebView through `evaluate`, so nothing outside this body is in scope. That
+ * includes the helper the bundler puts in place of `async`, which is why it is written without.
  */
-export async function drawSlices(svg: string): Promise<string> {
+export function drawSlices(svg: string): Promise<string> {
   const page = globalThis as unknown as PageScope;
   const parsed = new page.DOMParser().parseFromString(svg, "image/svg+xml");
   const root = parsed.documentElement;
   const number = (element: Element, name: string) => Number(element.getAttribute(name)) || 0;
 
-  const slices = new Map<string, { element: Element; image: InstanceType<PageScope["Image"]> }>();
-  for (const element of Array.from(parsed.getElementsByTagName("image"))) {
+  const loading = Array.from(parsed.getElementsByTagName("image")).map((element) => {
     const image = new page.Image();
     image.src = element.getAttribute("href") ?? element.getAttribute("xlink:href") ?? "";
-    await image.decode();
-    slices.set(element.id, { element, image });
-  }
+    return image.decode().then(() => [element.id, { element, image }] as const);
+  });
 
-  const canvas = page.document.createElement("canvas");
-  canvas.width = number(root, "width");
-  canvas.height = number(root, "height");
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("This WebView has no canvas");
-  for (const element of Array.from(root.children)) {
-    const copy = element.tagName === "use";
-    const slice = slices.get(copy ? (element.getAttribute("href") ?? "").slice(1) : element.id);
-    if (!slice) continue;
-    const at = slice.element;
-    context.drawImage(
-      slice.image,
-      number(at, "x"),
-      number(at, "y") + (copy ? number(element, "y") : 0),
-      number(at, "width"),
-      number(at, "height"),
-    );
-  }
-  return canvas.toDataURL("image/jpeg", 0.92).replace(/^data:[^,]*,/, "");
+  return Promise.all(loading).then((loaded) => {
+    const slices = new Map(loaded);
+    const canvas = page.document.createElement("canvas");
+    canvas.width = number(root, "width");
+    canvas.height = number(root, "height");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("This WebView has no canvas");
+    for (const element of Array.from(root.children)) {
+      const copy = element.tagName === "use";
+      const slice = slices.get(copy ? (element.getAttribute("href") ?? "").slice(1) : element.id);
+      if (!slice) continue;
+      const at = slice.element;
+      context.drawImage(
+        slice.image,
+        number(at, "x"),
+        number(at, "y") + (copy ? number(element, "y") : 0),
+        number(at, "width"),
+        number(at, "height"),
+      );
+    }
+    return canvas.toDataURL("image/jpeg", 0.92).replace(/^data:[^,]*,/, "");
+  });
 }
 
 type CanvasPage = Awaited<ReturnType<typeof WebViewPage.create>>;

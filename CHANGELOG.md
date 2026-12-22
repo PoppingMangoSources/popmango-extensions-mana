@@ -178,7 +178,17 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.3)
+## Toonkotsu (current: v1.3.4)
+
+### Fixed
+
+- Tall pages are drawn again when they are joined in the WebView, which failed on a helper missing there.
+
+### Changed
+
+- Top Manga is a plain row of covers and comes after Top Rated of All Time on the home page.
+
+## Toonkotsu (v1.3.3)
 
 ### Changed
 

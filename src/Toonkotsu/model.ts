@@ -144,15 +144,15 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     viewMore: false,
   },
   {
-    id: SectionID.TopType,
-    title: "Top Manga",
-    style: SectionStyle.DetailedSingleRowPaged,
-  },
-  {
     id: SectionID.Rated,
     title: "Top Rated of All Time",
     subtitle: "The best rated titles of all",
     style: SectionStyle.DetailedDoubleRowPaged,
+  },
+  {
+    id: SectionID.TopType,
+    title: "Top Manga",
+    style: SectionStyle.SimpleSingleRow,
   },
   {
     id: SectionID.Publisher,
