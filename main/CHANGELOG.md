@@ -5,6 +5,118 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
+## ArtLapsa (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## AsmodeusScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## ErisScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## GenzToon (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## KaizenScan (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## KewnScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## KitsuneDawn (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## LunaToons (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## MistScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## NyanuKafe (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## RitharScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## SirenScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## TimelessToons (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## WritersScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## OniSaga (current: v1.0.4)
 
 ### Fixed
