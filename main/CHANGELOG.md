@@ -5,7 +5,21 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## OniSaga (current: v1.0.0)
+## OniSaga (current: v1.0.1)
+
+### Changed
+
+- Latest Updates shows the newest chapter and its age as the heading, with the older chapters below it.
+- Trending This Week and Start A New Series show the newest chapter as the heading instead of a chapter count.
+- A cover's subtitle says two things at most.
+- The rows for manga, manhwa, manhua and other comics use the site's own names and descriptions.
+
+### Fixed
+
+- Home rows are filled with titles your settings allow instead of being left short.
+- Tiles no longer show a newest chapter in a language you haven't chosen.
+
+## OniSaga (v1.0.0)
 
 ### Added
 
