@@ -30,7 +30,7 @@ import {
 import { chapterDocument, escapeHtml, htmlChapter } from "./books.ts";
 import { challengeAtRoot, createClearanceProbe, fallbackUnlessCloudflare } from "./cloudflare.ts";
 import { isMigration } from "./highlights.ts";
-import { buildClient } from "./network.ts";
+import { buildClient, type ClientOptions } from "./network.ts";
 import { PreferenceStore, buildPreferenceMenu } from "./preferences.ts";
 import { pageOf, sectionById, toPageSections, type PageSectionSpec } from "./sections.ts";
 import {
@@ -70,6 +70,12 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
 
   /** Headers the site wants on every request, such as a cookie its own prompt would set. */
   protected readonly headers: Record<string, string> = {};
+
+  /** How many requests the site stands, in how many seconds. */
+  protected readonly pace: Pick<ClientOptions, "requests" | "interval" | "burst"> = {
+    requests: 6,
+    interval: 1,
+  };
 
   private readonly preferences: PreferenceStore<Record<string, boolean>>;
   // Asked when no row is on the front page, which meets a challenge as well as this would.
@@ -120,8 +126,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   protected get http(): HttpClient {
     this.client ??= buildClient({
       baseUrl: this.siteUrl,
-      requests: 6,
-      interval: 1,
+      ...this.pace,
       headers: this.headers,
     });
     return this.client;

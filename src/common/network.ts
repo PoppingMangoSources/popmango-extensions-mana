@@ -2,6 +2,7 @@ import {
   CloudflareError,
   HttpClient,
   HttpStatusError,
+  RateLimit,
   RequestOrigin,
   type HttpResponse,
 } from "@mana-app/types";
@@ -80,11 +81,13 @@ export async function isApiChallenge(response: HttpResponse): Promise<boolean> {
   return isChallengePage(await response.text());
 }
 
-type ClientOptions = {
+export type ClientOptions = {
   baseUrl: string;
   requests?: number;
   /** Seconds the `requests` are spread across. */
   interval?: number;
+  /** How many may go at once after a rest, for a site that counts them over a longer time. */
+  burst?: number;
   accept?: string;
   headers?: Record<string, string>;
   resolutionUrl?: string;
@@ -158,6 +161,7 @@ export function buildClient(options: ClientOptions): HttpClient {
     baseUrl,
     requests = 5,
     interval = 1,
+    burst,
     accept = options.json ? JSON_ACCEPT : HTML_ACCEPT,
     headers = {},
     resolutionUrl = baseUrl,
@@ -170,7 +174,15 @@ export function buildClient(options: ClientOptions): HttpClient {
   } = options;
 
   const client = new HttpClient()
-    .setRateLimit(requests, interval * 1000)
+    .setRateLimiter(
+      burst === undefined
+        ? RateLimit.spaced({ requests, intervalMs: interval * 1000 })
+        : RateLimit.tokenBucket({
+            capacity: burst,
+            refillTokens: requests,
+            intervalMs: interval * 1000,
+          }),
+    )
     .addRequestInterceptor((request) => {
       const origin = originFor?.(request.url) ?? baseUrl;
       withDefaults(request.headers, {

@@ -91,7 +91,7 @@ const TILE_ROWS = 4;
 
 /** A chapter's label, in the languages the sources are in and with the words sites cut short. */
 const CHAPTER =
-  /^(?:vol(?:ume|\.)?\s*(\d+(?:\.\d+)?)\s*[-:,.]?\s*)?(chapter|chapitre|chap|ch|episode|ep)\.?\s*:?\s*(\d+(?:\.\d+)?)(?!\.?\d)\s*[-:.\u2013\u2014]*\s*(.*)$/i;
+  /^(?:vol(?:ume|\.)?\s*(\d+(?:\.\d+)?)\s*[-:,.]?\s*)?(chapter|chapitre|chap|ch|episode|ep)\.?\s*:?\s*(\d+(?:\.\d+)?)(?!\.?\d)\s*[-:.|\u00b7\u2013\u2014]*\s*(.*)$/i;
 
 const WHOLE_WORDS: Record<string, string> = { ch: "Chapter", chap: "Chapter", ep: "Episode" };
 
@@ -356,6 +356,10 @@ export function toChapters(
 
 const PLAIN_TAGS = new Set("p br b strong i em u s h1 h2 h3 h4 ul ol li blockquote hr".split(" "));
 
+/** What a browser would not draw either, such as a line planted for whoever copies the page. */
+const isHidden = ({ attribs }: Element): boolean =>
+  "hidden" in attribs || /display:\s*none/i.test(attribs["style"] ?? "");
+
 const BLOCK = /<(?:p|h\d|ul|ol|li|blockquote|hr)\b/;
 
 /** A chapter's prose with its plain markup and pictures, and none of the site's own. */
@@ -364,7 +368,7 @@ export function proseOf(nodes: Cheerio<AnyNode>, siteUrl: string): string {
     if (node.type === "text") return escapeHtml(node.data);
     if (node.type !== "tag") return "";
     const element = node as Element;
-    if (element.name === "svg" || element.name === "button") return "";
+    if (element.name === "svg" || element.name === "button" || isHidden(element)) return "";
     if (element.name === "img") {
       const source = resolveUrl(
         element.attribs["data-src"] ?? element.attribs["src"] ?? "",
@@ -374,7 +378,8 @@ export function proseOf(nodes: Cheerio<AnyNode>, siteUrl: string): string {
     }
     const inside = element.children.map(written).join("");
     // Lines some sites part with boxes instead of paragraphs, which would run together.
-    if (element.name === "div" && inside.trim() && !BLOCK.test(inside)) return `<p>${inside}</p>`;
+    const parts = element.name === "div" || element.name === "tr";
+    if (parts && inside.trim() && !BLOCK.test(inside)) return `<p>${inside}</p>`;
     if (!PLAIN_TAGS.has(element.name)) return inside;
     return element.name === "br" || element.name === "hr"
       ? `<${element.name}>`

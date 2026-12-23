@@ -38,6 +38,7 @@ already on that template.
 | `madara` | `MadaraSource`, or `MadaraCloneSource` for a lookalike that is not WordPress | The folder its titles are in, the rows its front page has, and `selectors` for whatever markup the site renamed |
 | `mangak` | `MangaKSource` | The address of its API, the rows its front page has, and `webtoons` for a site of nothing else |
 | `mangathemesia` | `ThemesiaSource` | The folder its titles are in, the rows its front page has (`STOCK`, or picked from `ROWS`), and `adult` for a site that is all adult |
+| `readnovelfull` | `ReadNovelFullModernSource`, `ReadNovelFullClassicSource`: one per version of its markup | What a title's address starts and ends with, and the rows its front page has. Its search and chapter list are methods of the source's own, which no two sites have alike |
 | `vinetheme` | `VineSource` | The rows its front page has, and `comicsOnly` for a site or a source without novels |
 
 Tell the three Keyoapp versions apart by the front page: `article.ru-card` is V2, a
@@ -46,6 +47,8 @@ Tell the three Keyoapp versions apart by the front page: `article.ru-card` is V2
 A Madara site has `.page-item-detail` tiles, and `wp-manga` in its body class and image addresses.
 A MangaK site's pages ask `api.<the site>/titles/`, and its titles are at `/titles/<short id>-<name>`.
 A site on `vinetheme` has its titles at `/series/comic/<name>` and `/series/novel/<name>`, and answers `/api/series/facets`.
+A novel site on `readnovelfull` has `.home-recommendations` on its front page where the markup is the newer one, and
+`.header-list` headings with `h3.novel-title` lists where it is the first.
 A MangaThemesia site has `.bixbox` around each row, `.bsx` tiles, and `ts_reader.run(` in a
 chapter page.
 

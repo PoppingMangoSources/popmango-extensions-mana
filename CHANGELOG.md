@@ -131,6 +131,15 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## FreeWebNovel (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Most Popular, Latest Novels, Latest Release Novels and Completed Novels on the home page.
+- Search by name, or by genre, status, language, content rating, last update, chapter count and rating, with the site's own sorts.
+- Related Novels under each title.
+
 ## GenzToon (current: v1.0.1)
 
 ### Changed
@@ -333,6 +342,23 @@ counted up from `1.0.0`.
 - Chapters whose pages the site cuts into pieces open with the pages put back together.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
+
+## NovelFull (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Hot Novel, Most Popular, Latest Release Novels, Latest Novels and Completed Novels on the home page.
+- Search by name or by genre, or browse any of the site's own lists.
+
+## NovelPing (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Hot Novel, Most Popular, Novel Completed and Latest Release on the home page.
+- Search by genre and tag, each to include or leave out, status, language, author, chapter count and year, with the site's own sorts.
+- Readers Also Read under each title.
 
 ## NyanuKafe (current: v1.0.1)
 

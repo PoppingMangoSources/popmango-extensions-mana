@@ -45,7 +45,7 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**63 sources available for Mana.**
+**66 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
@@ -62,6 +62,7 @@ becomes available to install.
 | <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/evascans.png" width="22" align="top"/> **EvaScans** | [evascans.net](https://evascans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.4 |
+| <img src="media/sources/freewebnovel.png" width="22" align="top"/> **FreeWebNovel** | [freewebnovel.com](https://freewebnovel.com) | Mixed | v1.0.0 |
 | <img src="media/sources/genztoon.png" width="22" align="top"/> **GenzToon** | [genztoons.net](https://genztoons.net) | Mixed | v1.0.1 |
 | <img src="media/sources/hivescans.png" width="22" align="top"/> **HiveScans** | [hivetoons.org](https://hivetoons.org) | Mixed | v1.0.0 |
 | <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | Mixed | v1.0.1 |
@@ -85,6 +86,8 @@ becomes available to install.
 | <img src="media/sources/manhwax.png" width="22" align="top"/> **ManhwaX** | [manhwax.top](https://manhwax.top) | 18+ | v1.0.0 |
 | <img src="media/sources/mistscans.png" width="22" align="top"/> **MistScans** | [mistscans.to](https://mistscans.to) | Mixed | v1.0.1 |
 | <img src="media/sources/noveldex(comics).png" width="22" align="top"/> **NovelDex(Comics)** | [noveldex.io](https://noveldex.io) | 18+ | v1.0.0 |
+| <img src="media/sources/novelfull.png" width="22" align="top"/> **NovelFull** | [novelfull.net](https://novelfull.net) | Mixed | v1.0.0 |
+| <img src="media/sources/novelping.png" width="22" align="top"/> **NovelPing** | [novelping.com](https://novelping.com) | Mixed | v1.0.0 |
 | <img src="media/sources/nyanukafe.png" width="22" align="top"/> **NyanuKafe** | [nyanukafe.com](https://nyanukafe.com) | Mixed | v1.0.1 |
 | <img src="media/sources/nyxscans.png" width="22" align="top"/> **NyxScans** | [nyxscans.com](https://nyxscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/onisaga.png" width="22" align="top"/> **OniSaga** | [onisaga.com](https://onisaga.com) | Mixed | v1.0.4 |
