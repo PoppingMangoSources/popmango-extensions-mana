@@ -51,6 +51,11 @@ bun run new-source <Name> --id <id> --url <https://site>
 
 Then drop an icon at `assets/<Name>.png`.
 
+When the site runs software that has a template in `src/templates/`, start from a source
+already on it with `--like <Source>` instead. The source is then one `main.ts`, and a fix every
+such site needs goes into the template, with a version bump for each source built on it.
+[docs/CONVERSION.md](../../../docs/CONVERSION.md) lists the templates and how to recognise them.
+
 A source directory holds only what is specific to that site:
 
 ```

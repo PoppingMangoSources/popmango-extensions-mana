@@ -32,6 +32,7 @@ what it ignores, and what each choice costs.
 | `src/common/` | The shared runtime: networking, forms, dates, URLs, HTML helpers, AES, book chapters |
 | `src/<Source>/` | One folder per source — `client.ts`, `model.ts`, `parsers.ts`, `main.ts` |
 | `src/Template/` | What `bun run new-source` copies |
+| `src/templates/` | One folder per website software that several sites run; a source on one is a short `main.ts` |
 | `assets/` | Source icons, named `<Source>.png` — the only folder the toolchain packages |
 | `docs/` | Porting and testing guides |
 | `scripts/` | Build, page generation, README generation, verification harness |
@@ -42,7 +43,12 @@ what it ignores, and what each choice costs.
 | `media/` | README artwork and per-source icons |
 
 A directory becomes a source when one of its files exports `class Target`. That is why
-`src/common/` is shared code rather than an extension — never put a `Target` in it.
+`src/common/` is shared code rather than an extension — never put a `Target` in it, nor in
+`src/templates/`.
+
+A site that runs software with a template gets a source built on it, never a copy of its code.
+What differs between sites is passed in from the source's `main.ts`; what every site needs is
+fixed in the template.
 
 ## Commands
 
@@ -55,6 +61,7 @@ bun run check            # every source against the repository's own rules
 bun run verify <Name>    # contract test against the live site
 bun run readme           # regenerates the README table from dist/sources.json
 bun run new-source <Name> --id <id> --url <https://site>
+bun run new-source <Name> --url <https://site> --like <Source>   # same template as <Source>
 bun run dev              # serves dist/ over HTTP for a device, rebuilding on save
 ```
 
@@ -137,6 +144,9 @@ The digit is the same size whatever the push contains — a selector fix, a new 
 setting, a rewritten home page. Mixed bump sizes make the history confusing, and the app
 treats them all alike, so the size of a change is never the reason to move a bigger digit.
 **Never `2.0.0`.**
+
+A change in `src/templates/` changes every source built on that template, so each of them takes
+its own patch bump and CHANGELOG entry. `check` fails until they have.
 
 The minor digit — `1.0.4` → `1.1.0` — moves only when it is asked for by name. It is not a
 judgement call: no change is big enough to earn one on its own.

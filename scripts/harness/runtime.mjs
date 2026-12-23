@@ -115,7 +115,27 @@ export function withAppUserAgent(headers = {}) {
 export function createHttpBridge() {
   const bodies = new Map();
   const transfers = new Map();
+  /** The app's cookie jar: by host, what its responses set and its later requests send back. */
+  const jar = new Map();
   let next = 0;
+
+  function withCookies(headers, host) {
+    const held = [...(jar.get(host) ?? new Map())].map(([name, value]) => `${name}=${value}`);
+    if (held.length === 0) return headers;
+    const own = Object.entries(headers).find(([name]) => name.toLowerCase() === "cookie");
+    // What a source sends itself comes last, which is where a repeated name wins.
+    const cookie = [...held, ...(own ? [own[1]] : [])].join("; ");
+    return { ...headers, [own?.[0] ?? "cookie"]: cookie };
+  }
+
+  function keepCookies(response, host) {
+    for (const line of response.headers.getSetCookie?.() ?? []) {
+      const [, name, value] = /^\s*([^=;]+)=([^;]*)/.exec(line) ?? [];
+      if (!name) continue;
+      if (!jar.has(host)) jar.set(host, new Map());
+      jar.get(host).set(name, value);
+    }
+  }
 
   const keep = (bytes) => {
     const bodyID = String(++next);
@@ -129,6 +149,7 @@ export function createHttpBridge() {
     const timer = setTimeout(() => controller.abort(), message.timeoutMs ?? 30_000);
 
     try {
+      const { host } = new URL(message.url);
       const body =
         message.body === undefined
           ? undefined
@@ -137,11 +158,12 @@ export function createHttpBridge() {
             : message.body;
       const raw = await fetch(message.url, {
         method: METHODS[message.method] ?? "GET",
-        headers: withAppUserAgent(message.headers),
+        headers: withCookies(withAppUserAgent(message.headers), host),
         body,
         redirect: "follow",
         signal: controller.signal,
       });
+      keepCookies(raw, host);
       const bytes = new Uint8Array(await raw.arrayBuffer());
       return {
         ...keep(bytes),

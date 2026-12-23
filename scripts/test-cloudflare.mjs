@@ -243,7 +243,15 @@ const PROBED = fs
   .filter((entry) => entry.endsWith(".mana") && !NOT_CLOUDFLARE.has(entry))
   .map((entry) => entry.slice(0, -".mana".length));
 /** Fill rows from the site's home page as well, on every open. */
-const READS_HOME = new Set(["OniSaga", "Webnex"]);
+const READS_HOME = new Set([
+  "OniSaga",
+  "Webnex",
+  ...PROBED.filter((name) =>
+    fs
+      .readFileSync(new URL(`../src/${name}/main.ts`, import.meta.url), "utf8")
+      .includes('from "../templates/keyoapp/'),
+  ),
+]);
 /** That read meets a challenge itself, so they probe only when no row makes it. */
 const PROBES_ALONE = READS_HOME;
 function openSource(name, reply, settings = {}) {

@@ -133,3 +133,4 @@ skipped checks. Two flags explain limitations of the harness:
 | `chapterId` | Optional; without it the newest chapter from `getChapters` is used |
 | `pagesNeedWebView` | `getChapterData` reports SKIP — no browser here can be the site's page |
 | `pagesDependOnUpstream` | `getChapterData` reports SKIP when the third party has no pages |
+| `rowsCanBeEmpty` | ids of rows the site can have nothing in, such as a week without reviews, reported as SKIP |

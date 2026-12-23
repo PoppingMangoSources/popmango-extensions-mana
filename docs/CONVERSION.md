@@ -26,6 +26,18 @@ scripts/probes/<Name>.json
 `info.id` is the key for every library entry, download and setting, and changing it makes a
 new source.
 
+Look in `src/templates/` first. When the site runs software that has a template, the port is a
+`main.ts` naming the site and what it has:
+`bun run new-source <Name> --url <https://site> --like <Source>` copies one from a source
+already on that template.
+
+| Template | Classes | What the source passes |
+| :--- | :--- | :--- |
+| `keyoapp` | `KeyoappClassicSource`, `KeyoappV2Source`, `KeyoappLivewireSource`: one per version of the software | Home rows from `classicSections`, `v2Sections` or `livewireSections`, and `adult` for a site that is all adult |
+
+Tell the three apart by the front page: `article.ru-card` is V2, a `wire:snapshot` attribute
+is Livewire, and `/series/` listing its whole catalogue as `button[title]` is classic.
+
 ## The Mana side, once
 
 | Mana method | Called when |

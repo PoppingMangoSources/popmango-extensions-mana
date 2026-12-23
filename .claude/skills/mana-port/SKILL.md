@@ -25,6 +25,9 @@ List everything it does, before deciding anything:
 - how pages are reached: plain URLs, a second request, a WebView, decryption, descrambling
 - deep-link patterns, tracker ids, and anything shown on the title page beyond the summary
 
+A reference built on a shared theme class usually means the site runs software that has, or
+deserves, a template in `src/templates/`. Check there before writing a source from nothing.
+
 Write it down. A capability dropped here is one the reader loses without anyone noticing.
 
 ## 2. Check it against the live site

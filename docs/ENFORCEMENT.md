@@ -9,7 +9,8 @@ The validator compares changed source directories against the supplied base. Pus
 the previous remote tip; pull requests use the target branch. A local run defaults to
 `origin/main`, so fetch that branch first. Source changes shared through `src/common/`
 need the affected sources reviewed and versioned as well; identifying affected runtime
-behaviour is a review task, not something a filename comparison establishes.
+behaviour is a review task, not something a filename comparison establishes. A template in
+`src/templates/` is stricter: any change to it counts as a change to every source built on it.
 
 ## Automatic gates
 
@@ -34,6 +35,7 @@ behaviour is a review task, not something a filename comparison establishes.
 | Packaged thumbnail and README artwork exist | Source checks |
 | Every probe has a usable search query | Source checks; live contract chooses a returned title if no fixed id is provided |
 | Changed source advances exactly one patch (or one minor, patch reset, when asked by name), with matching CHANGELOG heading | Source diff/version checks; mutation tests reject a missing, skipped, major or patch-keeping minor bump |
+| A template change bumps every source built on it, and no template declares a `Target` | Source diff checks; `test-repository.mjs` |
 | A new source starts at 1.0.0; saved source id stays stable | Source diff checks |
 | README and count badge match the built catalog | Generate and compare during validation |
 | JavaScript and hook syntax is valid, hooks are executable | Node/shell syntax checks and filesystem modes |

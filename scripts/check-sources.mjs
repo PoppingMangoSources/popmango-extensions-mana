@@ -131,6 +131,17 @@ function sourceFiles(dir) {
   return found;
 }
 
+/** The shared templates a source is built on, as directories under src/templates. */
+function templatesOf(files) {
+  const found = new Set();
+  for (const file of files) {
+    for (const [, name] of (read(file) ?? "").matchAll(/from "\.\.\/templates\/([\w-]+)\//g)) {
+      found.add(path.join(SRC, "templates", name));
+    }
+  }
+  return [...found];
+}
+
 function versionAt(ref, file) {
   try {
     const blob = execFileSync("git", ["show", `${ref}:${file}`], {
@@ -174,7 +185,10 @@ function checkVersionBump(name, before, after, where, changed) {
 function checkSource(source, catalog, changelog, base) {
   const name = source.name;
   const dir = path.join(SRC, source.path);
-  const files = sourceFiles(dir);
+  const own = sourceFiles(dir);
+  const templates = templatesOf(own);
+  // What a source inherits from its template is as much its own as what it writes.
+  const files = [...own, ...templates.flatMap((template) => sourceFiles(template))];
   const code = files.map((file) => read(file) ?? "").join("\n");
   check(
     name,
@@ -251,7 +265,15 @@ function checkSource(source, catalog, changelog, base) {
     changed =
       execFileSync(
         "git",
-        ["diff", "--name-only", base, "--", `src/${source.path}/`, `assets/${source.thumbnail}`],
+        [
+          "diff",
+          "--name-only",
+          base,
+          "--",
+          `src/${source.path}/`,
+          `assets/${source.thumbnail}`,
+          ...templates.map((template) => `${path.relative(ROOT, template)}/`),
+        ],
         {
           cwd: ROOT,
           encoding: "utf-8",
@@ -381,19 +403,41 @@ function checkSource(source, catalog, changelog, base) {
   const problems = sourceRuleProblems({
     name,
     website: source.website,
-    files: files.map((file) => parseFile(path.relative(ROOT, file), read(file) ?? "")),
+    files: own.map((file) => parseFile(path.relative(ROOT, file), read(file) ?? "")),
     icon:
       thumb && !thumb.startsWith("http") && fs.existsSync(iconFile)
         ? { file: `assets/${thumb}`, bytes: fs.readFileSync(iconFile) }
         : undefined,
   });
+  report(name, problems);
+
+  return { files: files.length, changed, templates };
+}
+
+function report(name, problems) {
   for (const { level, rule, file, line, message } of problems) {
     const at = `${file}${line ? `:${line}` : ""}`;
     if (level === "error") check(name, false, `${at} ${message} (${rule})`, { file, line });
     else notes.push({ name, text: `${at} ${message} (${rule})` });
   }
+}
 
-  return { files: files.length, changed };
+/**
+ * A template's code is judged once, not once per source. The sources are read with it, since
+ * they are what uses its exports, and their own problems are already reported.
+ */
+function checkTemplate(template, sources) {
+  const inside = `${path.relative(ROOT, template)}/`;
+  const files = [template, ...sources.map((source) => path.join(SRC, source.path))]
+    .flatMap((dir) => sourceFiles(dir))
+    .map((file) => parseFile(path.relative(ROOT, file), read(file) ?? ""));
+  const name = path.relative(SRC, template);
+  const problems = sourceRuleProblems({ name, website: undefined, files, icon: undefined });
+  report(
+    name,
+    problems.filter(({ file }) => file.startsWith(inside)),
+  );
+  return name;
 }
 
 function main() {
@@ -414,11 +458,13 @@ function main() {
   const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf-8"));
   const changelog = read(path.join(ROOT, "CHANGELOG.md")) ?? "";
 
-  // A Target in src/common/ would turn the shared runtime into an extension of its own.
-  const commonFiles = sourceFiles(path.join(SRC, "common"));
-  for (const file of commonFiles) {
-    if (/\bclass Target\b/.test(read(file) ?? "")) {
-      failures.push(`common: ${path.relative(ROOT, file)} declares a Target class`);
+  // A Target in shared code would turn it into an extension of its own.
+  for (const shared of ["common", "templates"]) {
+    const dir = path.join(SRC, shared);
+    for (const file of fs.existsSync(dir) ? sourceFiles(dir) : []) {
+      if (/\bclass Target\b/.test(read(file) ?? "")) {
+        failures.push(`${shared}: ${path.relative(ROOT, file)} declares a Target class`);
+      }
     }
   }
   const actual = fs
@@ -427,6 +473,7 @@ function main() {
       (name) =>
         name !== "Template" &&
         name !== "common" &&
+        name !== "templates" &&
         fs.statSync(path.join(SRC, name)).isDirectory() &&
         sourceFiles(path.join(SRC, name)).some((file) => /\bclass Target\b/.test(read(file) ?? "")),
     );
@@ -454,16 +501,28 @@ function main() {
   }
 
   const shown = new Set();
+  const users = new Map();
   console.log();
   for (const source of sources) {
     const before = failures.length;
-    const { files, changed } = checkSource(source, catalog, changelog, base);
+    const { files, changed, templates } = checkSource(source, catalog, changelog, base);
     const broke = failures.length - before;
     if (changed || only.length > 0) shown.add(source.name);
+    for (const template of templates) {
+      users.set(template, [...(users.get(template) ?? []), source]);
+    }
     const mark = broke > 0 ? `${RED}FAIL${RESET}` : `${GREEN}PASS${RESET}`;
     console.log(
       `  ${mark} ${source.name.padEnd(14)} ${DIM}v${source.version}, ${files} files${RESET}`,
     );
+  }
+
+  // Naming one source leaves out the others that use its template, so this waits for them all.
+  if (only.length === 0) {
+    for (const [template, sources] of users) {
+      const name = checkTemplate(template, sources);
+      if (sources.some((source) => shown.has(source.name))) shown.add(name);
+    }
   }
 
   const listed = notes.filter(({ name }) => shown.has(name));

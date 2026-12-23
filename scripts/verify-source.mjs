@@ -229,7 +229,13 @@ async function checkImages(images, target) {
         // What this is looking for is a 404 or an HTML error page dressed as a 200. Some
         // image proxies answer without a content-type at all, and calling those unreachable
         // reports a cover that renders perfectly well in the app as broken.
-        if (!(response.ok && (type === "" || type.startsWith("image/")))) {
+        // The generic binary type says as little, so there the bytes decide.
+        const binary = /^application\/octet-stream/.test(type);
+        const served =
+          type === "" ||
+          type.startsWith("image/") ||
+          (binary && isImage(new Uint8Array(await response.arrayBuffer())));
+        if (!(response.ok && served)) {
           broken.push(`${url} -> HTTP ${response.status} ${type}`);
         }
         continue;
@@ -413,6 +419,9 @@ export async function verify(
             section.items !== undefined
               ? section
               : await target.resolvePageSection({ id: "home" }, section.id);
+          if (resolved?.items?.length === 0 && probe.rowsCanBeEmpty?.includes(section.id)) {
+            throw new Skip("the site has nothing in this row today");
+          }
           const detail = checkHighlights(resolved?.items, section.id);
           preview.sections.push({ section, items: resolved.items });
           return detail;

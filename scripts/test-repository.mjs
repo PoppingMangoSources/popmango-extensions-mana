@@ -194,6 +194,50 @@ function fixture(t) {
   return { cwd, write, source, check, git };
 }
 
+test("a template change needs a new version from the sources built on it", (t) => {
+  const { write, source, check, git } = fixture(t);
+  const uses = 'import { Base } from "../templates/shared/base.ts"; new Base();';
+  write("src/templates/shared/base.ts", "export class Base { run() { return 1; } }\n");
+  source("1.0.0", uses);
+  git("add", "src");
+  git("-c", "commit.gpgsign=false", "commit", "-qm", "Use a template");
+  assert.equal(check().status, 0);
+
+  write("src/templates/shared/base.ts", "export class Base { run() { return 2; } }\n");
+  assert.notEqual(check().status, 0);
+  source("1.0.1", uses);
+  write("CHANGELOG.md", "## Fake (current: v1.0.1)\n\n### Fixed\n- Fixed the template.\n");
+  const { status, stdout } = check();
+  assert.equal(status, 0, stdout);
+
+  write("src/templates/shared/base.ts", "export class Base {} export class Target {}\n");
+  assert.notEqual(check().status, 0);
+});
+
+test("a source can start from another one on the same template", (t) => {
+  const cwd = fs.mkdtempSync(path.join(tmpdir(), "mana-new-source-like-"));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(cwd, "scripts"));
+  fs.copyFileSync(path.join(root, "scripts/new-source.mjs"), path.join(cwd, "scripts/new-source.mjs"));
+  for (const name of ["GenzToon", "Webnex"]) {
+    fs.cpSync(path.join(root, "src", name), path.join(cwd, "src", name), { recursive: true });
+  }
+  const scaffold = (like) =>
+    spawnSync(
+      process.execPath,
+      ["scripts/new-source.mjs", "Fresh", "--url", "https://fresh.test", "--like", like],
+      { cwd, encoding: "utf8" },
+    );
+  assert.notEqual(scaffold("Webnex").status, 0, "a source without a template is no start");
+  assert.equal(scaffold("GenzToon").status, 0);
+  const main = fs.readFileSync(path.join(cwd, "src/Fresh/main.ts"), "utf8");
+  assert.match(main, /id: "fresh"/);
+  assert.match(main, /version: "1\.0\.0"/);
+  assert.match(main, /owningLinks: \["fresh\.test"\]/);
+  assert.doesNotMatch(main, /genz/i);
+  assert.match(main, /name: "PoppingMango"/);
+});
+
 test("a scaffolded source starts at 1.0.0 and meets a challenge on its home page", (t) => {
   const cwd = fs.mkdtempSync(path.join(tmpdir(), "mana-new-source-"));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
