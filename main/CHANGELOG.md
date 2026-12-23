@@ -5,7 +5,13 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## OniSaga (current: v1.0.2)
+## OniSaga (current: v1.0.3)
+
+### Changed
+
+- A card's line under the title starts with the chapter wherever there is one, with the status after it.
+
+## OniSaga (v1.0.2)
 
 ### Fixed
 
@@ -35,7 +41,13 @@ counted up from `1.0.0`.
 - Settings for content rating, types, excluded genres, languages, duplicate chapters and home sections.
 - Title pages with staff, publishers, related titles, links and tracker ids.
 
-## Webnex (current: v1.0.5)
+## Webnex (current: v1.0.6)
+
+### Changed
+
+- A card's line under the title starts with the chapter wherever there is one, and never says more than two things.
+
+## Webnex (v1.0.5)
 
 ### Fixed
 
@@ -106,7 +118,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaFire (current: v1.2.6)
+## MangaFire (current: v1.2.7)
+
+### Changed
+
+- A card's chapter and type are separated by the same dot as everywhere else.
+
+## MangaFire (v1.2.6)
 
 ### Changed
 
@@ -190,7 +208,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## RokariComics (current: v1.2.4)
+## RokariComics (current: v1.2.5)
+
+### Changed
+
+- Popular Weekly shows each title's chapter and then its place, instead of listing the chapter further down.
+
+## RokariComics (v1.2.4)
 
 ### Fixed
 
@@ -214,7 +238,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## StoneScape (current: v1.2.4)
+## StoneScape (current: v1.2.5)
+
+### Changed
+
+- The rows beneath a title no longer repeat the chapter its line already starts with.
+
+## StoneScape (v1.2.4)
 
 ### Fixed
 
@@ -238,7 +268,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.5)
+## Toonkotsu (current: v1.3.6)
+
+### Changed
+
+- A card's line under the title starts with the chapter wherever there is one, with the type after it on the spotlight row.
+
+## Toonkotsu (v1.3.5)
 
 ### Changed
 
