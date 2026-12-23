@@ -1,0 +1,180 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
+
+import type { SeriesSection } from "../../common/series-source.ts";
+
+/** A title as the site's answers have it. A row on the front page leaves out what it doesn't show. */
+export type Post = {
+  id?: number;
+  slug: string;
+  postTitle: string;
+  featuredImage?: string | null;
+  isNovel?: boolean;
+  seriesType?: string | null;
+  seriesStatus?: string | null;
+  averageRating?: number | null;
+  genres?: Genre[] | null;
+  chapters?: PostChapter[] | null;
+};
+
+export type Genre = { id?: number; name?: string };
+
+export type PostChapter = {
+  id: number;
+  slug: string;
+  number: number;
+  title?: string | null;
+  createdAt?: string | null;
+  becameFreeAt?: string | null;
+  isLocked?: boolean;
+  isAccessible?: boolean;
+};
+
+export type FullPost = Post & {
+  id: number;
+  postContent?: string | null;
+  alternativeTitles?: string | null;
+  author?: string | null;
+  artist?: string | null;
+  studio?: string | null;
+  releaseYear?: number | string | null;
+  totalViews?: number | null;
+  _count?: { bookmarks?: number; chapters?: number };
+};
+
+/** An entry of Most Popular. Its `id` is its rank. */
+export type TopSeries = {
+  id: number;
+  slug: string;
+  title: string;
+  coverImage?: string | null;
+  tags?: Genre[] | null;
+};
+
+/** An entry of Latest Updates, which has one for each chapter. */
+export type ChapterUpdate = {
+  seriesSlug: string;
+  seriesTitle: string;
+  seriesImage?: string | null;
+  chapterNumber: number;
+  isPaid?: boolean;
+  updatedAt?: string | null;
+};
+
+export type Collection = {
+  slug: string;
+  title: string;
+  coverImage?: string | null;
+  worksCount?: number;
+};
+
+export type ReaderChapter = {
+  title?: string | null;
+  number: number;
+  content?: string | null;
+  images?: { url: string; order: number }[] | null;
+  mangaPost?: { postTitle?: string; isNovel?: boolean };
+};
+
+/** The two lists the site keeps by date, each apart for comics and novels. */
+export type Feed = { tag: "latestUpdate" | "new"; isNovel: boolean };
+
+/** Where a row is: a list in the front page's data, or a request of its own. */
+type From = { data: string } | { feed: Feed };
+
+export type IkenSection = SeriesSection<From> & {
+  /** The list that has more of the same, where the site has one. */
+  more?: Feed;
+};
+
+export const FilterID = {
+  Type: "type",
+  Status: "status",
+  Genres: "genres",
+  MinChapters: "min-chapters",
+  MaxChapters: "max-chapters",
+  AddedAfter: "added-after",
+  AddedBefore: "added-before",
+} as const;
+
+/** What the id of a collection starts with, where a home row's id would be. */
+export const COLLECTION = "collection/";
+
+const row = (
+  id: string,
+  title: string,
+  from: From,
+  style = SectionStyle.SimpleSingleRow,
+  more?: Feed,
+): IkenSection => ({
+  id,
+  title,
+  style,
+  from,
+  viewMore: more !== undefined,
+  ...(more === undefined ? {} : { more }),
+});
+
+const COMICS: Feed = { tag: "latestUpdate", isNovel: false };
+const NEW: Feed = { tag: "new", isNovel: false };
+const NOVELS: Feed = { tag: "latestUpdate", isNovel: true };
+
+/** Every row the software has, by the name the site gives it. */
+export const ROWS = {
+  featured: row(
+    "featured",
+    "Featured",
+    { data: "combinedSliderPosts" },
+    SectionStyle.SimpleHeroPaged,
+  ),
+  today: row("today", "Popular Today", { data: "todayPosts" }, SectionStyle.SimpleDoubleRow),
+  novels: row(
+    "novels",
+    "Latest Novels",
+    { data: "latestNovelPosts" },
+    SectionStyle.SimpleSingleRow,
+    NOVELS,
+  ),
+  pinned: row("pinned", "Pinned Series", { data: "pinnedPosts" }),
+  latest: row(
+    "latest",
+    "Latest Releases",
+    { data: "latestMangaPosts" },
+    SectionStyle.DetailedVerticalListGrouped,
+    COMICS,
+  ),
+  new: row("new", "Latest Releases • New", { feed: NEW }, SectionStyle.SimpleSingleRow, NEW),
+  collections: row("collections", "Collections", { data: "publishedCollections" }),
+  popular: row("popular", "Most Popular", { data: "transformedTopSeries" }),
+  updates: row("updates", "Latest Updates", { data: "chapterUpdates" }),
+} as const;
+
+export const SORTS: SortOption[] = [
+  { id: "lastChapterAddedAt", title: "Latest Chapters", isDefault: true, isOrderable: true },
+  { id: "updatedAt", title: "Recently Updated", isOrderable: true },
+  { id: "totalViews", title: "Most Popular", isOrderable: true },
+  { id: "createdAt", title: "Newest Added", isOrderable: true },
+  { id: "chaptersCount", title: "Most Chapters", isOrderable: true },
+  { id: "postTitle", title: "A-Z", isOrderable: true, defaultAscending: true },
+].map((sort) => ({ defaultAscending: false, ...sort }));
+
+export const TYPES: Option[] = [
+  { id: "MANGA", title: "Manga" },
+  { id: "MANHWA", title: "Manhwa" },
+  { id: "MANHUA", title: "Manhua" },
+  { id: "NOVEL", title: "Novel" },
+  { id: "RUSSIAN", title: "Russian" },
+  { id: "SPANISH", title: "Spanish" },
+];
+
+export const STATUSES: Option[] = [
+  { id: "ONGOING", title: "Ongoing" },
+  { id: "COMPLETED", title: "Completed" },
+  { id: "HIATUS", title: "Hiatus" },
+  { id: "CANCELLED", title: "Cancelled" },
+  { id: "DROPPED", title: "Dropped" },
+  { id: "COMING_SOON", title: "Coming Soon" },
+  { id: "MASS_RELEASED", title: "Mass Released" },
+  { id: "ONE_SHOT", title: "One Shot" },
+];

@@ -12,21 +12,22 @@ import {
   relativeTime,
   summaryOf,
   text,
+  textsOf,
   withQuery,
 } from "../../common/index.ts";
-import { KeyoappSource } from "./base.ts";
-import { genreName, names, proseOf, textsOf, toTags } from "./build.ts";
+import type { Reader } from "../../common/series-source.ts";
 import {
-  V2_SORTS,
+  genreName,
+  names,
+  proseOf,
+  toTags,
   type Card,
   type ChapterRow,
   type Details,
-  type HomeSection,
   type Listing,
-  type Reader,
-  type Search,
-  type SearchOptions,
-} from "./model.ts";
+} from "../../common/series.ts";
+import { KeyoappSource } from "./base.ts";
+import { V2_SORTS, type HomeSection, type Search, type SearchOptions } from "./model.ts";
 
 const PAGE_SIZE = 20;
 
@@ -39,11 +40,14 @@ function pathOf(href: string | undefined): string {
 export class KeyoappV2Source extends KeyoappSource {
   protected readonly sorts = V2_SORTS;
 
+  /** Whether a title is a novel, once its page has said so. */
+  private readonly novels = new Map<string, boolean>();
+
   protected titleUrl(id: string): string {
     return `${this.siteUrl}/${id}`;
   }
 
-  protected chapterUrl(id: string): string {
+  protected chapterUrl(_titleId: string, id: string): string {
     return `${this.siteUrl}/${id}`;
   }
 
@@ -66,7 +70,7 @@ export class KeyoappV2Source extends KeyoappSource {
       status: link.attr("data-status") ?? "",
       genres: textsOf($, link.find("span.rounded-full")),
       ...(score ? { score } : {}),
-      ...(reviews ? { reviews: `${reviews} ${reviews === "1" ? "Review" : "Reviews"}` } : {}),
+      ...(reviews ? { note: `${reviews} ${reviews === "1" ? "Review" : "Reviews"}` } : {}),
       ...(discount ? { discount: discount.replace("OFF", "Off") } : {}),
     };
   }
@@ -191,6 +195,8 @@ export class KeyoappV2Source extends KeyoappSource {
       fact.replace(/ series$/i, ""),
     );
     const status = facts.find((fact) => parseStatus(fact) !== undefined) ?? "";
+    const type = labelled("Type") || (facts.find((fact) => fact !== status) ?? "");
+    this.novels.set(id, /novel/i.test(type));
     const byline = text($("p.l2-by").first()).replace(/^By\s*/, "");
     const tagline = $(".l2-tagline a");
 
@@ -202,7 +208,7 @@ export class KeyoappV2Source extends KeyoappSource {
       summary: summaryOf($("#series-desc").first()),
       authors: [...names(byline || labelled("Author")), ...credited("Author")],
       artists: [...names(labelled("Artist")), ...credited("Artist")],
-      type: labelled("Type") || (facts.find((fact) => fact !== status) ?? ""),
+      type,
       status: labelled("Status") || status,
       tags: toTags(
         (tagline.length > 0 ? tagline : $("a[href*='tag%5B%5D']"))
@@ -210,6 +216,16 @@ export class KeyoappV2Source extends KeyoappSource {
           .map((link) => ({ id: text($(link)).toLowerCase(), name: text($(link)) })),
       ),
     };
+  }
+
+  /**
+   * Some novels are pictures of their pages, and a chapter doesn't say it is one. The title's
+   * page does, and has usually been read by the time a chapter is opened.
+   */
+  protected override async isNovel(id: string): Promise<boolean> {
+    if (!this.site.sections.some((section) => section.id === "novels")) return false;
+    if (!this.novels.has(id)) await this.readDetails(id).catch(() => undefined);
+    return this.novels.get(id) ?? false;
   }
 
   protected async readChapters(id: string): Promise<ChapterRow[]> {
@@ -241,7 +257,7 @@ export class KeyoappV2Source extends KeyoappSource {
             .toArray()
             .map((page) => {
               const note = $(page).find(".prose-note");
-              return proseOf($, note.length > 0 ? note : $(page), this.siteUrl);
+              return proseOf(note.length > 0 ? note : $(page), this.siteUrl);
             })
             .join("\n")
         : "",

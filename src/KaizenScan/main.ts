@@ -10,7 +10,7 @@ const BASE_URL = "https://kaizenscan.com";
 const info = {
   id: "kaizenscan",
   name: "KaizenScan",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics from kaizenscan.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

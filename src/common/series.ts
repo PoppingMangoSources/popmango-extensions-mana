@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { Cheerio, CheerioAPI } from "cheerio";
+import type { Cheerio } from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import {
+  AdditionalInfoType,
   ContentRating,
   ContentType,
   DefinedLanguages,
   additionalInfo,
+  type AdditionalInfoSection,
   type Chapter,
   type Content,
   type Highlight,
@@ -15,30 +17,79 @@ import {
   type Tag,
 } from "@mana-app/types";
 
+import { escapeHtml } from "./books.ts";
+import { placeUnnumbered } from "./chapters.ts";
 import {
   Mark,
-  clean,
-  contentTypeOf,
-  escapeHtml,
   firstFilled,
-  isDetailedStyle,
-  panelMode,
-  parseStatus,
-  placeUnnumbered,
-  resolveUrl,
   statusPill,
   subtitleOf,
-  text,
   titleCase,
   toBadge,
   typePill,
-} from "../../common/index.ts";
-import type { Card, ChapterLine, ChapterRow, Details } from "./model.ts";
+} from "./highlights.ts";
+import { clean, parseStatus } from "./html.ts";
+import { contentTypeOf, panelMode } from "./reading.ts";
+import { isDetailedStyle } from "./sections.ts";
+import { resolveUrl } from "./urls.ts";
+
+/**
+ * How a series looks in the app, whatever site it came from. A template reads its site into
+ * the types here, and they are drawn the same way for all of them.
+ */
+
+export type ChapterLine = { label: string; age: string; locked: boolean };
+
+/** A title as a listing or a home row shows it. */
+export type Card = {
+  id: string;
+  title: string;
+  cover: string;
+  type?: string;
+  status?: string;
+  genres?: string[];
+  score?: string;
+  discount?: string;
+  rank?: string;
+  /** Something else worth a place under the title, such as how many reviews it has. */
+  note?: string;
+  chapters?: ChapterLine[];
+  /** The list a tile opens instead of a title, for a collection of them. */
+  opens?: string;
+};
+
+export type Listing = { cards: Card[]; isLastPage: boolean };
+
+/** A row of a title's chapter list, before it is numbered. */
+export type ChapterRow = {
+  id: string;
+  label: string;
+  date: Date | undefined;
+  locked: boolean;
+  thumbnail?: string;
+};
+
+export type Details = {
+  title: string;
+  cover: string;
+  summary: string;
+  authors: string[];
+  artists: string[];
+  type: string;
+  status: string;
+  tags: Tag[];
+  /** Genres the page names without showing them, which still say who a title is for. */
+  hiddenGenres?: string[];
+  otherTitles?: string[];
+  facts?: Pair[];
+  /** Titles the site sets beside this one, under the site's own heading. */
+  related?: { title: string; cards: readonly Card[] };
+};
 
 /** A tile fits four rows under a heading, and a fifth pushes the title off it. */
 const TILE_ROWS = 4;
 
-/** Reader shorthand, "ml" being male lead, that the sites' own genre lists show in capitals. */
+/** Reader shorthand, "ml" being male lead, which sites show in capitals. */
 const INITIALISMS = new Set(["fl", "jk", "mc", "ml", "sf"]);
 
 /** A genre as the site shows it. Some arrive in lower case and get their capitals from CSS. */
@@ -75,14 +126,6 @@ export function names(credit: string): string[] {
   ];
 }
 
-/** Everything the page has that matches, as text. */
-export function textsOf($: CheerioAPI, nodes: Cheerio<AnyNode>): string[] {
-  return nodes
-    .toArray()
-    .map((node) => text($(node)))
-    .filter(Boolean);
-}
-
 function ratingOf(genres: readonly string[], adult: boolean): ContentRating {
   if (adult) return ContentRating.EXPLICIT;
   const said = genres.map((genre) => genre.toLowerCase());
@@ -100,7 +143,12 @@ function ratingOf(genres: readonly string[], adult: boolean): ContentRating {
  * and the line beneath takes what is left.
  */
 export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Highlight {
-  const base = { id: card.id, title: card.title, cover: card.cover, webUrl };
+  const base = {
+    id: card.id,
+    title: card.title,
+    cover: card.cover,
+    ...(card.opens ? { link: { request: { page: 1, listId: card.opens } } } : { webUrl }),
+  };
   const [newest, ...older] = card.chapters ?? [];
   // A chapter's name would fill the tile, and its page shows it.
   const label = (line: ChapterLine | undefined) =>
@@ -132,7 +180,7 @@ export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Hi
   );
   const subtitle = subtitleOf(
     label(newest),
-    card.reviews,
+    card.note,
     pill === type ? "" : type,
     pill === statusPill(card.status) ? "" : titleCase(card.status),
     ...(card.genres ?? []).map(genreName),
@@ -140,7 +188,12 @@ export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Hi
   return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(pill) };
 }
 
-export function toContent(details: Details, webUrl: string, adult: boolean): Content {
+export function toContent(
+  details: Details,
+  titleUrl: (id: string) => string,
+  id: string,
+  adult: boolean,
+): Content {
   const { title, cover, summary, type, status, tags, authors, artists } = details;
   const contentType = contentTypeOf(type);
   const state = parseStatus(status);
@@ -169,10 +222,44 @@ export function toContent(details: Details, webUrl: string, adult: boolean): Con
   ].filter((pair) => pair.value);
   const otherTitles = (details.otherTitles ?? []).filter((name) => name !== title);
 
+  const related = details.related?.cards.filter((card) => card.id !== id) ?? [];
+  const sections: AdditionalInfoSection[] = [
+    ...(related.length > 0
+      ? [
+          additionalInfo.highlights.section({
+            id: "related",
+            title: details.related!.title,
+            hasMore: false,
+            items: related.map((card) =>
+              additionalInfo.highlights.item({
+                type: AdditionalInfoType.Highlights,
+                id: card.id,
+                title: card.title,
+                cover: card.cover,
+                webUrl: titleUrl(card.id),
+              }),
+            ),
+          }),
+        ]
+      : []),
+    ...(people.size > 0
+      ? [
+          additionalInfo.staff.section({
+            id: "staff",
+            title: "Staff",
+            hasMore: false,
+            items: [...people].map(([name, roles]) =>
+              additionalInfo.staff.item({ id: name, title: name, subtitle: roles.join(", ") }),
+            ),
+          }),
+        ]
+      : []),
+  ];
+
   return {
     title,
     cover,
-    webUrl,
+    webUrl: titleUrl(id),
     ...(otherTitles.length > 0 ? { additionalTitles: otherTitles } : {}),
     ...(summary ? { summary } : {}),
     ...(state === undefined ? {} : { status: state }),
@@ -185,20 +272,7 @@ export function toContent(details: Details, webUrl: string, adult: boolean): Con
     tags,
     ...(info.length > 0 ? { info } : {}),
     ...(people.size > 0 ? { creators: [...people.keys()] } : {}),
-    ...(people.size > 0
-      ? {
-          additionalInfo: [
-            additionalInfo.staff.section({
-              id: "staff",
-              title: "Staff",
-              hasMore: false,
-              items: [...people].map(([name, roles]) =>
-                additionalInfo.staff.item({ id: name, title: name, subtitle: roles.join(", ") }),
-              ),
-            }),
-          ],
-        }
-      : {}),
+    ...(sections.length > 0 ? { additionalInfo: sections } : {}),
   };
 }
 
@@ -214,7 +288,7 @@ function readLabel(raw: string): { number: number | undefined; title: string } {
   };
 }
 
-/** The chapter list, newest first as every one of these sites has it. */
+/** The chapter list, from rows that are newest first as sites have them. */
 export function toChapters(
   rows: readonly ChapterRow[],
   hideLocked: boolean,
@@ -247,7 +321,7 @@ export function toChapters(
 const PLAIN_TAGS = new Set("p br b strong i em u s h1 h2 h3 h4 ul ol li blockquote hr".split(" "));
 
 /** A chapter's prose with its plain markup and pictures, and none of the site's own. */
-export function proseOf($: CheerioAPI, nodes: Cheerio<AnyNode>, siteUrl: string): string {
+export function proseOf(nodes: Cheerio<AnyNode>, siteUrl: string): string {
   const written = (node: AnyNode): string => {
     if (node.type === "text") return escapeHtml(node.data);
     if (node.type !== "tag") return "";

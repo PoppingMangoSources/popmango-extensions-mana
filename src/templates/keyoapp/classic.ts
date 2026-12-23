@@ -14,18 +14,19 @@ import {
   summaryOf,
   text,
 } from "../../common/index.ts";
+import type { Reader } from "../../common/series-source.ts";
+import {
+  genreName,
+  names,
+  proseOf,
+  toTags,
+  type Card,
+  type ChapterRow,
+  type Details,
+  type Listing,
+} from "../../common/series.ts";
 import { KeyoappSource } from "./base.ts";
-import { genreName, names, proseOf, toTags } from "./build.ts";
-import type {
-  Card,
-  ChapterRow,
-  Details,
-  HomeSection,
-  Listing,
-  Reader,
-  Search,
-  SearchOptions,
-} from "./model.ts";
+import type { HomeSection, Search, SearchOptions } from "./model.ts";
 
 /** The site sends its whole catalogue at once, so it is kept while a search is being narrowed. */
 const CATALOGUE_LIFETIME_MS = 10 * 60_000;
@@ -68,7 +69,7 @@ export class KeyoappClassicSource extends KeyoappSource {
     return `${this.siteUrl}/series/${id}/`;
   }
 
-  protected chapterUrl(id: string): string {
+  protected chapterUrl(_titleId: string, id: string): string {
     return `${this.siteUrl}/chapter/${id}/`;
   }
 
@@ -280,7 +281,7 @@ export class KeyoappClassicSource extends KeyoappSource {
               return id ? address.replace("${uid}", id) : [];
             })
         : [],
-      prose: proseOf($, $("div.tiptap.novel-reader").first(), this.siteUrl),
+      prose: proseOf($("div.tiptap.novel-reader").first(), this.siteUrl),
     };
   }
 

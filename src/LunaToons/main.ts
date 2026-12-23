@@ -10,7 +10,7 @@ const BASE_URL = "https://lunatoons.net";
 const info = {
   id: "lunatoons",
   name: "LunaToons",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics from lunatoons.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -1,0 +1,311 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import {
+  CloudflareError,
+  SectionStyle,
+  type Chapter,
+  type ChapterData,
+  type ChapterSource,
+  type Content,
+  type DeepLinkContext,
+  type Form,
+  type Highlight,
+  type HttpClient,
+  type HttpResponse,
+  type PageLink,
+  type PageLinkResolver,
+  type PageSection,
+  type PagedSearchResult,
+  type ResolvedPageSection,
+  type SearchForm,
+  type SearchProvider,
+  type SearchRequest,
+  type SortOption,
+  type SourceConfig,
+  type SourceContext,
+  type SourceInfo,
+  type SourcePreferenceProvider,
+} from "@mana-app/types";
+
+import { chapterDocument, escapeHtml, htmlChapter } from "./books.ts";
+import { challengeAtRoot, createClearanceProbe, fallbackUnlessCloudflare } from "./cloudflare.ts";
+import { isMigration } from "./highlights.ts";
+import { buildClient } from "./network.ts";
+import { PreferenceStore, buildPreferenceMenu } from "./preferences.ts";
+import { pageOf, sectionById, toPageSections, type PageSectionSpec } from "./sections.ts";
+import {
+  toChapters,
+  toContent,
+  toHighlight,
+  type Card,
+  type ChapterRow,
+  type Details,
+  type Listing,
+} from "./series.ts";
+
+/** The app asks for a title and its chapters apart, and for each row that is not filled in. */
+const PAGE_CACHE_MS = 30_000;
+
+const HIDE_LOCKED = "hide-locked-chapters";
+
+const sectionKey = (id: string) => `section-${id}`;
+
+/** A home row, with where a template finds what is in it. */
+export type SeriesSection<From> = PageSectionSpec & { style: SectionStyle; from: From };
+
+/** A novel chapter's text as HTML, or a chapter's pages. */
+export type Reader = { title: string; pages: string[]; prose: string };
+
+/**
+ * What a source built on a template does the same way whatever the template: the home page
+ * and its switches, locked chapters, search results, links, and one answer for the app's
+ * several questions about a page. A template says how its software is read.
+ */
+export abstract class SeriesSource<Section extends SeriesSection<unknown>>
+  implements ChapterSource, SearchProvider, PageLinkResolver, SourcePreferenceProvider
+{
+  protected readonly siteUrl: string;
+  /** The sorts the site offers. */
+  protected abstract readonly sorts: SortOption[];
+
+  private readonly preferences: PreferenceStore<Record<string, boolean>>;
+  // Asked when no row is on the front page, which meets a challenge as well as this would.
+  private readonly ensureClearance: () => Promise<void>;
+  private readonly inFlight = new Map<string, Promise<string>>();
+  private recent: { url: string; at: number; body: string } | undefined;
+  private client: HttpClient | undefined;
+
+  constructor(
+    readonly info: SourceInfo & { website: string },
+    readonly config: SourceConfig,
+    private readonly sections: readonly Section[],
+    /** For a site whose series are all adult, whatever their genres say. */
+    private readonly adult = false,
+  ) {
+    this.siteUrl = info.website;
+    this.preferences = new PreferenceStore(info.id, {
+      [HIDE_LOCKED]: false,
+      ...Object.fromEntries(sections.map(({ id }) => [sectionKey(id), true])),
+    });
+    this.ensureClearance = createClearanceProbe(`${info.website}/`);
+  }
+
+  protected abstract titleUrl(id: string): string;
+  protected abstract chapterUrl(titleId: string, chapterId: string): string;
+  protected abstract onFrontPage(section: Section): boolean;
+  /** The rows asked for that the front page carries, by section id. */
+  protected abstract parseHome(html: string, sections: readonly Section[]): Map<string, Card[]>;
+  /** A row the front page does not carry. */
+  protected abstract readRow(section: Section): Promise<Card[]>;
+  protected abstract find(request: SearchRequest, page: number): Promise<Listing>;
+  /** More of a home row, or whatever else a tile opens. */
+  protected abstract more(listId: string, page: number): Promise<Listing> | undefined;
+  /** `bare` asks for no more than says which title it is. */
+  protected abstract readDetails(id: string, bare: boolean): Promise<Details>;
+  protected abstract readChapters(id: string): Promise<ChapterRow[]>;
+  /** The id of the title a page on the site belongs to. */
+  protected abstract linkedTitle(url: string): Promise<string>;
+
+  abstract getSearchForm(): Promise<SearchForm>;
+  abstract getChapterData(contentId: string, chapterId: string): Promise<ChapterData>;
+
+  protected get http(): HttpClient {
+    this.client ??= buildClient({ baseUrl: this.siteUrl, requests: 6, interval: 1 });
+    return this.client;
+  }
+
+  /** Identical requests in flight share one answer. */
+  protected page(url: string): Promise<string> {
+    let running = this.inFlight.get(url);
+    if (!running) {
+      running = this.http
+        .get(url)
+        .then((response) => response.text())
+        .finally(() => this.inFlight.delete(url));
+      this.inFlight.set(url, running);
+    }
+    return running;
+  }
+
+  /** What the site serves its own scripts, where a challenge can't be opened as a page. */
+  protected async data<T>(url: string): Promise<T> {
+    try {
+      return await (await this.http.get(url)).json<T>();
+    } catch (error) {
+      throw challengeAtRoot(error, this.siteUrl);
+    }
+  }
+
+  private async readNow(url: string): Promise<string> {
+    const body = await this.page(url);
+    this.recent = { url, at: Date.now(), body };
+    return body;
+  }
+
+  /** A page as it was a moment ago, where one page answers several of the app's questions. */
+  protected async recentPage(url: string): Promise<string> {
+    const { recent } = this;
+    return recent?.url === url && Date.now() - recent.at < PAGE_CACHE_MS
+      ? recent.body
+      : this.readNow(url);
+  }
+
+  private hidesLocked(): Promise<boolean> {
+    return this.preferences.flag(HIDE_LOCKED);
+  }
+
+  private highlight(card: Card, style: SectionStyle): Highlight {
+    return toHighlight(card, style, this.titleUrl(card.id));
+  }
+
+  private highlights(cards: readonly Card[], section: Section, hideLocked: boolean): Highlight[] {
+    return cards.flatMap((card) => {
+      if (!hideLocked || !card.chapters) return this.highlight(card, section.style);
+      const chapters = card.chapters.filter((chapter) => !chapter.locked);
+      return chapters.length > 0 ? this.highlight({ ...card, chapters }, section.style) : [];
+    });
+  }
+
+  /**
+   * The front page carries most rows, so it is read here and they are handed over filled in.
+   * A challenge is met here too, where the app passes it. The other rows are requests of
+   * their own, left for the app to ask for, as every row is when the page could not be read.
+   */
+  async getSectionsForPage(link: PageLink): Promise<PageSection[]> {
+    if (link.id !== "home") return [];
+    const [hideLocked, ...switches] = await Promise.all([
+      this.hidesLocked(),
+      ...this.sections.map(({ id }) => this.preferences.flag(sectionKey(id))),
+    ]);
+    const sections = this.sections.filter((_, index) => switches[index]);
+    const here = sections.filter((section) => this.onFrontPage(section));
+    if (here.length === 0) {
+      await this.ensureClearance();
+      return toPageSections(sections);
+    }
+
+    const page = await this.readNow(`${this.siteUrl}/`).catch((error: unknown) =>
+      fallbackUnlessCloudflare(error, ""),
+    );
+    let rows = new Map<string, Card[]>();
+    try {
+      rows = this.parseHome(page, here);
+    } catch {
+      // Asked for one at a time, the rows that can be read are, and the other says what broke.
+    }
+    if (rows.size === 0) return toPageSections(sections);
+    const shown = sections.filter(({ id }) => rows.has(id) || !here.some((row) => row.id === id));
+    return toPageSections(shown).map((drawn, index) => {
+      const cards = rows.get(drawn.id);
+      return cards ? { ...drawn, items: this.highlights(cards, shown[index]!, hideLocked) } : drawn;
+    });
+  }
+
+  async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
+    const section = sectionById(this.sections, sectionID);
+    if (!section) return { items: [] };
+    const [hideLocked, cards] = await Promise.all([
+      this.hidesLocked(),
+      this.onFrontPage(section)
+        ? this.recentPage(`${this.siteUrl}/`).then(
+            (html) => this.parseHome(html, [section]).get(section.id) ?? [],
+          )
+        : this.readRow(section),
+    ]);
+    return { items: this.highlights(cards, section, hideLocked) };
+  }
+
+  async getPreferenceMenu(): Promise<Form> {
+    return buildPreferenceMenu(this.preferences, [
+      {
+        header: "Chapters",
+        footer:
+          "Locked chapters unlock on the website. Listed here they carry a padlock and cannot " +
+          "be opened, but they show what is ahead. Turn this on to leave them out.",
+        fields: [{ type: "toggle", key: HIDE_LOCKED, title: "Hide Locked Chapters" }],
+      },
+      {
+        header: "Home Sections",
+        footer: "A section is left out while the site has nothing in it.",
+        fields: this.sections.map(({ id, title }) => ({
+          type: "toggle" as const,
+          key: sectionKey(id),
+          title,
+        })),
+      },
+    ]);
+  }
+
+  async getSortOptions(): Promise<SortOption[]> {
+    return this.sorts;
+  }
+
+  async search(request: SearchRequest): Promise<PagedSearchResult> {
+    const page = pageOf(request);
+    const query = request.query?.trim() ?? "";
+    let listing = request.listId ? this.more(request.listId, page) : undefined;
+    if (!listing) {
+      const linked = await this.linked(query);
+      if (linked) return { results: [linked], isLastPage: true };
+      listing = this.find({ ...request, query }, page);
+    }
+    const { cards, isLastPage } = await listing;
+    return { results: cards.map((card) => this.highlight(card, SectionStyle.Grid)), isLastPage };
+  }
+
+  async getContent(contentId: string, context?: SourceContext): Promise<Content> {
+    return toContent(
+      await this.readDetails(contentId, isMigration(context)),
+      (id) => this.titleUrl(id),
+      contentId,
+      this.adult,
+    );
+  }
+
+  async getChapters(contentId: string): Promise<Chapter[]> {
+    const [rows, hideLocked] = await Promise.all([
+      this.readChapters(contentId),
+      this.hidesLocked(),
+    ]);
+    return toChapters(rows, hideLocked, (id) => this.chapterUrl(contentId, id));
+  }
+
+  /**
+   * A chapter as the app opens it. The book reader, which a title marked ContentType.NOVEL
+   * opens in, takes a document, so a novel's pictures are given to it as one too.
+   */
+  protected chapterData(response: HttpResponse, reader: Reader, isNovel = false): ChapterData {
+    const { title, pages, prose } = reader;
+    if (!prose && pages.length === 0) {
+      throw new Error(
+        "The site gave no pages. A locked chapter has to be unlocked on the website first.",
+      );
+    }
+    const body =
+      prose ||
+      (isNovel ? pages.map((url) => `<p><img src="${escapeHtml(url)}"></p>`).join("\n") : "");
+    return body
+      ? htmlChapter(response, chapterDocument(title, body))
+      : { pages: pages.map((url) => ({ url })) };
+  }
+
+  /** The title a pasted link names, or the one its chapter belongs to. */
+  private async linked(url: string): Promise<Highlight | undefined> {
+    const bare = url.replace(/^http:/i, "https:").replace(/^https:\/\/www\./i, "https://");
+    if (!bare.toLowerCase().startsWith(`${this.siteUrl}/`)) return undefined;
+    const id = await this.linkedTitle(bare);
+    if (!id) return undefined;
+    const { title, cover } = await this.readDetails(id, true);
+    return { id, title, cover };
+  }
+
+  async handleURL(url: string): Promise<DeepLinkContext | null> {
+    try {
+      const content = await this.linked(url);
+      return content ? { content } : null;
+    } catch (error) {
+      if (error instanceof CloudflareError) throw error;
+      return null;
+    }
+  }
+}

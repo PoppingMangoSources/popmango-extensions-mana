@@ -13,21 +13,21 @@ import {
   relativeTime,
   summaryOf,
   text,
+  textsOf,
   withQuery,
 } from "../../common/index.ts";
-import { KeyoappSource } from "./base.ts";
-import { genreName, names, textsOf, toTags } from "./build.ts";
+import type { Reader } from "../../common/series-source.ts";
 import {
-  LIVEWIRE_SORTS,
+  genreName,
+  names,
+  toTags,
   type Card,
   type ChapterRow,
   type Details,
-  type HomeSection,
   type Listing,
-  type Reader,
-  type Search,
-  type SearchOptions,
-} from "./model.ts";
+} from "../../common/series.ts";
+import { KeyoappSource } from "./base.ts";
+import { LIVEWIRE_SORTS, type HomeSection, type Search, type SearchOptions } from "./model.ts";
 
 const LOCKS = "img[alt=VIP], img[alt=Coin]";
 
@@ -52,7 +52,7 @@ export class KeyoappLivewireSource extends KeyoappSource {
     return `${this.siteUrl}/series/${id}`;
   }
 
-  protected chapterUrl(id: string): string {
+  protected chapterUrl(_titleId: string, id: string): string {
     return `${this.siteUrl}/read/${id}`;
   }
 

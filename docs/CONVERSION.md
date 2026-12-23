@@ -34,9 +34,15 @@ already on that template.
 | Template | Classes | What the source passes |
 | :--- | :--- | :--- |
 | `keyoapp` | `KeyoappClassicSource`, `KeyoappV2Source`, `KeyoappLivewireSource`: one per version of the software | Home rows from `classicSections`, `v2Sections` or `livewireSections`, and `adult` for a site that is all adult |
+| `iken` | `IkenSource` | The rows its front page has, picked from `ROWS` |
 
-Tell the three apart by the front page: `article.ru-card` is V2, a `wire:snapshot` attribute
-is Livewire, and `/series/` listing its whole catalogue as `button[title]` is classic.
+Tell the three Keyoapp versions apart by the front page: `article.ru-card` is V2, a
+`wire:snapshot` attribute is Livewire, and `/series/` listing its whole catalogue as
+`button[title]` is classic. An Iken site sets `window.__PUBLIC_API_URL__` to its own `api.` host.
+
+A template extends `SeriesSource` (`src/common/series-source.ts`), which has the home page, its
+switches, locked chapters, search results and links. The template says how its software's pages
+or answers become the `Card`, `Details` and `ChapterRow` of `src/common/series.ts`.
 
 ## The Mana side, once
 

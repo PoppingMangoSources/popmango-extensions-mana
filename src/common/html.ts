@@ -130,3 +130,11 @@ const DEFAULT_NEXT_SELECTORS = [
   "a.next.page-numbers",
   ".wp-pagenavi a.nextpostslink",
 ];
+
+/** Everything the page has that matches, as text. */
+export function textsOf($: CheerioAPI, nodes: Cheerio<AnyNode>): string[] {
+  return nodes
+    .toArray()
+    .map((node) => text($(node)))
+    .filter(Boolean);
+}

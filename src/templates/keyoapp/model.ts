@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { SectionStyle, type Option, type Pair, type SortOption, type Tag } from "@mana-app/types";
+import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { PageSectionSpec } from "../../common/index.ts";
+import type { SeriesSection } from "../../common/series-source.ts";
 
 /** What sets one site apart from the others on the same software. */
 export type KeyoappSite = {
@@ -11,52 +11,6 @@ export type KeyoappSite = {
   /** The home rows, in the order they are shown. */
   sections: readonly HomeSection[];
 };
-
-export type ChapterLine = { label: string; age: string; locked: boolean };
-
-/** A title as a listing or a home row shows it. */
-export type Card = {
-  id: string;
-  title: string;
-  cover: string;
-  type?: string;
-  status?: string;
-  genres?: string[];
-  score?: string;
-  reviews?: string;
-  discount?: string;
-  rank?: string;
-  chapters?: ChapterLine[];
-};
-
-export type Listing = { cards: Card[]; isLastPage: boolean };
-
-/** A row of a title's chapter list, before it is numbered. */
-export type ChapterRow = {
-  id: string;
-  label: string;
-  date: Date | undefined;
-  locked: boolean;
-  thumbnail?: string;
-};
-
-export type Details = {
-  title: string;
-  cover: string;
-  summary: string;
-  authors: string[];
-  artists: string[];
-  type: string;
-  status: string;
-  tags: Tag[];
-  /** Genres the page names without showing them, which still say who a title is for. */
-  hiddenGenres?: string[];
-  otherTitles?: string[];
-  facts?: Pair[];
-};
-
-/** A novel chapter's text as HTML, or a comic chapter's pages. */
-export type Reader = { title: string; pages: string[]; prose: string };
 
 /** The choices the site's own search offers, read off the site. */
 export type SearchOptions = {
@@ -76,10 +30,10 @@ export type Search = {
   genres: string[];
 };
 
-export type HomeSection = PageSectionSpec & {
-  style: SectionStyle;
-  /** Where the row is: a heading or selector on the front page, or a tab asked for alone. */
-  from: { heading: string } | { selector: string } | { tab: string } | { path: string };
+/** Where a row is: a heading or selector on the front page, or a tab asked for alone. */
+type From = { heading: string } | { selector: string } | { tab: string } | { path: string };
+
+export type HomeSection = SeriesSection<From> & {
   /** The search that lists more of the same, where the site has one. */
   browse?: Partial<Search>;
 };
@@ -90,15 +44,6 @@ export const FilterID = {
   MainGenre: "main-genre",
   Genres: "genres",
 } as const;
-
-export const PreferenceID = {
-  HideLockedChapters: "hide-locked-chapters",
-  SectionPrefix: "section",
-} as const;
-
-export function sectionPreferenceKey(id: string): string {
-  return `${PreferenceID.SectionPrefix}-${id}`;
-}
 
 const strip = (
   id: string,

@@ -249,7 +249,7 @@ const READS_HOME = new Set([
   ...PROBED.filter((name) =>
     fs
       .readFileSync(new URL(`../src/${name}/main.ts`, import.meta.url), "utf8")
-      .includes('from "../templates/keyoapp/'),
+      .includes('from "../templates/'),
   ),
 ]);
 /** That read meets a challenge itself, so they probe only when no row makes it. */

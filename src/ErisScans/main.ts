@@ -10,7 +10,7 @@ const BASE_URL = "https://erisscans.com";
 const info = {
   id: "erisscans",
   name: "ErisScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics from erisscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

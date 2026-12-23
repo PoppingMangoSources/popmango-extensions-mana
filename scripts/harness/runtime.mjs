@@ -156,14 +156,23 @@ export function createHttpBridge() {
           : message.bodyKind === BYTES_BODY
             ? Buffer.from(message.body, "base64")
             : message.body;
-      const raw = await fetch(message.url, {
-        method: METHODS[message.method] ?? "GET",
-        headers: withCookies(withAppUserAgent(message.headers), host),
-        body,
-        redirect: "follow",
-        signal: controller.signal,
-      });
-      keepCookies(raw, host);
+      const ask = (redirect) =>
+        fetch(message.url, {
+          method: METHODS[message.method] ?? "GET",
+          headers: withCookies(withAppUserAgent(message.headers), host),
+          body,
+          redirect,
+          signal: controller.signal,
+        });
+      let raw = await ask(body === undefined ? "manual" : "follow");
+      if (raw.status >= 300 && raw.status < 400 && raw.headers.has("location")) {
+        // Some sites answer a first visit by setting a cookie and sending it back to the same
+        // page. The app's jar holds it by then, where Node would go round without it.
+        keepCookies(raw, host);
+        await raw.body?.cancel();
+        raw = await ask("follow");
+      }
+      keepCookies(raw, new URL(raw.url || message.url).host);
       const bytes = new Uint8Array(await raw.arrayBuffer());
       return {
         ...keep(bytes),
