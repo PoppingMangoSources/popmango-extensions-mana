@@ -45,7 +45,7 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**32 sources available for Mana.**
+**31 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
@@ -77,7 +77,6 @@ becomes available to install.
 | <img src="media/sources/timelesstoons.png" width="22" align="top"/> **TimelessToons** | [timelesstoons.net](https://timelesstoons.net) | Mixed | v1.0.1 |
 | <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.6 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.5 |
-| <img src="media/sources/vortexscans.png" width="22" align="top"/> **VortexScans** | [vortexscans.org](https://vortexscans.org) | Mixed | v1.0.0 |
 | <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.7 |
 | <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.13 |
