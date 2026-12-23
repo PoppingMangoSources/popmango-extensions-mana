@@ -75,7 +75,7 @@ Everything reusable lives in `src/common/` and is **imported, not copied**:
 | `filters.ts` | `FilterReader` |
 | `search.ts` | `buildSearchForm`, `resolveSortId` |
 | `sections.ts` | `SectionSpec`, `toPageSections`, `listResults`, `pageOf` |
-| `highlights.ts` | `toBadge`/`firstFilled`/`typePill`/`statusPill`/`titleCase` for a tile's pill, `isMigration` for the origin |
+| `highlights.ts` | `toBadge`/`firstFilled`/`typePill`/`statusPill`/`titleCase` for a tile's pill, `subtitleOf` for the line under it, `isMigration` for the origin |
 | `preferences.ts` | `PreferenceStore`, `buildPreferenceMenu` |
 | `query.ts` | `withQuery` |
 | `dates.ts` | `parseDate`, `parseChapterNumber`, `relativeTime` |
@@ -219,6 +219,8 @@ The failures this repo has actually shipped, each silent:
 - [ ] The pill takes the best thing the site says about that title — what it grades it,
       else what it is, else where it has got to — worded with `typePill` / `statusPill`,
       and whatever it took is gone from that card's **subtitle**
+- [ ] The subtitle is built with `subtitleOf`: the chapter first wherever there is one, two
+      things at most
 - [ ] Info rows carry the site's whole read, the pill's pick included — `Detailed*` tiles
       draw no pill, so a row left out for the pill's sake is a row nobody sees
 - [ ] Every type and status passes through `titleCase`, so no tile shows one site's

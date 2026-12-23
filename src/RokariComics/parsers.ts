@@ -24,6 +24,7 @@ import {
   relativeTime,
   resolveUrl,
   panelMode,
+  subtitleOf,
   summaryOf,
   text,
   titleCase,
@@ -627,9 +628,9 @@ function sliceBalanced(source: string, start: number): string | undefined {
  * What a tile writes under its title.
  *
  * Every plain strip of covers names the chapter the theme prints on the card, so the line
- * reads as one thing wherever it is met. The detailed chart says only where the site put
- * it — everything else it knows goes to rows of its own beneath — and a grouped list says
- * nothing at all, its chapters being rows already.
+ * reads as one thing wherever it is met. The detailed chart adds where the site put it, with
+ * everything else it knows in rows of its own beneath, and a grouped list says nothing at
+ * all, its chapters being rows already.
  *
  * The line carries no symbols anywhere: a glyph belongs on a labelled row, where the key
  * says what it stands for.
@@ -637,7 +638,7 @@ function sliceBalanced(source: string, start: number): string | undefined {
 function buildSubtitle(card: Card, style: SubtitleStyle): string {
   switch (style) {
     case "rank":
-      return card.rank ? `#${card.rank}` : "";
+      return subtitleOf(card.chapter, card.rank ? `#${card.rank}` : "");
     case "hero":
     case "chapter":
       // The Popular widget prints no chapter of its own, so a ranked title the rest of the
@@ -666,7 +667,6 @@ function buildInfoRows(card: Card, style: SubtitleStyle): Pair[] {
   // Two genres: a third wraps and pushes the tile out of its row.
   const genres = card.genres.slice(0, GENRES_SHOWN).join(", ");
   if (genres) rows.push({ key: "Genres", value: genres });
-  if (card.chapter) rows.push({ key: "Chapter", value: card.chapter });
   return rows;
 }
 

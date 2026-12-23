@@ -20,6 +20,7 @@ import {
   decodeEntities,
   firstFilled,
   relativeTime,
+  subtitleOf,
   summaryFromHtml,
   toBadge,
   titleCase,
@@ -157,11 +158,11 @@ function buildSubtitle(item: TitleItem, style: SubtitleStyle, taken: string): st
   const updated = parseTimestamp(item.chapter_updated_at);
 
   if (style === "updated") {
-    return [chapterLabel, updated ? relativeTime(updated) : ""].filter(Boolean).join(" • ");
+    return subtitleOf(chapterLabel, updated ? relativeTime(updated) : "");
   }
   // The pill above may already be saying what the title is, in which case this line does not
   // repeat it.
-  return [chapterLabel, taken === kind ? "" : kind].filter(Boolean).join(" | ");
+  return subtitleOf(chapterLabel, taken === kind ? "" : kind);
 }
 
 /**

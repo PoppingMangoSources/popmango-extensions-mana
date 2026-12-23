@@ -135,6 +135,22 @@ export function firstFilled(...candidates: (string | undefined | null)[]): strin
   return "";
 }
 
+/** A third fact is cut off at the edge of a tile. */
+const SUBTITLE_FACTS = 2;
+
+/**
+ * The line under a title: the chapter first wherever the site gives one, then the one other
+ * thing worth saying. Pass them in that order. Blanks are skipped, so a title without a
+ * chapter moves up to the next fact, and whatever the pill took is passed as a blank.
+ */
+export function subtitleOf(...facts: (string | undefined | null)[]): string {
+  return facts
+    .map((fact) => (fact ?? "").trim())
+    .filter(Boolean)
+    .slice(0, SUBTITLE_FACTS)
+    .join(" • ");
+}
+
 /**
  * Whether this request came from the app moving a title between sources.
  *

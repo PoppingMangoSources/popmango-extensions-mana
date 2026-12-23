@@ -22,6 +22,7 @@ import {
   relativeTime,
   resolveUrl,
   statusPill,
+  subtitleOf,
   titleCase,
   toBadge,
   typePill,
@@ -141,10 +142,7 @@ export function toHighlight(
       key: unit.label,
       value: relativeTime(parseDate(unit.at)),
     }));
-    const heading =
-      tile === "latest" && newest
-        ? [newest.key, newest.value].filter(Boolean).join(" • ")
-        : progress;
+    const heading = tile === "latest" && newest ? subtitleOf(newest.key, newest.value) : progress;
     const info: Pair[] = [
       { key: "Rank", value: tile === "ranked" && extra.rank ? `#${extra.rank}` : "" },
       { key: "Type", value: type && `${Mark.Type} ${type}` },
@@ -165,13 +163,13 @@ export function toHighlight(
   const began = publicationDate(work.startDate, work.startPrecision);
   const state = type ? status : "";
   const subtitles: Record<typeof tile, string[]> = {
-    spotlight: [state, progress],
-    simple: [state, progress],
+    spotlight: [progress, state],
+    simple: [progress, state],
     // Every title in the row has the same status.
     finished: [chapters],
     began: [began && `Began ${began}`],
   };
-  const subtitle = subtitles[tile].filter(Boolean).join(" • ");
+  const subtitle = subtitleOf(...subtitles[tile]);
   return {
     ...base,
     ...(subtitle ? { subtitle } : {}),

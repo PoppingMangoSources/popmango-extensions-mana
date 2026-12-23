@@ -96,6 +96,8 @@ const MAX_SECTION_ITEMS = 60;
 const isDetailed = (style) => (SectionStyle[style] ?? "").startsWith("Detailed");
 /** A subtitle has room for this many facts before it is cut off. */
 const MAX_SUBTITLE_PARTS = 2;
+const CHAPTER = /^(?:vol\S*\s*\d+\s*)?(?:ch(?:apter|\.)|episode)\s*\d|^\d+\s+chapters?$/i;
+const factsOf = (item) => (item.subtitle ?? "").split(/\s+[\u2022\u00b7|]\s+/);
 
 /**
  * Where a row's tiles don't fit how the app lays them out. Only live answers show it: how
@@ -110,10 +112,10 @@ export function tileNotes(section, items) {
   if (isDetailed(section.style) && pills.length > 0) {
     notes.push(`${name} puts a pill on ${pills.length} detailed tile(s), which never draw one`);
   }
-  const long = items.find(
-    (item) => (item.subtitle ?? "").split(/\s+[\u2022\u00b7|]\s+/).length > MAX_SUBTITLE_PARTS,
-  );
+  const long = items.find((item) => factsOf(item).length > MAX_SUBTITLE_PARTS);
   if (long) notes.push(`${name} says more than two things in a subtitle: "${long.subtitle}"`);
+  const late = items.find((item) => factsOf(item).findIndex((fact) => CHAPTER.test(fact)) > 0);
+  if (late) notes.push(`${name} does not put the chapter first: "${late.subtitle}"`);
   const repeated = items.find(
     (item) => item.subtitle && item.info?.some(({ value }) => value === item.subtitle),
   );

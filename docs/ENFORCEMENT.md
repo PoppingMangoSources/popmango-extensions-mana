@@ -60,7 +60,7 @@ from the site, a device, or a reviewer. A static checker cannot prove them from 
 | Endpoints, selectors, fields, filters, sorting and pagination reflect the current site | Live responses through `bun run verify <Name>`, plus filter and next-page cases |
 | Every section, language, option and useful capability survives a port | Inventory against the reference and live site; inspect omissions explicitly |
 | The site is still at the address the source names | `bun run verify <Name>` fails when it redirects to another host |
-| A subtitle says two things at most, a detailed tile has no pill and does not repeat its heading | `bun run verify <Name>` prints a note under the home page |
+| A subtitle says two things at most, the chapter first; a detailed tile has no pill and does not repeat its heading | `bun run verify <Name>` prints a note under the home page |
 | Home names/order, title pills, info rows, labels and content-rating policy are correct | Request/output assertions where known; visual device review |
 | IDs and chapter order preserve library entries and reading progress | Stable fixtures and migration checks, including cross-edition duplicates and extras |
 | No N+1 work, unnecessary migration requests, bad cache invalidation or client races | Request traces with concurrent calls; dedicated regression tests for observed failures |

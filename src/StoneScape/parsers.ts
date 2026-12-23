@@ -18,6 +18,7 @@ import {
   decodeEntities,
   relativeTime,
   resolveUrl,
+  subtitleOf,
   summaryFromHtml,
   firstFilled,
   statusPill,
@@ -235,7 +236,6 @@ type InfoParts = {
 function buildInfoRows(style: SubtitleStyle, parts: InfoParts): Pair[] {
   const rows: Record<string, Pair | undefined> = {
     rating: parts.score ? { key: "Rating", value: parts.score } : undefined,
-    latest: parts.chapter ? { key: "Latest", value: `Chapter ${parts.chapter}` } : undefined,
     updated: parts.uploaded ? { key: "Updated", value: relativeTime(parts.uploaded) } : undefined,
     genres:
       parts.genres.length > 0
@@ -248,9 +248,7 @@ function buildInfoRows(style: SubtitleStyle, parts: InfoParts): Pair[] {
   // A format-led row gives its subtitle over to the format alone, so the count the section
   // was ranked on leads the rows with the state of the series directly beneath it.
   const order =
-    style === "kind"
-      ? ["rating", "views", "status", "latest"]
-      : ["rating", "latest", "updated", "genres", "views"];
+    style === "kind" ? ["rating", "views", "status"] : ["rating", "updated", "genres", "views"];
 
   return (
     order
@@ -272,20 +270,8 @@ function buildSubtitle(
   // The pill above may already be showing the count, in which case this line does not.
   const viewLabel = counted === parts.taken ? "" : counted;
 
-  switch (style) {
-    case "hero":
-      return [chapterLabel, viewLabel].filter(Boolean).join(" | ");
-    // The pill above already says what the series is, so this line says nothing rather
-    // than saying it twice.
-    case "kind":
-      return "";
-    // A row ranked by reading says what it was ranked on; a title with none falls back
-    // to the chapter rather than showing an empty line.
-    case "views":
-      return viewLabel || chapterLabel;
-    default:
-      return chapterLabel;
-  }
+  // The other rows have the count in a row of its own beneath.
+  return subtitleOf(chapterLabel, style === "hero" || style === "views" ? viewLabel : "");
 }
 
 /**

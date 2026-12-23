@@ -110,8 +110,9 @@ them alone unless that work was asked for.
 - The pill over a cover and the rows beneath a title answer to different rules: the pill
   takes the best single thing the site says and comes out of the subtitle; the rows keep
   everything, because the tiles that draw rows draw no pill.
-- A subtitle says two things at most. A detailed tile's subtitle is its heading, and what it
-  says is not said again in the rows beneath it.
+- A subtitle says two things at most, the chapter first wherever there is one: `Chapter 12 •
+  Ongoing`. Build it with `subtitleOf` (`src/common/highlights.ts`). A detailed
+  tile's subtitle is its heading, and what it says is not said again in the rows beneath it.
 - A home row keeps the site's own name for it. Rename nothing the site already titled.
 - Preserve preview sizes, sections and metadata when fixing performance. A smaller response
   is not evidence of a regression's cause; compare the previously fast revision first.

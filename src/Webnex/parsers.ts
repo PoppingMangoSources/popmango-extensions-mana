@@ -25,6 +25,7 @@ import {
   panelMode,
   parseStatus,
   resolveUrl,
+  subtitleOf,
   summaryOf,
   text,
   titleCase,
@@ -201,19 +202,17 @@ export function toHighlight(card: Card, style: TileStyle): Highlight {
     }));
     // A tile fits four rows under a heading, and a fifth pushes the title off it.
     info.push(...older.slice(0, 4 - info.length));
-    const subtitle = heading && [heading.key, heading.value].filter(Boolean).join(" • ");
+    const subtitle = subtitleOf(heading?.key, heading?.value);
     return { ...base, ...(subtitle ? { subtitle } : {}), info };
   }
 
   const pill = firstFilled(reads && `${Mark.Views} ${reads}`, typePill(card.kind));
-  const subtitle = [
-    card.rank ? `#${card.rank}` : "",
-    reads ? card.kind : "",
+  const subtitle = subtitleOf(
     newest?.label,
     newest?.age,
-  ]
-    .filter(Boolean)
-    .join(" • ");
+    card.rank ? `#${card.rank}` : "",
+    reads ? card.kind : "",
+  );
   return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(pill) };
 }
 

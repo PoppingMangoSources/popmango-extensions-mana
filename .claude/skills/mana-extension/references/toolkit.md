@@ -111,7 +111,8 @@ got to, then `""` for a cover with no pill. `Mark` holds the glyphs, and `typePi
 
 Whatever it took comes out of that card's **subtitle**, or the same thing is printed twice a
 thumb's width from itself; since which one it took varies per title, compare against `taken`
-rather than assuming. Its **info rows keep everything** — they only render on the `Detailed*`
+rather than assuming. Build that line with `subtitleOf(chapter, other)`: the chapter first
+wherever the site gives one, two things at most. Its **info rows keep everything** — they only render on the `Detailed*`
 styles, whose small thumbnails carry no pill, so a row dropped for the pill's sake is a row
 nobody sees. The app owns the tint, blur and shape; the text is all a source supplies.
 

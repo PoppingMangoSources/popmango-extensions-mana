@@ -67,7 +67,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "onisaga",
   name: "OniSaga",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Manga, manhwa, manhua and comics in many languages from onisaga.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

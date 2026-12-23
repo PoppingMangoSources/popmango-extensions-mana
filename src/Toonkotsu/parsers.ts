@@ -23,6 +23,7 @@ import {
   parseStatus,
   placeUnnumbered,
   statusPill,
+  subtitleOf,
   titleCase,
   toBadge,
   typePill,
@@ -145,9 +146,6 @@ export function toHighlight(
   const kind = typeOf(card);
   const state = statusOf(card);
   const reads = compactCount(card.follows);
-  const progress = latest
-    ? [chapterLabel(latest), latest.groups?.map(groupName).join(" & ")].filter(Boolean).join(" • ")
-    : progressOf(card);
 
   const pill =
     style === "hero"
@@ -159,15 +157,15 @@ export function toHighlight(
           statusPill(state),
         );
 
-  const subtitle = (
-    style === "hero"
-      ? [pill === typePill(kind) ? "" : kind, progress]
-      : style === "ranked"
-        ? [progress, rating]
-        : [progress]
-  )
-    .filter(Boolean)
-    .join(" • ");
+  const beside = {
+    hero: pill === typePill(kind) ? "" : kind,
+    ranked: rating,
+    detailed: "",
+    simple: "",
+  };
+  const subtitle = latest
+    ? subtitleOf(chapterLabel(latest), latest.groups?.map(groupName).join(" & "))
+    : subtitleOf(progressOf(card), beside[style]);
 
   const info: Pair[] = [];
   if (style === "ranked") {
