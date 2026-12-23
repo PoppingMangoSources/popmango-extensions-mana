@@ -236,7 +236,8 @@ function checkSource(source, catalog, changelog, base) {
 
   // --- Version and CHANGELOG have to agree; nothing else enforces it.
   check(name, /^\d+\.\d+\.\d+$/.test(source.version), `version "${source.version}" is not X.Y.Z`);
-  const heading = new RegExp(`^## ${name} \\(current: v(\\d+\\.\\d+\\.\\d+)\\)`, "m");
+  const escaped = name.replace(/[()]/g, "\\$&");
+  const heading = new RegExp(`^## ${escaped} \\(current: v(\\d+\\.\\d+\\.\\d+)\\)`, "m");
   const stated = heading.exec(changelog)?.[1];
   const changelogAt = {
     file: "CHANGELOG.md",

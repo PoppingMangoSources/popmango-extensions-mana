@@ -3,6 +3,7 @@
 import { HttpClient, OutcomeKind, RequestOrigin, type HttpResponse } from "@mana-app/types";
 
 import { base64ToBytes, hostOf, withQuery } from "../common/index.ts";
+import { KeptPage, type CanvasScope } from "../common/kept-page.ts";
 import { BASE_URL, IMAGE_URL } from "./model.ts";
 
 export function pageUrl(chapterId: string, index: number): string {
@@ -51,8 +52,8 @@ type Element = {
   getAttribute(name: string): string | null;
 };
 
-/** The page's own globals, as `drawSlices` reaches them; this runtime has no DOM of its own. */
-type PageScope = {
+/** The page's own globals, as `drawSlices` reaches them. */
+type PageScope = CanvasScope & {
   DOMParser: new () => {
     parseFromString(
       text: string,
@@ -60,17 +61,6 @@ type PageScope = {
     ): {
       documentElement: Element & { children: ArrayLike<Element> };
       getElementsByTagName(name: string): ArrayLike<Element>;
-    };
-  };
-  Image: new () => { src: string; decode(): Promise<void> };
-  document: {
-    createElement(name: "canvas"): {
-      width: number;
-      height: number;
-      getContext(kind: "2d"): {
-        drawImage(image: unknown, x: number, y: number, width: number, height: number): void;
-      } | null;
-      toDataURL(type: string, quality: number): string;
     };
   };
 };
@@ -119,49 +109,12 @@ export function drawSlices(svg: string): Promise<string> {
   });
 }
 
-type CanvasPage = Awaited<ReturnType<typeof WebViewPage.create>>;
-
-/**
- * One page kept open for every drawing. The app gives a source one WebView at a time, so
- * opening one per drawing made each wait for the last to close and load its own document;
- * kept open, a drawing costs only the drawing. It closes itself after 30 idle seconds.
- */
-let canvas: Promise<CanvasPage> | undefined;
-/** A page runs one action at a time, so drawings take their turn. */
-let turn: Promise<unknown> = Promise.resolve();
-
-async function openCanvas(): Promise<CanvasPage> {
-  const page = await WebViewPage.create({ timeout: 60 });
-  // A script-free document on the site's origin; the slices are data URIs and need nothing else.
-  await page.goto(`${BASE_URL}/robots.txt`, { waitUntil: "domcontentloaded" });
-  return page;
-}
-
-/** A page that closed itself while idle is opened again, once. */
-async function draw(svg: string): Promise<string> {
-  for (let attempt = 0; ; attempt++) {
-    canvas ??= openCanvas();
-    const opened = canvas;
-    try {
-      return await (await opened).evaluate(drawSlices, svg);
-    } catch (error) {
-      if (canvas === opened) canvas = undefined;
-      if (attempt > 0) throw error;
-      await opened.then((page) => page.close()).catch(() => undefined);
-    }
-  }
-}
+const canvas = new KeptPage(`${BASE_URL}/robots.txt`);
 
 async function flatten(response: HttpResponse): Promise<HttpResponse> {
-  if (typeof WebViewPage === "undefined") {
-    throw new Error(
-      "This version of Mana cannot draw Toonkotsu's tall pages (no WebView support).",
-    );
-  }
   const svg = await response.text();
-  const drawn = turn.then(() => draw(svg));
-  turn = drawn.catch(() => undefined);
-  return response.withBody(base64ToBytes(await drawn), { contentType: "image/jpeg" });
+  const drawn = await canvas.run(drawSlices, svg);
+  return response.withBody(base64ToBytes(drawn), { contentType: "image/jpeg" });
 }
 
 type Slice = { type: string; data: string };

@@ -356,6 +356,8 @@ export function toChapters(
 
 const PLAIN_TAGS = new Set("p br b strong i em u s h1 h2 h3 h4 ul ol li blockquote hr".split(" "));
 
+const BLOCK = /<(?:p|h\d|ul|ol|li|blockquote|hr)\b/;
+
 /** A chapter's prose with its plain markup and pictures, and none of the site's own. */
 export function proseOf(nodes: Cheerio<AnyNode>, siteUrl: string): string {
   const written = (node: AnyNode): string => {
@@ -371,6 +373,8 @@ export function proseOf(nodes: Cheerio<AnyNode>, siteUrl: string): string {
       return source ? `<img src="${escapeHtml(source)}">` : "";
     }
     const inside = element.children.map(written).join("");
+    // Lines some sites part with boxes instead of paragraphs, which would run together.
+    if (element.name === "div" && inside.trim() && !BLOCK.test(inside)) return `<p>${inside}</p>`;
     if (!PLAIN_TAGS.has(element.name)) return inside;
     return element.name === "br" || element.name === "hr"
       ? `<${element.name}>`
