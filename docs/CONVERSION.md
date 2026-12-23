@@ -35,10 +35,13 @@ already on that template.
 | :--- | :--- | :--- |
 | `keyoapp` | `KeyoappClassicSource`, `KeyoappV2Source`, `KeyoappLivewireSource`: one per version of the software | Home rows from `classicSections`, `v2Sections` or `livewireSections`, and `adult` for a site that is all adult |
 | `iken` | `IkenSource` | The rows its front page has, picked from `ROWS` |
+| `mangathemesia` | `ThemesiaSource` | The folder its titles are in, the rows its front page has (`STOCK`, or picked from `ROWS`), and `adult` for a site that is all adult |
 
 Tell the three Keyoapp versions apart by the front page: `article.ru-card` is V2, a
 `wire:snapshot` attribute is Livewire, and `/series/` listing its whole catalogue as
 `button[title]` is classic. An Iken site sets `window.__PUBLIC_API_URL__` to its own `api.` host.
+A MangaThemesia site has `.bixbox` around each row, `.bsx` tiles, and `ts_reader.run(` in a
+chapter page.
 
 A template extends `SeriesSource` (`src/common/series-source.ts`), which has the home page, its
 switches, locked chapters, search results and links. The template says how its software's pages

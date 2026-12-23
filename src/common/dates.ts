@@ -10,7 +10,7 @@
  * than a wrong guess.
  */
 
-const RELATIVE = /^\s*(?:about\s+)?(\d+(?:\.\d+)?)\s*([a-z]+)\.?\s*(?:ago)?\s*$/i;
+const RELATIVE = /^\s*(?:about\s+)?(\d+(?:\.\d+)?)\s*([a-z\u00e9]+)\.?\s*(?:ago)?\s*$/i;
 
 /** Length of each unit in milliseconds. Months and years are averages. */
 const UNIT_MS: Record<string, number> = {
@@ -51,6 +51,19 @@ const UNIT_ALIASES: Record<string, string> = {
   yr: "year",
   yrs: "year",
   years: "year",
+  seconde: "second",
+  secondes: "second",
+  heure: "hour",
+  heures: "hour",
+  jour: "day",
+  jours: "day",
+  semaine: "week",
+  semaines: "week",
+  mois: "month",
+  an: "year",
+  ans: "year",
+  année: "year",
+  années: "year",
 };
 
 const MONTHS: Record<string, number> = {
@@ -66,6 +79,16 @@ const MONTHS: Record<string, number> = {
   oct: 9,
   nov: 10,
   dec: 11,
+};
+
+/** French months that don't share their first letters with an English one, accents left off. */
+const FRENCH_MONTHS: Record<string, number> = {
+  fevrier: 1,
+  avril: 3,
+  mai: 4,
+  juin: 5,
+  juillet: 6,
+  aout: 7,
 };
 
 /**
@@ -128,7 +151,11 @@ function parseTimestamp(text: string): Date | undefined {
 
 /** Handles "March 5, 2024", "5 March 2024" and "Mar 5 2024". */
 function parseNamedMonth(text: string): Date | undefined {
-  const cleaned = text.replace(/(\d+)(st|nd|rd|th)\b/gi, "$1").replace(/,/g, " ");
+  const cleaned = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/(\d+)(st|nd|rd|th|er)\b/gi, "$1")
+    .replace(/,/g, " ");
 
   const monthFirst = /^([a-z]{3,})\s+(\d{1,2})\s+(\d{4})/i.exec(cleaned);
   const dayFirst = /^(\d{1,2})\s+([a-z]{3,})\s+(\d{4})/i.exec(cleaned);
@@ -142,7 +169,8 @@ function parseNamedMonth(text: string): Date | undefined {
 
   if (parts === undefined) return undefined;
 
-  const month = MONTHS[(parts.month ?? "").slice(0, 3).toLowerCase()];
+  const name = (parts.month ?? "").toLowerCase();
+  const month = FRENCH_MONTHS[name] ?? MONTHS[name.slice(0, 3)];
   if (month === undefined) return undefined;
 
   return utcDate(

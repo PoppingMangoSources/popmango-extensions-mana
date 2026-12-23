@@ -267,7 +267,12 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
       this.readChapters(contentId),
       this.hidesLocked(),
     ]);
-    return toChapters(rows, hideLocked, (id) => this.chapterUrl(contentId, id));
+    return toChapters(
+      rows,
+      hideLocked,
+      (id) => this.chapterUrl(contentId, id),
+      this.info.supportedLanguages?.[0],
+    );
   }
 
   /**
@@ -292,7 +297,8 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   /** The title a pasted link names, or the one its chapter belongs to. */
   private async linked(url: string): Promise<Highlight | undefined> {
     const bare = url.replace(/^http:/i, "https:").replace(/^https:\/\/www\./i, "https://");
-    if (!bare.toLowerCase().startsWith(`${this.siteUrl}/`)) return undefined;
+    const site = this.siteUrl.replace("://www.", "://");
+    if (!bare.toLowerCase().startsWith(`${site}/`)) return undefined;
     const id = await this.linkedTitle(bare);
     if (!id) return undefined;
     const { title, cover } = await this.readDetails(id, true);

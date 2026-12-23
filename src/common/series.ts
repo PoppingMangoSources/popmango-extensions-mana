@@ -89,6 +89,9 @@ export type Details = {
 /** A tile fits four rows under a heading, and a fifth pushes the title off it. */
 const TILE_ROWS = 4;
 
+/** What a site calls a chapter, in the languages its sources are in. */
+const CHAPTER = /^(chapter|chapitre)\s*(\d+(?:\.\d+)?)(?![\d.])\s*[-:\u2013\u2014]*\s*(.*)$/i;
+
 /** Reader shorthand, "ml" being male lead, which sites show in capitals. */
 const INITIALISMS = new Set(["fl", "jk", "mc", "ml", "sf"]);
 
@@ -129,7 +132,7 @@ export function names(credit: string): string[] {
 function ratingOf(genres: readonly string[], adult: boolean): ContentRating {
   if (adult) return ContentRating.EXPLICIT;
   const said = genres.map((genre) => genre.toLowerCase());
-  if (said.some((genre) => /^(?:adult|hentai)$|^smut|18\+/.test(genre))) {
+  if (said.some((genre) => /^(?:adult|hentai|\u00e9?e?rotique)$|^smut|18\+/.test(genre))) {
     return ContentRating.EXPLICIT;
   }
   return said.some((genre) => genre === "ecchi" || genre === "mature")
@@ -153,7 +156,7 @@ export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Hi
   // A chapter's name would fill the tile, and its page shows it.
   const label = (line: ChapterLine | undefined) =>
     line
-      ? `${line.locked ? `${Mark.Locked} ` : ""}${/^chapter\s+[\d.]*\d/i.exec(line.label)?.[0] ?? line.label}`
+      ? `${line.locked ? `${Mark.Locked} ` : ""}${/^(?:chapter|chapitre)\s+[\d.]*\d/i.exec(line.label)?.[0] ?? line.label}`
       : "";
 
   if (isDetailedStyle(style)) {
@@ -277,14 +280,17 @@ export function toContent(
 }
 
 /** A chapter's number and its whole label, with the name set off the same way on every site. */
-function readLabel(raw: string): { number: number | undefined; title: string } {
+function readLabel(raw: string): { number?: number; volume?: number; title: string } {
   const label = clean(raw);
-  const match = /^chapter\s*(\d+(?:\.\d+)?)(?![\d.])\s*[-:\u2013\u2014]*\s*(.*)$/i.exec(label);
-  if (!match) return { number: undefined, title: label || "Oneshot" };
-  const [, number = "", name = ""] = match;
+  const match = CHAPTER.exec(label);
+  if (!match) {
+    const volume = Number.parseFloat(/^vol(?:ume|\.)?\s*(\d+(?:\.\d+)?)/i.exec(label)?.[1] ?? "");
+    return { ...(Number.isNaN(volume) ? {} : { volume }), title: label || "Oneshot" };
+  }
+  const [, word = "", number = "", name = ""] = match;
   return {
     number: Number.parseFloat(number),
-    title: `Chapter ${number}${name ? ` - ${name}` : ""}`,
+    title: `${titleCase(word.toLowerCase())} ${number}${name ? ` - ${name}` : ""}`,
   };
 }
 
@@ -293,25 +299,30 @@ export function toChapters(
   rows: readonly ChapterRow[],
   hideLocked: boolean,
   webUrl: (id: string) => string,
+  language: string = DefinedLanguages.ENGLISH,
 ): Chapter[] {
   const chapters = new Map(
     rows
       .filter((row) => row.id && !(hideLocked && row.locked))
       .map((row) => [row.id, row] as const),
   );
-  const ordered = [...chapters.values()].reverse().map((row) => {
-    const { number, title } = readLabel(row.label);
-    return { row, title, number: number ?? 0, numbered: number !== undefined };
+  const read = [...chapters.values()].reverse().map((row) => ({ row, ...readLabel(row.label) }));
+  // Volumes are counted apart from chapters, and stand in for them where there are no others.
+  const inVolumes = read.every(({ number }) => number === undefined);
+  const ordered = read.map(({ row, title, volume, ...said }) => {
+    const number = inVolumes ? volume : said.number;
+    return { row, title, volume, number: number ?? 0, numbered: number !== undefined };
   });
   placeUnnumbered(ordered);
   return ordered
-    .map(({ row, title, number }, index) => ({
+    .map(({ row, title, volume, number }, index) => ({
       chapterId: row.id,
       number,
+      ...(volume === undefined ? {} : { volume }),
       index,
       title: `${row.locked ? `${Mark.Locked} ` : ""}${title}`,
       date: row.date ?? new Date(0),
-      language: DefinedLanguages.ENGLISH,
+      language,
       webUrl: webUrl(row.id),
       ...(row.thumbnail ? { thumbnail: row.thumbnail } : {}),
     }))

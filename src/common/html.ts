@@ -70,8 +70,9 @@ export function parseStatus(raw: string): PublicationStatus | undefined {
   if (/ongoing|releasing|publishing|updating|en cours|活躍|连载/.test(value)) {
     return PublicationStatus.ONGOING;
   }
-  if (/complet|finished|end(ed)?\b|完结|完結/.test(value)) return PublicationStatus.COMPLETED;
-  if (/hiatus|paused|on hold/.test(value)) return PublicationStatus.HIATUS;
+  if (/complet|termin\u00e9|finished|end(ed)?\b|完结|完結/.test(value))
+    return PublicationStatus.COMPLETED;
+  if (/hiatus|paused?\b|on hold/.test(value)) return PublicationStatus.HIATUS;
   if (/cancel|dropped|abandon/.test(value)) return PublicationStatus.CANCELLED;
   return undefined;
 }
