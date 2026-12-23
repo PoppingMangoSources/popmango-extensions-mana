@@ -244,6 +244,7 @@ const PROBED = fs
   .map((entry) => entry.slice(0, -".mana".length));
 /** Fill rows from the site's home page as well, on every open. */
 const READS_HOME = new Set([
+  "FlameComics",
   "OniSaga",
   "Webnex",
   ...PROBED.filter((name) =>

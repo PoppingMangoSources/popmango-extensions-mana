@@ -90,6 +90,10 @@ export function sortSeries(series: SeriesListItem[], sort: string): SeriesListIt
       return series.sort((left, right) => left.title.localeCompare(right.title));
     case SortID.TitleDescending:
       return series.sort((left, right) => right.title.localeCompare(left.title));
+    case SortID.Popularity:
+      return series.sort(
+        (left, right) => (left.popularityRank ?? Infinity) - (right.popularityRank ?? Infinity),
+      );
     case SortID.Likes:
       return series.sort((left, right) => (right.likes ?? 0) - (left.likes ?? 0));
     case SortID.Year:

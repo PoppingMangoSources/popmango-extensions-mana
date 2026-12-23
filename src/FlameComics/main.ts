@@ -46,7 +46,8 @@ import {
   toPageSections,
   type PreferenceValue,
   isMigration,
-  createClearanceProbe,
+  chapterDocument,
+  htmlChapter,
 } from "../common/index.ts";
 import { FlameComicsApi } from "./client.ts";
 import {
@@ -55,23 +56,28 @@ import {
   FilterID,
   PAGE_SIZE,
   PREFERENCE_DEFAULTS,
+  PreferenceID,
   SORT_OPTIONS,
   SectionID,
   SortID,
-  type ChapterReaderResponse,
+  type HomepageResponse,
   type SearchCriteria,
-  type SeriesDetailResponse,
   type SeriesListItem,
 } from "./model.ts";
 import {
   buildPageUrl,
+  chapterHtml,
+  formatChapterNumber,
+  idOf,
+  isNovel,
+  lockedChapters,
   parseChapters,
   parseContent,
   parseCarouselHighlight,
   parseFilterOptions,
   parseHighlight,
   parseSimilar,
-  seriesUrl,
+  titleUrl,
   type HighlightSubtitle,
 } from "./parsers.ts";
 import { filterSeries, sortSeries } from "./search.ts";
@@ -80,8 +86,8 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "flamecomics",
   name: "FlameComics",
-  version: "1.2.3",
-  description: "Manhwa, manhua and manga from flamecomics.xyz.",
+  version: "1.2.4",
+  description: "Comics and novels from flamecomics.xyz.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
   supportedLanguages: [DefinedLanguages.ENGLISH],
@@ -95,6 +101,24 @@ const config: SourceConfig = {
   owningLinks: ["flamecomics.xyz"],
 };
 
+/**
+ * Which part of the front page each row is. The poster rows have no chapter line, so they name
+ * the type and the like count.
+ */
+const HOME_ROWS: Record<
+  string,
+  {
+    container: "popularEntries" | "staffPicks" | "novels" | "latestEntries" | "latestNovels";
+    style: HighlightSubtitle;
+  }
+> = {
+  [SectionID.Popular]: { container: "popularEntries", style: "stats" },
+  [SectionID.StaffPicks]: { container: "staffPicks", style: "stats" },
+  [SectionID.Novels]: { container: "novels", style: "stats" },
+  [SectionID.Latest]: { container: "latestEntries", style: "chapter" },
+  [SectionID.LatestNovels]: { container: "latestNovels", style: "chapter" },
+};
+
 /** What the site's own page under a series asks for. */
 const SIMILAR_LIMIT = 5;
 
@@ -103,8 +127,6 @@ class FlameComicsSource
 {
   readonly info = info;
   readonly config = config;
-  // Asked before the home page hands over its rows, where the app passes a challenge itself.
-  private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
 
   private readonly api = new FlameComicsApi();
   private readonly preferences = new PreferenceStore(
@@ -170,15 +192,26 @@ class FlameComicsSource
     return buildPreferenceMenu(this.preferences, buildSettingsSections());
   }
 
+  /**
+   * The front page carries the rows, so it is read here and they are handed over filled in.
+   * A challenge is met here too, where the app passes it on its own.
+   */
   async getSectionsForPage(_link: PageLink): Promise<PageSection[]> {
-    const [enabled] = await Promise.all([
+    const [enabled, home] = await Promise.all([
       Promise.all(
         DISCOVER_SECTIONS.map((section) => this.preferences.flag(sectionPreferenceKey(section.id))),
       ),
-      this.ensureClearance(),
+      this.api.fetchHome().catch((error: unknown) => fallbackUnlessCloudflare(error, undefined)),
     ]);
+    const sections = toPageSections(DISCOVER_SECTIONS.filter((_, position) => enabled[position]));
+    if (!home) return sections;
 
-    return toPageSections(DISCOVER_SECTIONS.filter((_, position) => enabled[position]));
+    return sections.flatMap((section) => {
+      const items = this.homeItems(home, section.id);
+      if (items.length > 0) return { ...section, items };
+      // The site can turn this row off while it still has novels, which the app then asks for.
+      return section.id === SectionID.Novels ? section : [];
+    });
   }
 
   async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
@@ -186,59 +219,48 @@ class FlameComicsSource
     return { items: await this.sectionItems(sectionID) };
   }
 
-  /** Every row is served from the one homepage payload, so the page costs a single request. */
   private async sectionItems(sectionID: string): Promise<Highlight[]> {
-    const { pageProps } = await this.api.fetchHome();
+    const items = this.homeItems(await this.api.fetchHome(), sectionID);
+    if (items.length > 0 || sectionID !== SectionID.Novels) return items;
 
-    // The poster rows have no chapter line, so they name the type and the like count.
-    // The carousel is left bare — its artwork already carries the title.
-    const style: HighlightSubtitle =
-      sectionID === SectionID.Featured
-        ? "none"
-        : sectionID === SectionID.Popular || sectionID === SectionID.StaffPicks
-          ? "stats"
-          : "chapter";
+    const { series } = (await this.api.fetchBrowse()).pageProps;
+    const novels = series.filter((item) => isNovel(idOf(item)));
+    return sortSeries(novels, SortID.Popularity).map((item) => parseHighlight(item, "stats"));
+  }
 
+  private homeItems({ pageProps }: HomepageResponse, sectionID: string): Highlight[] {
     if (sectionID === SectionID.Featured) {
       // A slide only carries banner artwork, so the portrait cover and the chapter line are
-      // taken from the same payload's own blocks whenever the series appears in one.
-      const listed = new Map<number, SeriesListItem>();
+      // taken from the same payload's own blocks whenever the title appears in one.
+      const listed = new Map<string, SeriesListItem>();
       for (const container of ["popularEntries", "staffPicks", "latestEntries"] as const) {
         for (const block of pageProps[container]?.blocks ?? []) {
           for (const entry of block.series ?? []) {
-            if (!listed.has(entry.series_id)) listed.set(entry.series_id, entry);
+            if (!listed.has(idOf(entry))) listed.set(idOf(entry), entry);
           }
         }
       }
 
       return (pageProps.carousel ?? [])
         .map((slide) => {
-          const entry = slide.series_id == null ? undefined : listed.get(slide.series_id);
-          return entry ? parseHighlight(entry, style) : parseCarouselHighlight(slide);
+          const entry = listed.get(idOf(slide));
+          return entry ? parseHighlight(entry, "none") : parseCarouselHighlight(slide);
         })
         .filter((item): item is Highlight => item !== undefined);
     }
 
-    const container: "popularEntries" | "staffPicks" | "latestEntries" =
-      sectionID === SectionID.Popular
-        ? "popularEntries"
-        : sectionID === SectionID.StaffPicks
-          ? "staffPicks"
-          : "latestEntries";
+    const row = HOME_ROWS[sectionID];
+    if (!row) return [];
 
     // A container holds one or more named blocks; the row shows all of them in order.
-    const seen = new Set<number>();
-    const items: Highlight[] = [];
-
-    for (const block of pageProps[container]?.blocks ?? []) {
+    const items = new Map<string, Highlight>();
+    for (const block of pageProps[row.container]?.blocks ?? []) {
       for (const entry of block.series ?? []) {
-        if (seen.has(entry.series_id)) continue;
-        seen.add(entry.series_id);
-        items.push(parseHighlight(entry, style));
+        const id = idOf(entry);
+        if (id && !items.has(id)) items.set(id, parseHighlight(entry, row.style));
       }
     }
-
-    return items;
+    return [...items.values()];
   }
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {
@@ -258,7 +280,8 @@ class FlameComicsSource
     const window = matched.slice(start, start + PAGE_SIZE);
 
     return {
-      results: window.map((item: SeriesListItem) => parseHighlight(item)),
+      // The type tells a novel from the comic of the same name.
+      results: window.map((item: SeriesListItem) => parseHighlight(item, "stats")),
       isLastPage: start + window.length >= matched.length,
     };
   }
@@ -291,8 +314,10 @@ class FlameComicsSource
   }
 
   async getContent(contentId: string, context?: SourceContext): Promise<Content> {
-    const response = await this.api.fetchSeries<SeriesDetailResponse>(contentId);
-    const content = parseContent(contentId, response.pageProps.series);
+    const { series, novels } = (await this.api.fetchTitle(contentId)).pageProps;
+    const detail = novels ?? series;
+    if (!detail) throw new Error("Flame Comics has no such title");
+    const content = parseContent(contentId, detail);
 
     // A migration walks a whole library through here and wants only enough to match a
     // title, so the extra request below is bought once per title and thrown away.
@@ -304,7 +329,7 @@ class FlameComicsSource
       .fetchSimilar(contentId, SIMILAR_LIMIT)
       .catch((error: unknown) => fallbackUnlessCloudflare(error, [] as SeriesListItem[]));
 
-    const items = parseSimilar(similar.filter((item) => String(item.series_id) !== contentId));
+    const items = parseSimilar(similar.filter((item) => idOf(item) !== contentId));
     if (items.length === 0) return content;
 
     return {
@@ -322,42 +347,55 @@ class FlameComicsSource
   }
 
   async getChapters(contentId: string): Promise<Chapter[]> {
-    // One payload carries the series and its chapters.
-    const response = await this.api.fetchSeries<SeriesDetailResponse>(contentId);
-    return parseChapters(response.pageProps.chapters ?? []);
+    // One payload carries the title and its chapters.
+    const [{ pageProps }, hideLocked] = await Promise.all([
+      this.api.fetchTitle(contentId),
+      this.preferences.flag(PreferenceID.HideLocked),
+    ]);
+    const chapters = pageProps.chapters ?? [];
+    const locked = lockedChapters(pageProps.novels ?? pageProps.series ?? {}, chapters);
+    const shown = hideLocked ? chapters.filter((entry) => !locked.has(entry.token)) : chapters;
+    return parseChapters(contentId, shown, locked);
   }
 
-  async getChapterData(_contentId: string, chapterId: string): Promise<ChapterData> {
-    const [seriesId, token] = chapterId.split(":");
-    if (!seriesId || !token) throw new Error(`Unrecognised chapter id: ${chapterId}`);
+  async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
+    const token = chapterId.split(":")[1];
+    if (!token) throw new Error(`Unrecognised chapter id: ${chapterId}`);
 
-    const response = await this.api.fetchChapter<ChapterReaderResponse>(seriesId, token);
-    const chapter = response.pageProps.chapter;
+    const { response, chapter } = await this.api.fetchChapter(contentId, token);
+    if (isNovel(contentId)) {
+      const html = chapterHtml(chapter.content ?? "");
+      if (!html) {
+        throw new Error("This chapter has no text yet. An early-access one opens on the website.");
+      }
+      const name = chapter.chapter_title ? `: ${chapter.chapter_title}` : "";
+      const title = `Chapter ${formatChapterNumber(chapter.chapter)}${name}`;
+      return htmlChapter(response, chapterDocument(title, html));
+    }
 
     // `images` is keyed by page index as a string, so it is sorted numerically.
     const pages = Object.entries(chapter.images ?? {})
       .sort(([left], [right]) => Number(left) - Number(right))
-      .map(([, image]) => ({
-        url: buildPageUrl(chapter.series_id, chapter.token, image.name),
-      }));
+      .map(([, image]) => ({ url: buildPageUrl(contentId, chapter.token, image.name) }));
 
     if (pages.length === 0) throw new Error(`Flame Comics returned no pages for ${chapterId}`);
     return { pages };
   }
 
   async handleURL(url: string): Promise<DeepLinkContext | null> {
-    const seriesId = /\/series\/(\d+)/i.exec(url)?.[1];
-    if (!seriesId) return null;
+    const [, kind, number] = /\/(series|novel)\/(\d+)/i.exec(url) ?? [];
+    if (!kind || !number) return null;
+    const id = kind.toLowerCase() === "novel" ? `novel/${number}` : number;
 
     try {
-      const content = await this.getContent(seriesId);
+      const content = await this.getContent(id);
       return {
         content: {
-          id: seriesId,
+          id,
           title: content.title,
           cover: content.cover,
           ...(content.contentRating === undefined ? {} : { contentRating: content.contentRating }),
-          webUrl: seriesUrl(seriesId),
+          webUrl: titleUrl(id),
         },
       };
     } catch (error) {

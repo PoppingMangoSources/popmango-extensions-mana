@@ -31,12 +31,14 @@ export const FilterID = {
 
 export const PreferenceID = {
   SectionPrefix: "section",
+  HideLocked: "hide-locked-chapters",
 } as const;
 
 export const SortID = {
   Latest: "latest",
   TitleAscending: "title_asc",
   TitleDescending: "title_desc",
+  Popularity: "popularity",
   Likes: "likes",
   Year: "year",
   Random: "random",
@@ -46,6 +48,7 @@ export const SORT_OPTIONS: SortOption[] = [
   { id: SortID.Latest, title: "Latest Update", isDefault: true },
   { id: SortID.TitleAscending, title: "Title ↑" },
   { id: SortID.TitleDescending, title: "Title ↓" },
+  { id: SortID.Popularity, title: "Popularity" },
   { id: SortID.Likes, title: "Most Liked" },
   { id: SortID.Year, title: "Year" },
   { id: SortID.Random, title: "Random" },
@@ -54,7 +57,9 @@ export const SORT_OPTIONS: SortOption[] = [
 export const SectionID = {
   Popular: "popular",
   StaffPicks: "staff_picks",
+  Novels: "novels",
   Latest: "latest",
+  LatestNovels: "latest_novels",
   Featured: "featured",
 } as const;
 
@@ -72,9 +77,21 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     style: SectionStyle.SimpleSingleRow,
   },
   {
+    id: SectionID.Novels,
+    title: "Novels",
+    subtitle: "Prose, for the book reader",
+    style: SectionStyle.SimpleSingleRow,
+  },
+  {
     id: SectionID.Latest,
     title: "Latest Updates",
     subtitle: "Fresh chapters as they land",
+    style: SectionStyle.DetailedVerticalListGrouped,
+  },
+  {
+    id: SectionID.LatestNovels,
+    title: "Latest Novels",
+    subtitle: "Fresh prose as it lands",
     style: SectionStyle.DetailedVerticalListGrouped,
   },
   {
@@ -85,15 +102,18 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
   },
 ];
 
-export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean | number> =
-  Object.fromEntries(
+export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean | number> = {
+  [PreferenceID.HideLocked]: false,
+  ...Object.fromEntries(
     DISCOVER_SECTIONS.map((section) => [`${PreferenceID.SectionPrefix}-${section.id}`, true]),
-  );
+  ),
+};
+
+/** A novel has a `novel_id` and no `series_id`. The two are counted apart, so they overlap. */
+export type Numbered = { series_id?: number | null; novel_id?: number | null };
 
 /** A series as the listing endpoints return it; the shape varies slightly per endpoint. */
-export type SeriesListItem = {
-  series_id: number;
-  novel_id?: number | null;
+export type SeriesListItem = Numbered & {
   title: string;
   description?: string;
   language?: string;
@@ -107,6 +127,7 @@ export type SeriesListItem = {
   year?: number;
   status?: string;
   likes?: number;
+  popularityRank?: number;
   cover: string;
   last_edit: number;
   updated?: number;
@@ -115,7 +136,6 @@ export type SeriesListItem = {
 };
 
 export type ChapterListItem = {
-  series_id: number;
   chapter: string;
   title?: string;
   language?: string;
@@ -130,9 +150,7 @@ export type HomepageBlock = {
   series: SeriesListItem[];
 };
 
-export type CarouselSlide = {
-  series_id: number | null;
-  novel_id?: number | null;
+export type CarouselSlide = Numbered & {
   title: string;
   image: string;
   categories?: string[];
@@ -141,9 +159,11 @@ export type CarouselSlide = {
 
 export type HomepageResponse = {
   pageProps: {
-    popularEntries: { blocks: HomepageBlock[] };
-    latestEntries: { blocks: HomepageBlock[] };
-    staffPicks: { blocks: HomepageBlock[] };
+    popularEntries?: { blocks: HomepageBlock[] };
+    latestEntries?: { blocks: HomepageBlock[] };
+    staffPicks?: { blocks: HomepageBlock[] };
+    novels?: { blocks: HomepageBlock[] };
+    latestNovels?: { blocks: HomepageBlock[] };
     carousel?: CarouselSlide[];
   };
 };
@@ -154,36 +174,46 @@ export type BrowseResponse = {
   };
 };
 
-export type SeriesDetail = {
-  series_id: number;
-  title: string;
-  altTitles?: string[];
-  description?: string;
-  language?: string;
-  type?: string;
-  tags?: string[];
-  country?: string;
-  author?: string[];
-  artist?: string[];
-  publisher?: string[];
-  year?: number;
-  status?: string;
-  likes?: number;
-  cover: string;
-  last_edit: number;
+/** How a title keeps its newest chapters for those who pay. */
+export type EarlyAccess = {
+  unlock_policy?: string | null;
+  locked_chapter_count?: number | null;
+  locked_chapter_percent?: number | null;
+  locked_chapter_max?: number | null;
 };
+
+export type SeriesDetail = Numbered &
+  EarlyAccess & {
+    title: string;
+    altTitles?: string[];
+    description?: string;
+    language?: string;
+    type?: string;
+    tags?: string[];
+    country?: string;
+    author?: string[];
+    artist?: string[];
+    publisher?: string[];
+    year?: number;
+    status?: string;
+    likes?: number;
+    cover: string;
+    last_edit: number;
+  };
 
 export type ChapterDetail = {
   chapter_id: number;
-  series_id: number;
   chapter: string;
   title?: string;
   release_date: number;
+  price?: string | null;
+  public_release?: number | null;
   token: string;
 };
 
 export type SeriesDetailResponse = {
-  pageProps: { series: SeriesDetail; chapters: ChapterDetail[] };
+  // A novel's page names its one title `novels`.
+  pageProps: { series?: SeriesDetail; novels?: SeriesDetail; chapters?: ChapterDetail[] };
 };
 
 export type ChapterImage = { name: string };
@@ -191,9 +221,12 @@ export type ChapterImage = { name: string };
 export type ChapterReaderResponse = {
   pageProps: {
     chapter: {
-      series_id: number;
       token: string;
-      images: Record<string, ChapterImage>;
+      chapter: string;
+      chapter_title?: string;
+      images?: Record<string, ChapterImage>;
+      /** A novel's text, left out while the chapter is in early access. */
+      content?: string | null;
     };
   };
 };

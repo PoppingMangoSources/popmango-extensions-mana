@@ -10,9 +10,15 @@ export function sectionPreferenceKey(sectionId: string): string {
 export function buildSettingsSections(): PreferenceSection[] {
   return [
     {
-      header: "Home Sections",
+      header: "Chapters",
       footer:
-        "All three rows come from one request, so turning any off costs nothing and saves nothing — it only tidies the page.",
+        "Early-access chapters open on the website. Listed here they carry a padlock and cannot " +
+        "be opened, but they show what is ahead. Turn this on to leave them out.",
+      fields: [{ type: "toggle", key: PreferenceID.HideLocked, title: "Hide Locked Chapters" }],
+    },
+    {
+      header: "Home Sections",
+      footer: "A section is left out while the site has nothing in it.",
       fields: DISCOVER_SECTIONS.map((section) => ({
         type: "toggle" as const,
         key: sectionPreferenceKey(section.id),

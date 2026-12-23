@@ -52,7 +52,7 @@ becomes available to install.
 | <img src="media/sources/artlapsa.png" width="22" align="top"/> **ArtLapsa** | [artlapsa.com](https://artlapsa.com) | Mixed | v1.0.1 |
 | <img src="media/sources/asmodeusscans.png" width="22" align="top"/> **AsmodeusScans** | [asmotoon.com](https://asmotoon.com) | Mixed | v1.0.1 |
 | <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | Mixed | v1.0.1 |
-| <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.3 |
+| <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.4 |
 | <img src="media/sources/genztoon.png" width="22" align="top"/> **GenzToon** | [genztoons.net](https://genztoons.net) | Mixed | v1.0.1 |
 | <img src="media/sources/hivescans.png" width="22" align="top"/> **HiveScans** | [hivetoons.org](https://hivetoons.org) | Mixed | v1.0.0 |
 | <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | Mixed | v1.0.1 |

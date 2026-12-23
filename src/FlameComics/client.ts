@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { CloudflareError, HttpClient } from "@mana-app/types";
+import { CloudflareError, HttpClient, type HttpResponse } from "@mana-app/types";
 
 import {
   fallbackUnlessCloudflare,
@@ -15,9 +15,12 @@ import {
   FALLBACK_BUILD_ID,
   PAYLOAD_TTL_MS,
   type BrowseResponse,
+  type ChapterReaderResponse,
   type HomepageResponse,
+  type SeriesDetailResponse,
   type SeriesListItem,
 } from "./model.ts";
+import { isNovel, pathOf } from "./parsers.ts";
 
 type Cached<T> = { value: Promise<T>; at: number };
 
@@ -48,39 +51,33 @@ export class FlameComicsApi {
     return this.client;
   }
 
-  private async fetchText(url: string): Promise<string> {
+  private async fetchOk(url: string): Promise<HttpResponse> {
     const response = await this.http.get(url);
     if (response.status >= 400) {
       throw new Error(`Flame Comics rejected the request (HTTP ${response.status})`);
     }
-    return response.text();
+    return response;
   }
 
-  /** The build id sits in the homepage's own `__NEXT_DATA__`. */
+  /** The front page's data names the build every other page's data is kept under. */
   private async fetchBuildId(): Promise<string> {
-    const now = Date.now();
-    if (this.buildId && now - this.buildIdAt < BUILD_ID_TTL_MS) return this.buildId;
-
-    const html = await this.fetchText(`${BASE_URL}/`).catch((error: unknown) =>
-      fallbackUnlessCloudflare(error, ""),
-    );
-    this.buildId = /"buildId":"([^"]+)"/.exec(html)?.[1] ?? FALLBACK_BUILD_ID;
-    this.buildIdAt = now;
-    return this.buildId;
+    if (!this.buildId || Date.now() - this.buildIdAt >= BUILD_ID_TTL_MS) {
+      await this.fetchHome().catch((error: unknown) => fallbackUnlessCloudflare(error, undefined));
+    }
+    return this.buildId ?? FALLBACK_BUILD_ID;
   }
 
   /**
-   * Fetches a `/_next/data/<build id>/…` payload, retrying once with a fresh build id —
+   * Fetches a `/_next/data/<build id>/…` payload, retrying once with a fresh build id
    * a redeploy rotates it and every stored id 404s at that moment.
    */
-  private async fetchData<T>(segments: string[], query?: Record<string, string>): Promise<T> {
-    const attempt = async (buildId: string): Promise<T> => {
+  private async fetchData(path: string, query?: Record<string, string>): Promise<HttpResponse> {
+    const attempt = (buildId: string): Promise<HttpResponse> => {
       const url = new UrlBuilder(BASE_URL).addPathComponent("_next").addPathComponent("data");
       url.addPathComponent(buildId);
-      for (const segment of segments) url.addPathComponent(segment);
+      for (const segment of `${path}.json`.split("/")) url.addPathComponent(segment);
       for (const [key, value] of Object.entries(query ?? {})) url.setQueryItem(key, value);
-
-      return JSON.parse(await this.fetchText(url.build())) as T;
+      return this.fetchOk(url.build());
     };
 
     const current = await this.fetchBuildId();
@@ -90,6 +87,7 @@ export class FlameComicsApi {
       if (error instanceof CloudflareError) throw error;
 
       this.buildId = undefined;
+      this.home = undefined;
       const refreshed = await this.fetchBuildId();
       if (refreshed === current) throw error;
       return attempt(refreshed);
@@ -102,10 +100,10 @@ export class FlameComicsApi {
     return { value, at: Date.now() };
   }
 
-  /** One payload carries every home row, so the whole page costs a single request. */
+  /** The front page itself carries every home row, so the whole page costs a single request. */
   async fetchHome(): Promise<HomepageResponse> {
     this.home = this.cached(this.home, () =>
-      this.fetchData<HomepageResponse>(["index.json"]).catch((error: unknown) => {
+      this.readHome().catch((error: unknown) => {
         this.home = undefined;
         throw error;
       }),
@@ -113,39 +111,56 @@ export class FlameComicsApi {
     return this.home.value;
   }
 
+  private async readHome(): Promise<HomepageResponse> {
+    const html = await (await this.fetchOk(`${BASE_URL}/`)).text();
+    const data = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+    if (!data) throw new Error("Flame Comics sent its front page without its data");
+    const { buildId, props } = JSON.parse(data) as { buildId: string; props: HomepageResponse };
+    this.buildId = buildId;
+    this.buildIdAt = Date.now();
+    return props;
+  }
+
   /** The site has no search endpoint; browse returns every series and is filtered here. */
   async fetchBrowse(): Promise<BrowseResponse> {
     this.browse = this.cached(this.browse, () =>
-      this.fetchData<BrowseResponse>(["browse.json"]).catch((error: unknown) => {
-        this.browse = undefined;
-        throw error;
-      }),
+      this.fetchData("browse")
+        .then((response) => response.json<BrowseResponse>())
+        .catch((error: unknown) => {
+          this.browse = undefined;
+          throw error;
+        }),
     );
     return this.browse.value;
   }
 
-  async fetchSeries<T>(seriesId: string): Promise<T> {
-    return this.fetchData<T>(["series", `${seriesId}.json`], { id: seriesId });
+  async fetchTitle(id: string): Promise<SeriesDetailResponse> {
+    const response = await this.fetchData(pathOf(id), { id: id.replace("novel/", "") });
+    return response.json<SeriesDetailResponse>();
   }
 
-  async fetchChapter<T>(seriesId: string, token: string): Promise<T> {
-    return this.fetchData<T>(["series", seriesId, `${token}.json`], { id: seriesId, token });
+  /** The answer comes with it, for a novel's chapter to be handed over in. */
+  async fetchChapter(id: string, token: string) {
+    const query = { id: id.replace("novel/", ""), token };
+    const response = await this.fetchData(`${pathOf(id)}/${token}`, query);
+    const { pageProps } = await response.json<ChapterReaderResponse>();
+    return { response, chapter: pageProps.chapter };
   }
 
   /**
    * The recommendations come from a plain API route rather than a page payload, so this one
    * carries no build id and survives a redeploy untouched.
    */
-  async fetchSimilar(seriesId: string, limit: number): Promise<SeriesListItem[]> {
+  async fetchSimilar(id: string, limit: number): Promise<SeriesListItem[]> {
     const url = new UrlBuilder(BASE_URL)
       .addPathComponent("api")
       .addPathComponent("similar")
-      .setQueryItem("id", seriesId)
-      .setQueryItem("type", "series")
+      .setQueryItem("id", id.replace("novel/", ""))
+      .setQueryItem("type", isNovel(id) ? "novel" : "series")
       .setQueryItem("limit", limit)
       .build();
 
-    const parsed: unknown = JSON.parse(await this.fetchText(url));
+    const parsed: unknown = await (await this.fetchOk(url)).json();
     return Array.isArray(parsed) ? (parsed as SeriesListItem[]) : [];
   }
 }

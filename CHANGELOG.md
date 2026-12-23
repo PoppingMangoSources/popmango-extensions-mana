@@ -332,7 +332,19 @@ counted up from `1.0.0`.
 
 - Webnex, with the site's own home rows, reader shelves, every filter and sort, tracker links, and settings for ratings, types, hidden genres, home sections and groups.
 
-## FlameComics (current: v1.2.3)
+## FlameComics (current: v1.2.4)
+
+### Added
+
+- Novels, which open in the book reader, with a Novels row on the home page and a Latest Novels row for when the site fills it.
+- Early-access chapters carry a padlock, with a setting to leave them out.
+- A Popularity sort, and the type under each search result to tell a novel from the comic of the same name.
+
+### Changed
+
+- The home page loads from one request instead of three, and a row the site has nothing in is left out.
+
+## FlameComics (v1.2.3)
 
 ### Fixed
 

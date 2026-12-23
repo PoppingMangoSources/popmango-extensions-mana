@@ -18,6 +18,7 @@ import {
 
 import {
   panelMode,
+  Mark,
   clean,
   firstFilled,
   relativeTime,
@@ -32,25 +33,39 @@ import {
   CDN_URL,
   type CarouselSlide,
   type ChapterDetail,
+  type EarlyAccess,
+  type Numbered,
   type SeriesDetail,
   type SeriesListItem,
 } from "./model.ts";
 
-export function seriesUrl(seriesId: number | string): string {
-  return `${BASE_URL}/series/${seriesId}`;
+/** A comic keeps the bare number it has always had here; a novel's says what it is. */
+export function idOf({ series_id: series, novel_id: novel }: Numbered): string {
+  if (series != null) return String(series);
+  return novel == null ? "" : `novel/${novel}`;
+}
+
+export function isNovel(id: string): boolean {
+  return id.startsWith("novel/");
+}
+
+/** Where a title is on the site, which its data and its pictures follow. */
+export function pathOf(id: string): string {
+  return isNovel(id) ? id : `series/${id}`;
+}
+
+export function titleUrl(id: string): string {
+  return `${BASE_URL}/${pathOf(id)}`;
 }
 
 /** `last_edit` doubles as the cache-buster the site appends. */
-export function buildCoverUrl(item: {
-  series_id: number;
-  cover: string;
-  last_edit: number;
-}): string {
-  return `${CDN_URL}/uploads/images/series/${item.series_id}/${item.cover}?${item.last_edit}`;
+export function buildCoverUrl(item: Numbered & { cover: string; last_edit: number }): string {
+  const folder = pathOf(idOf(item)).replace("novel/", "novels/");
+  return `${CDN_URL}/uploads/images/${folder}/${item.cover}?${item.last_edit}`;
 }
 
-export function buildPageUrl(seriesId: number, token: string, name: string): string {
-  return `${CDN_URL}/uploads/images/series/${seriesId}/${token}/${encodeURIComponent(name)}?${token}`;
+export function buildPageUrl(id: string, token: string, name: string): string {
+  return `${CDN_URL}/uploads/images/${pathOf(id)}/${token}/${encodeURIComponent(name)}?${token}`;
 }
 
 export function parseStatus(status: string | undefined): PublicationStatus | undefined {
@@ -79,6 +94,9 @@ export function parseContentType(type: string | undefined): ContentType | undefi
       return ContentType.MANGA;
     case "comic":
       return ContentType.COMIC;
+    case "novel":
+    case "web novel":
+      return ContentType.NOVEL;
     default:
       return undefined;
   }
@@ -144,14 +162,14 @@ export function parseHighlight(
         : "";
 
   return {
-    id: String(item.series_id),
+    id: idOf(item),
     title: clean(item.title),
     cover: buildCoverUrl(item),
     ...(subtitle ? { subtitle } : {}),
     ...(badge === undefined ? {} : { badge }),
     ...(info.length > 0 ? { info } : {}),
     contentRating: parseRating(categories),
-    webUrl: seriesUrl(item.series_id),
+    webUrl: titleUrl(idOf(item)),
   };
 }
 
@@ -163,34 +181,35 @@ export function parseSimilar(items: readonly SeriesListItem[]): SimpleHighlight[
   return items.map((item) =>
     additionalInfo.highlights.item({
       type: AdditionalInfoType.Highlights,
-      id: String(item.series_id),
+      id: idOf(item),
       title: clean(item.title),
       cover: buildCoverUrl(item),
       contentRating: parseRating(item.categories ?? []),
-      webUrl: seriesUrl(item.series_id),
+      webUrl: titleUrl(idOf(item)),
     }),
   );
 }
 
-/** A carousel slide names a series but carries its own artwork under a separate folder. */
+/** A carousel slide names a title but carries its own artwork under a separate folder. */
 export function parseCarouselHighlight(slide: CarouselSlide): Highlight | undefined {
-  if (slide.series_id == null) return undefined;
+  const id = idOf(slide);
+  if (!id) return undefined;
 
   return {
-    id: String(slide.series_id),
+    id,
     title: clean(slide.title),
     cover: `${CDN_URL}/uploads/images/carousel/${slide.image}`,
     contentRating: parseRating(slide.categories ?? []),
-    webUrl: seriesUrl(slide.series_id),
+    webUrl: titleUrl(id),
   };
 }
 
-export function parseContent(seriesId: string, detail: SeriesDetail): Content {
+export function parseContent(id: string, detail: SeriesDetail): Content {
   const categories = categoriesOf(detail);
   const tags: Tag[] = categories.map((name) => ({ id: name.toLowerCase(), title: name }));
 
   const status = parseStatus(detail.status);
-  const contentType = parseContentType(detail.type);
+  const contentType = isNovel(id) ? ContentType.NOVEL : parseContentType(detail.type);
 
   const creators = [...(detail.author ?? []), ...(detail.artist ?? [])]
     .map((name) => name.trim())
@@ -209,7 +228,7 @@ export function parseContent(seriesId: string, detail: SeriesDetail): Content {
     ...(panel === undefined ? {} : { recommendedPanelMode: panel }),
     contentRating: parseRating(categories),
     ...(creators.length > 0 ? { creators: [...new Set(creators)] } : {}),
-    webUrl: seriesUrl(seriesId),
+    webUrl: titleUrl(id),
   };
 }
 
@@ -219,25 +238,81 @@ export function formatChapterNumber(raw: string): string {
   return Number.isFinite(value) ? String(value) : raw;
 }
 
-export function parseChapters(chapters: readonly ChapterDetail[]): Chapter[] {
+/**
+ * Which chapters are still in early access, by the site's own rule. A priced chapter opens at
+ * its public release, or, where a title rolls, once enough newer ones have come out.
+ */
+export function lockedChapters(
+  access: EarlyAccess,
+  chapters: readonly ChapterDetail[],
+  now = Date.now() / 1000,
+): Set<string> {
+  let count = access.locked_chapter_count || 10;
+  if (access.locked_chapter_percent) {
+    const percent = Math.min(access.locked_chapter_percent, 100);
+    count = Math.max(count, Math.ceil((chapters.length * percent) / 100));
+    if (access.locked_chapter_max) count = Math.min(count, access.locked_chapter_max, 100);
+  }
+  const numbers = chapters
+    .map((entry) => Number.parseFloat(entry.chapter))
+    .filter(Number.isFinite)
+    .sort((left, right) => right - left);
+  const oldestHeld = numbers[Math.min(count, numbers.length) - 1] ?? 0;
+
+  const isHeld = ({ price, public_release: opens, chapter }: ChapterDetail): boolean => {
+    if (!(Number.parseFloat(price ?? "") > 0)) return false;
+    if (opens) return now < opens;
+    return access.unlock_policy === "ROLLING_LATEST" && Number.parseFloat(chapter) >= oldestHeld;
+  };
+  return new Set(chapters.filter(isHeld).map((entry) => entry.token));
+}
+
+const INLINE = "strong|b|em|i|u|s|sup|sub|h[1-6]|p|span|div|blockquote|ul|ol|li";
+
+/** The older chapters are bare lines with a stray tag here and there, and no paragraphs. */
+export function chapterHtml(content: string): string {
+  const html = content
+    .replace(/<(script|style|iframe)\b[\s\S]*?<\/\1>/gi, "")
+    .replace(
+      /(?:<strong>Listen to this Chapter\.<\/strong>\s*)?\[audio[^\]]*\](?:\[\/audio\])?/gi,
+      "",
+    )
+    .replace(new RegExp(`<(${INLINE})\\s[^>]*>`, "gi"), "<$1>");
+  const paragraphs = /<p>/i.test(html)
+    ? html
+    : html
+        .split(/\r?\n|<br\s*\/?>/i)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => (/^<hr/i.test(line) ? line : `<p>${line}</p>`))
+        .join("\n");
+  return paragraphs.replace(/<p>(?:\s|&nbsp;)*<\/p>/gi, "").trim();
+}
+
+export function parseChapters(
+  id: string,
+  chapters: readonly ChapterDetail[],
+  locked: ReadonlySet<string>,
+): Chapter[] {
   const parsed = chapters.map((entry) => {
     const value = Number.parseFloat(entry.chapter);
     // Whether the site stated a number at all, which is not the same as whether it is
     // zero: a prologue numbered 0 opens the run and belongs exactly where it is.
     const numbered = Number.isFinite(value);
     const name = clean(entry.title ?? "");
-    const label = `Chapter ${formatChapterNumber(entry.chapter)}`;
+    const lock = locked.has(entry.token) ? `${Mark.Locked} ` : "";
+    const label = `${lock}Chapter ${formatChapterNumber(entry.chapter)}`;
 
     return {
       // Both halves are needed to reach the reader payload.
-      chapterId: `${entry.series_id}:${entry.token}`,
+      chapterId: `${id}:${entry.token}`,
       number: numbered ? value : 0,
       index: 0,
       // The app prints this verbatim and never joins the number onto it.
       title: name ? `${label} - ${name}` : label,
       date: new Date(entry.release_date * 1000),
       language: DefinedLanguages.ENGLISH,
-      webUrl: `${seriesUrl(entry.series_id)}/${entry.token}`,
+      webUrl: `${titleUrl(id)}/${entry.token}`,
       numbered,
     };
   });
