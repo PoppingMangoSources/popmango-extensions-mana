@@ -517,7 +517,13 @@ Then **take whatever the pill got out of that card's subtitle** — the two sit 
 width apart on a plain strip, and the pill falls through, so compare against `taken` rather
 than assuming which one it was.
 
-**Its info rows keep everything.** `Highlight.info` only renders on the `Detailed*` styles,
+**A subtitle says two things at most, the chapter first** wherever the site gives one:
+`Chapter 12 • Ongoing`, never `Ongoing • Chapter 12`. `subtitleOf(chapter, other)` in
+`src/common/highlights.ts` builds it, skipping blanks and dropping a third. On a `Detailed*`
+tile that line is the heading, so the chapter it names is the one thing left out of the rows
+below.
+
+**Its info rows keep everything else.** `Highlight.info` only renders on the `Detailed*` styles,
 and no pill is drawn over the small thumbnails those use — so a row dropped because a pill
 "already said it" is a row the reader never sees. Every source's rows carry the site's whole
 read: rating, count, type, status, chapter, in a stable order, whether or not the pill took
