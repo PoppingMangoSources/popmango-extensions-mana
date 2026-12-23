@@ -37,6 +37,7 @@ what it ignores, and what each choice costs.
 | `scripts/` | Build, page generation, README generation, verification harness |
 | `scripts/probes/` | Per-source fixtures naming a title and chapter for `bun run verify` |
 | `scripts/harness/` | The host shims `verify` runs a built bundle against |
+| `scripts/source-rules.mjs` | The rules `check` reads out of a source's code, each with a test |
 | `scripts/site/` | The published page's stylesheet |
 | `media/` | README artwork and per-source icons |
 
@@ -60,6 +61,10 @@ bun run dev              # serves dist/ over HTTP for a device, rebuilding on sa
 Run `bun run tools` after installing dependencies, then `bun run validate` before calling a change done.
 The same complete gate runs in pre-push, Test and both publishing workflows.
 [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) maps automatic checks and required review evidence.
+`check` also prints notes for the sources you changed: judgement calls that fail nothing, each
+to be fixed or answered. For a line-by-line review, the `source-auditor` agent reads one
+source against these guides and changes nothing.
+
 Run the individual commands while developing. `verify` needs the network, which a
 sandboxed agent usually does not have — CI is where a source meets its site, so read the
 Contract run rather than assuming a green local build means anything about the live site.
@@ -105,6 +110,8 @@ them alone unless that work was asked for.
 - The pill over a cover and the rows beneath a title answer to different rules: the pill
   takes the best single thing the site says and comes out of the subtitle; the rows keep
   everything, because the tiles that draw rows draw no pill.
+- A subtitle says two things at most. A detailed tile's subtitle is its heading, and what it
+  says is not said again in the rows beneath it.
 - A home row keeps the site's own name for it. Rename nothing the site already titled.
 - Preserve preview sizes, sections and metadata when fixing performance. A smaller response
   is not evidence of a regression's cause; compare the previously fast revision first.

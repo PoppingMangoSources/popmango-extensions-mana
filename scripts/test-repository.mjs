@@ -5,8 +5,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { markdownProblems, sourceProblems, workflowProblems } from "./check-repository.mjs";
-import { verify } from "./verify-source.mjs";
+import {
+  markdownProblems,
+  mentionProblems,
+  sourceProblems,
+  staleHelpers,
+  workflowProblems,
+} from "./check-repository.mjs";
+import { SectionStyle } from "@mana-app/types";
+import { movedSite, tileNotes, verify } from "./verify-source.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -89,6 +96,43 @@ test("local documentation links must resolve from their actual location", (t) =>
   assert.equal(markdownProblems("[rules](missing.md)", "README.md", directory).length, 1);
 });
 
+test("a link that would notify another repository is refused, and our own is not", () => {
+  for (const text of [
+    "See https://github.com/someone/else/pull/12",
+    "// from github.com/someone/else/commit/abc123",
+    "Fixes someone/else#12",
+  ])
+    assert.equal(mentionProblems(text, "a.md").length, 1, text);
+  assert.deepEqual(
+    mentionProblems(
+      "https://github.com/PoppingMangoSources/popmango-extensions-mana/pull/1 https://github.com/someone/else #fff",
+      "a.md",
+    ),
+    [],
+  );
+});
+
+test("a guide cannot describe a shared helper that is gone", () => {
+  const code = "export function kept() {}";
+  assert.deepEqual(staleHelpers("`kept(url)` reads a page.", code, "toolkit.md"), []);
+  assert.equal(staleHelpers("- `gone(url, x)` reads a page.", code, "toolkit.md").length, 1);
+});
+
+test("the live check knows a moved site and a tile that fights its layout", () => {
+  assert.equal(movedSite("https://site.test", "https://www.site.test/home"), undefined);
+  assert.match(movedSite("https://site.test", "https://site.example/"), /site\.example/);
+
+  const detailed = { title: "Latest", style: SectionStyle.DetailedVerticalList };
+  const covers = { title: "Popular", style: SectionStyle.SimpleSingleRow };
+  const pill = { badge: { text: "Manga" } };
+  assert.equal(tileNotes(detailed, [pill]).length, 1);
+  assert.equal(tileNotes(covers, [pill]).length, 0);
+  assert.equal(tileNotes(covers, [{ subtitle: "A \u2022 B \u2022 C" }]).length, 1);
+  assert.equal(tileNotes(covers, [{ subtitle: "Chapter 1 \u2022 2h ago" }]).length, 0);
+  const said = { subtitle: "Chapter 1", info: [{ key: "Latest", value: "Chapter 1" }] };
+  assert.equal(tileNotes(detailed, [said]).length, 1);
+});
+
 function fixture(t) {
   const cwd = fs.mkdtempSync(path.join(tmpdir(), "mana-source-rules-"));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
@@ -97,11 +141,10 @@ function fixture(t) {
     fs.writeFileSync(path.join(cwd, file), text);
   };
   fs.symlinkSync(path.join(root, "node_modules"), path.join(cwd, "node_modules"), "dir");
-  write(
-    "scripts/check-sources.mjs",
-    fs.readFileSync(path.join(root, "scripts/check-sources.mjs"), "utf8"),
-  );
-  write("assets/Fake.png", "image");
+  for (const script of ["check-sources.mjs", "source-rules.mjs"]) {
+    write(`scripts/${script}`, fs.readFileSync(path.join(root, "scripts", script), "utf8"));
+  }
+  write("assets/Fake.png", fs.readFileSync(path.join(root, "assets/Repository.png")));
   write("dist/assets/Fake.png", "image");
   write("media/sources/fake.png", "image");
   write(
@@ -149,6 +192,27 @@ function fixture(t) {
   return { cwd, write, source, check, git };
 }
 
+test("a scaffolded source starts at 1.0.0 and meets a challenge on its home page", (t) => {
+  const cwd = fs.mkdtempSync(path.join(tmpdir(), "mana-new-source-"));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(cwd, "scripts"));
+  fs.copyFileSync(path.join(root, "scripts/new-source.mjs"), path.join(cwd, "scripts/new-source.mjs"));
+  fs.cpSync(path.join(root, "src/Template"), path.join(cwd, "src/Template"), { recursive: true });
+  fs.writeFileSync(path.join(cwd, "CHANGELOG.md"), "# Changelog\n\n## Old (current: v1.2.0)\n");
+  execFileSync(
+    process.execPath,
+    ["scripts/new-source.mjs", "Fresh", "--id", "fresh", "--url", "https://fresh.test"],
+    { cwd, stdio: "pipe" },
+  );
+  const main = fs.readFileSync(path.join(cwd, "src/Fresh/main.ts"), "utf8");
+  assert.match(main, /version: "1\.0\.0"/);
+  assert.match(main, /await this\.ensureClearance\(\);/);
+  assert.match(
+    fs.readFileSync(path.join(cwd, "CHANGELOG.md"), "utf8"),
+    /## Fresh \(current: v1\.0\.0\)/,
+  );
+});
+
 test("changed source must bump exactly one patch and add its CHANGELOG entry", (t) => {
   const { source, check, write } = fixture(t);
   assert.equal(check().status, 0);
@@ -166,6 +230,19 @@ test("changed source must bump exactly one patch and add its CHANGELOG entry", (
   assert.equal(check().status, 0);
   source("1.0.1", "", "renamed");
   assert.equal(check().status, 1, "saved source identity cannot change");
+});
+
+test("a source rule's error stops the check and its note does not", (t) => {
+  const { source, check, write } = fixture(t);
+  write("CHANGELOG.md", "## Fake (current: v1.0.1)\n\n### Fixed\n- Fixed the source.\n");
+  source("1.0.1", 'page.evaluateScript("1");');
+  const noted = check();
+  assert.equal(noted.status, 0, noted.stdout);
+  assert.match(noted.stdout, /src\/Fake\/main\.ts:1 uses evaluateScript/);
+  source("1.0.1", 'const list = [{ id: "a", title: "A " }];');
+  const broken = check();
+  assert.equal(broken.status, 1);
+  assert.match(broken.stdout, /has stray spaces \(option-list\)/);
 });
 
 test("missing catalog entries, probe queries, icons and languages fail", (t) => {

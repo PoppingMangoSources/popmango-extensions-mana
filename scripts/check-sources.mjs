@@ -17,6 +17,9 @@
  *   node scripts/check-sources.mjs             # every source
  *   node scripts/check-sources.mjs Kagane      # one source
  *   node scripts/check-sources.mjs --base main # also compare versions against a git ref
+ *
+ * Notes are judgement calls that fail nothing. They are listed for a source that is named or
+ * that changed against the base, and only counted for the rest.
  */
 
 import fs from "node:fs";
@@ -25,6 +28,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { SectionStyle } from "@mana-app/types";
+
+import { parseFile, sourceRuleProblems } from "./source-rules.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "src");
@@ -72,7 +77,7 @@ const REMOVED_API = [
 ];
 
 const failures = [];
-const warnings = [];
+const notes = [];
 
 /**
  * GitHub reads these off the log and pins them to the line they name, so a broken rule
@@ -93,14 +98,6 @@ function check(source, ok, message, where) {
   if (!ok) {
     failures.push(`${source}: ${message}`);
     annotate("error", `${source}: ${message}`, where);
-  }
-  return ok;
-}
-
-function warn(source, ok, message, where) {
-  if (!ok) {
-    warnings.push(`${source}: ${message}`);
-    annotate("warning", `${source}: ${message}`, where);
   }
   return ok;
 }
@@ -239,6 +236,7 @@ function checkSource(source, catalog, changelog, base) {
       changelogAt,
     );
   }
+  let changed = false;
   if (base) {
     let previous;
     try {
@@ -250,7 +248,7 @@ function checkSource(source, catalog, changelog, base) {
     } catch {}
     const oldId = previous && /\bid:\s*"([^"]+)"/.exec(previous)?.[1];
     if (oldId) check(name, oldId === source.id, "source id must remain stable for saved libraries");
-    const changed =
+    changed =
       execFileSync(
         "git",
         ["diff", "--name-only", base, "--", `src/${source.path}/`, `assets/${source.thumbnail}`],
@@ -378,7 +376,24 @@ function checkSource(source, catalog, changelog, base) {
     check(name, style in SectionStyle, `SectionStyle.${style} is not a style the app knows`);
   }
 
-  return { name, files: files.length };
+  // --- The rules that read the code itself, each with its own test.
+  const iconFile = path.join(ROOT, "assets", thumb);
+  const problems = sourceRuleProblems({
+    name,
+    website: source.website,
+    files: files.map((file) => parseFile(path.relative(ROOT, file), read(file) ?? "")),
+    icon:
+      thumb && !thumb.startsWith("http") && fs.existsSync(iconFile)
+        ? { file: `assets/${thumb}`, bytes: fs.readFileSync(iconFile) }
+        : undefined,
+  });
+  for (const { level, rule, file, line, message } of problems) {
+    const at = `${file}${line ? `:${line}` : ""}`;
+    if (level === "error") check(name, false, `${at} ${message} (${rule})`, { file, line });
+    else notes.push({ name, text: `${at} ${message} (${rule})` });
+  }
+
+  return { files: files.length, changed };
 }
 
 function main() {
@@ -438,23 +453,27 @@ function main() {
     process.exit(1);
   }
 
+  const shown = new Set();
   console.log();
   for (const source of sources) {
     const before = failures.length;
-    const beforeWarnings = warnings.length;
-    const { files } = checkSource(source, catalog, changelog, base);
+    const { files, changed } = checkSource(source, catalog, changelog, base);
     const broke = failures.length - before;
-    const flagged = warnings.length - beforeWarnings;
+    if (changed || only.length > 0) shown.add(source.name);
     const mark = broke > 0 ? `${RED}FAIL${RESET}` : `${GREEN}PASS${RESET}`;
-    const note = flagged > 0 ? ` ${YELLOW}${flagged} warning(s)${RESET}` : "";
     console.log(
-      `  ${mark} ${source.name.padEnd(14)} ${DIM}v${source.version}, ${files} files${RESET}${note}`,
+      `  ${mark} ${source.name.padEnd(14)} ${DIM}v${source.version}, ${files} files${RESET}`,
     );
   }
 
-  if (warnings.length > 0) {
-    console.log(`\n${YELLOW}Warnings${RESET}`);
-    for (const warning of warnings) console.log(`  ${warning}`);
+  const listed = notes.filter(({ name }) => shown.has(name));
+  if (listed.length > 0) {
+    console.log(`\n${YELLOW}Notes: fix these or know why not${RESET}`);
+    for (const { name, text } of listed) console.log(`  ${name}: ${text}`);
+  }
+  const rest = notes.length - listed.length;
+  if (rest > 0) {
+    console.log(`\n${DIM}${rest} note(s) on other sources; name one to see its own${RESET}`);
   }
 
   if (failures.length > 0) {

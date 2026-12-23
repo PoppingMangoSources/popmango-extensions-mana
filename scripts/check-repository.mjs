@@ -155,6 +155,37 @@ export function markdownProblems(text, file, directory = root) {
   return errors;
 }
 
+const OWN_REPOSITORY = "poppingmangosources/popmango-extensions-mana";
+/**
+ * A link to someone else's pull request, issue or commit leaves a mention on it, which tells
+ * everyone watching that page. Checked wherever text of ours could be pushed from.
+ */
+export function mentionProblems(text, file) {
+  const errors = [];
+  const links = [
+    /github\.com\/([\w.-]+\/[\w.-]+)\/(?:pull|issues|commit|discussions)\/\w+/gi,
+    /(?<![\w./-])([\w-]+\/[\w.-]+)#\d+\b/g,
+  ];
+  for (const pattern of links) {
+    for (const match of text.matchAll(pattern)) {
+      if (match[1].toLowerCase() === OWN_REPOSITORY) continue;
+      const line = text.slice(0, match.index).split("\n").length;
+      errors.push(`${file}:${line}: ${match[0]} would notify another repository`);
+    }
+  }
+  return errors;
+}
+
+/** A guide that names a shared helper the code no longer has sends its reader to write one. */
+export function staleHelpers(guide, code, file) {
+  const errors = [];
+  for (const [, name] of guide.matchAll(/^(?:- )?`(\w+)\([^`]*\)`/gm)) {
+    if (!new RegExp(`\\b${name}\\b`).test(code))
+      errors.push(`${file}: ${name} is described here and is not in src/common`);
+  }
+  return errors;
+}
+
 export function checkRepository(directory = root) {
   const read = (file) => fs.readFileSync(path.join(directory, file), "utf8");
   const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
@@ -185,6 +216,11 @@ export function checkRepository(directory = root) {
     fs.readlinkSync(path.join(directory, ".agents/skills")) !== "../.claude/skills"
   )
     errors.push("agent skill folders must share the canonical symlink");
+  const shared = files.filter((file) => /^src\/common\/.*\.ts$/.test(file));
+  const toolkit = ".claude/skills/mana-extension/references/toolkit.md";
+  errors.push(...staleHelpers(read(toolkit), shared.map(read).join("\n"), toolkit));
+  if (/^export .* from "\.\/aes\.ts"/m.test(read("src/common/index.ts")))
+    errors.push("src/common/index.ts: exporting aes.ts puts crypto-js into every source");
   const config = JSON.parse(read("tsconfig.json")).compilerOptions;
   for (const key of [
     "strict",
@@ -215,6 +251,8 @@ export function checkRepository(directory = root) {
   for (const file of files) {
     if (!fs.existsSync(path.join(directory, file))) continue;
     if (/^(?:src\/).*\.ts$/.test(file)) errors.push(...sourceProblems(read(file), file));
+    if (/\.(?:md|ts|mjs|js|json|ya?ml)$/.test(file) && file !== "scripts/test-repository.mjs")
+      errors.push(...mentionProblems(read(file), file));
     if (file.endsWith(".md") && file !== "CHANGELOG.md")
       errors.push(...markdownProblems(read(file), file, directory));
     if (file.endsWith("/SKILL.md")) {

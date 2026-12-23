@@ -20,7 +20,13 @@ behaviour is a review task, not something a filename comparison establishes.
 | Skills remain loadable, referenced local documents exist | Skill frontmatter and Markdown link checks |
 | Strict typing settings stay enabled | Repository configuration checks and TypeScript compiler |
 | No explicit `any`, unavailable globals or direct serialized POST bodies | Source AST checks, including shared code; literals/comments are not mistaken for code |
-| Clients are not constructed in host initialization/image methods | Source AST checks |
+| Clients are not constructed in host initialization/image methods, or on every call | Source AST checks and `source-rules.mjs` |
+| No hand-written user-agent, repeated option id, second default, stray space in a title, or `owningLinks` without the site's own host | `source-rules.mjs`; a source with a reason is listed there with it |
+| Icons are square PNGs | `source-rules.mjs` |
+| Every rule in `source-rules.mjs` is seen to fail and to pass | `test-source-rules.mjs`, which fails for a rule without both examples |
+| Every source behind Cloudflare meets a challenge in `getSectionsForPage`, at an address that can be solved | `test-cloudflare.mjs`, over every built bundle |
+| No link to another repository's pull request, issue or commit | Repository text check |
+| Shared helpers described in the toolkit guide still exist; `aes.ts` stays out of the barrel | Repository checks |
 | Form `optional` is true or absent; no decorative emoji literals | Source AST checks |
 | WebView loops use `evaluate` | Source AST checks; dynamic one-shot scripts still need review |
 | Removed SDK APIs, setup-method pairing, intent bits and section styles | Source checks and compiler |
@@ -37,6 +43,10 @@ behaviour is a review task, not something a filename comparison establishes.
 | XCOMIC avoids per-title Discover requests and spaced initial loading | Bundle-level request-count, scheduling, preview pagination and refresh tests |
 | Empty probe chapter ids cannot silently skip reading | Contract regression test selects a searched title and returned chapter |
 
+`check` also prints notes, which fail nothing: a small icon, `evaluateScript`, divider comments,
+a title without its capital, an export nothing uses. They are listed for a source that changed
+or that is named (`bun run check <Name>`) and counted for the rest.
+
 `actionlint` runs without its optional external ShellCheck/Pyflakes integrations. CodeQL
 also runs independently. Neither is described as a substitute for behaviour tests.
 
@@ -49,6 +59,8 @@ from the site, a device, or a reviewer. A static checker cannot prove them from 
 | :--- | :--- |
 | Endpoints, selectors, fields, filters, sorting and pagination reflect the current site | Live responses through `bun run verify <Name>`, plus filter and next-page cases |
 | Every section, language, option and useful capability survives a port | Inventory against the reference and live site; inspect omissions explicitly |
+| The site is still at the address the source names | `bun run verify <Name>` fails when it redirects to another host |
+| A subtitle says two things at most, a detailed tile has no pill and does not repeat its heading | `bun run verify <Name>` prints a note under the home page |
 | Home names/order, title pills, info rows, labels and content-rating policy are correct | Request/output assertions where known; visual device review |
 | IDs and chapter order preserve library entries and reading progress | Stable fixtures and migration checks, including cross-edition duplicates and extras |
 | No N+1 work, unnecessary migration requests, bad cache invalidation or client races | Request traces with concurrent calls; dedicated regression tests for observed failures |

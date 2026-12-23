@@ -249,10 +249,17 @@ it visibly crawl.
 
 ## `src/common/cloudflare.ts` — challenges
 
-`withChallengeRetry(resolutionUrl, request)` runs a request and, on a `CloudflareError`,
-gives the auxiliary WebView one chance to clear the challenge before letting the error
-reach the reader. Wrap the source's single request chokepoint in it; everything else
-follows.
+The app's own handler passes a challenge; a source only makes sure one is met where that
+happens, under an address that can be solved:
+
+- `createClearanceProbe(siteRoot)` returns `ensureClearance`, awaited in `getSectionsForPage`
+  before any row is handed over. It is one GET of the front page, remembered for ten minutes
+  once passed. A source that already reads the front page there meets the challenge with that
+  read, and needs the probe only when no row does (Webnex).
+- `challengeAtRoot(error, siteRoot)` rewrites a challenge met on an API call or a POST to name
+  the front page. Throw what it returns; any other error comes back unchanged.
+- `fallbackUnlessCloudflare(error, fallback)` lets optional data go missing without hiding a
+  challenge.
 
 What the other Mana repositories do, and why this is shaped the way it is:
 

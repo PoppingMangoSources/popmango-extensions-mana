@@ -93,6 +93,42 @@ const MIN_HERO_ITEMS = 3;
 /** A home row is a strip, not a catalogue — past this it is a listing in the wrong place. */
 const MAX_SECTION_ITEMS = 60;
 
+const isDetailed = (style) => (SectionStyle[style] ?? "").startsWith("Detailed");
+/** A subtitle has room for this many facts before it is cut off. */
+const MAX_SUBTITLE_PARTS = 2;
+
+/**
+ * Where a row's tiles don't fit how the app lays them out. Only live answers show it: how
+ * many facts a subtitle holds depends on which of them the site filled in. None of it breaks
+ * the page, so these are notes.
+ */
+export function tileNotes(section, items) {
+  const notes = [];
+  const name = `"${section.title}"`;
+
+  const pills = items.filter((item) => item.badge);
+  if (isDetailed(section.style) && pills.length > 0) {
+    notes.push(`${name} puts a pill on ${pills.length} detailed tile(s), which never draw one`);
+  }
+  const long = items.find(
+    (item) => (item.subtitle ?? "").split(/\s+[\u2022\u00b7|]\s+/).length > MAX_SUBTITLE_PARTS,
+  );
+  if (long) notes.push(`${name} says more than two things in a subtitle: "${long.subtitle}"`);
+  const repeated = items.find(
+    (item) => item.subtitle && item.info?.some(({ value }) => value === item.subtitle),
+  );
+  if (repeated) notes.push(`${name} repeats its heading in the rows: "${repeated.subtitle}"`);
+  return notes;
+}
+
+const siteHost = (url) => new URL(url).hostname.replace(/^www\./, "");
+
+/** A site that moved keeps answering through a redirect until the day the old name lapses. */
+export function movedSite(website, answered) {
+  const [named, now] = [siteHost(website), siteHost(answered)];
+  return named === now ? undefined : `${named} now sends its readers to ${now}`;
+}
+
 function isCloudflare(error) {
   if (!error) return false;
   if (error.name === "CloudflareError") return true;
@@ -311,6 +347,25 @@ export async function verify(
     return `${target.info.id} v${target.info.version}`;
   });
 
+  if (target.info?.website) {
+    await step(results, "site address", async () => {
+      const { website } = target.info;
+      let response;
+      try {
+        response = await fetch(website, {
+          headers: withAppUserAgent(),
+          signal: AbortSignal.timeout(20_000),
+        });
+      } catch (error) {
+        throw new Skip(`${website} could not be reached: ${firstLine(error)}`);
+      }
+      await response.body?.cancel();
+      const moved = movedSite(website, response.url);
+      assert(!moved, moved);
+      return siteHost(website);
+    });
+  }
+
   if (target.getSearchForm) {
     await step(results, "getSearchForm", async () => checkSearchForm(await target.getSearchForm()));
   }
@@ -458,10 +513,12 @@ export async function verify(
   // Every rule here is a break that shipped green: each call answered the right shape and
   // the home page was still wrong in the app.
   if (preview.sections.length > 0) {
+    const notes = [];
     await step(results, "home page", async () => {
       const problems = [];
 
       for (const { section, items } of preview.sections) {
+        notes.push(...tileNotes(section, items));
         if (items.length === 0) {
           problems.push(`"${section.title}" returned nothing.`);
         } else if (HERO_STYLES.has(section.style) && items.length < MIN_HERO_ITEMS) {
@@ -489,6 +546,8 @@ export async function verify(
       );
       return `${preview.sections.length} sections, none empty, repeating or overlong`;
     });
+    const row = results.at(-1);
+    row.rest = [...(row.rest ?? []), ...notes.map((note) => `note: ${note}`)];
   }
 
   // A shape check passes happily on a cover URL that 404s, which is a blank grid for the

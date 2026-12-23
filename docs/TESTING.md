@@ -34,6 +34,8 @@ hooks. It also runs during dependency installation and at project session start.
 - **`check`** holds every source to the rules that can be read from the code: the icon is in
   `assets/`, a probe exists, the intents match the methods, the CHANGELOG agrees with
   `info.version`, the bump was a patch, and nothing reaches for a global the runtime lacks.
+  The rules in `scripts/source-rules.mjs` read the code itself. Add one there with an example
+  that breaks it and one that does not in `scripts/test-source-rules.mjs`.
 
 What the app will offer comes from the intents the build detected:
 
@@ -52,7 +54,9 @@ bun run verify --all
 `scripts/verify-source.mjs` loads the built bundle into a V8 context with the host shims in
 `scripts/harness/runtime.mjs` and calls what the app calls: the home sections and each
 row, search, the filter form, a title, its chapters, a chapter's pages and one image through
-the page transport. It checks the shape of each answer, not just that one came back.
+the page transport. It checks the shape of each answer, not just that one came back, and that
+the site has not moved to another address. Lines marked `note:` are about how a row will look
+in the app and fail nothing.
 
 `scripts/probes/<Name>.json` names what to drive it with:
 

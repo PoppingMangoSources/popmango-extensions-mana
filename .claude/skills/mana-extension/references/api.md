@@ -367,8 +367,7 @@ static document there is nothing to wait for and `waitUntil: "load"` is enough �
 reason to prefer one. On a real page it fires when a challenge page loads, which is the
 start of the wait. Poll a cheap `querySelector` probe until the site's own
 bundle is there, and throw `CloudflareError` the moment challenge markers appear rather than
-waiting the budget out. `passChallenge` in `src/common/cloudflare.ts` is that loop for the
-ordinary case. Take the probe's selectors from the site's own HTML — a Next.js probe
+waiting the budget out. Take the probe's selectors from the site's own HTML — a Next.js probe
 (`#__next`, `/_next/`) against a SvelteKit site never matches, and the source spends its
 whole budget waiting for a page that is already on screen.
 
