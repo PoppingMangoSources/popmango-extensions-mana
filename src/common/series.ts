@@ -89,8 +89,11 @@ export type Details = {
 /** A tile fits four rows under a heading, and a fifth pushes the title off it. */
 const TILE_ROWS = 4;
 
-/** What a site calls a chapter, in the languages its sources are in. */
-const CHAPTER = /^(chapter|chapitre)\s*(\d+(?:\.\d+)?)(?![\d.])\s*[-:\u2013\u2014]*\s*(.*)$/i;
+/** A chapter's label, in the languages the sources are in and with the words sites cut short. */
+const CHAPTER =
+  /^(?:vol(?:ume|\.)?\s*(\d+(?:\.\d+)?)\s*[-:,.]?\s*)?(chapter|chapitre|chap|ch|episode|ep)\.?\s*:?\s*(\d+(?:\.\d+)?)(?!\.?\d)\s*[-:.\u2013\u2014]*\s*(.*)$/i;
+
+const WHOLE_WORDS: Record<string, string> = { ch: "Chapter", chap: "Chapter", ep: "Episode" };
 
 /** Reader shorthand, "ml" being male lead, which sites show in capitals. */
 const INITIALISMS = new Set(["fl", "jk", "mc", "ml", "sf"]);
@@ -129,6 +132,16 @@ export function names(credit: string): string[] {
   ];
 }
 
+/** A title's other names, parted by whatever the site parts them with. */
+export function otherNames(raw: string): string[] {
+  // Commas are also part of names, so they only part them where nothing else does.
+  const marks = /[\n\u2022|;]|\s\/|\/\s/;
+  return raw
+    .split(marks.test(raw) ? marks : /,\s/)
+    .map(clean)
+    .filter((name) => name && !/^(?:unknown|updating|n\/a|-)$/i.test(name));
+}
+
 function ratingOf(genres: readonly string[], adult: boolean): ContentRating {
   if (adult) return ContentRating.EXPLICIT;
   const said = genres.map((genre) => genre.toLowerCase());
@@ -155,9 +168,7 @@ export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Hi
   const [newest, ...older] = card.chapters ?? [];
   // A chapter's name would fill the tile, and its page shows it.
   const label = (line: ChapterLine | undefined) =>
-    line
-      ? `${line.locked ? `${Mark.Locked} ` : ""}${/^(?:chapter|chapitre)\s+[\d.]*\d/i.exec(line.label)?.[0] ?? line.label}`
-      : "";
+    line ? `${line.locked ? `${Mark.Locked} ` : ""}${readLabel(line.label).short}` : "";
 
   if (isDetailedStyle(style)) {
     const info: Pair[] = [
@@ -279,18 +290,32 @@ export function toContent(
   };
 }
 
-/** A chapter's number and its whole label, with the name set off the same way on every site. */
-function readLabel(raw: string): { number?: number; volume?: number; title: string } {
-  const label = clean(raw);
+type Label = {
+  number?: number;
+  volume?: number;
+  /** The whole label, with the name set off the same way on every site. */
+  title: string;
+  /** The label without the name, which is all a tile has room for. */
+  short: string;
+};
+
+function readLabel(raw: string): Label {
+  // A chapter some sites file under its number alone.
+  const label = clean(raw).replace(/^(?=\d+(?:\.\d+)?$)/, "Chapter ");
   const match = CHAPTER.exec(label);
   if (!match) {
     const volume = Number.parseFloat(/^vol(?:ume|\.)?\s*(\d+(?:\.\d+)?)/i.exec(label)?.[1] ?? "");
-    return { ...(Number.isNaN(volume) ? {} : { volume }), title: label || "Oneshot" };
+    const title = label || "Oneshot";
+    return { ...(Number.isNaN(volume) ? {} : { volume }), title, short: title };
   }
-  const [, word = "", number = "", name = ""] = match;
+  const [, volume, word = "", number = "", name = ""] = match;
+  const said = word.toLowerCase();
+  const short = `${WHOLE_WORDS[said] ?? titleCase(said)} ${number.replace(/^0+(?=\d)/, "")}`;
   return {
     number: Number.parseFloat(number),
-    title: `${titleCase(word.toLowerCase())} ${number}${name ? ` - ${name}` : ""}`,
+    ...(volume === undefined ? {} : { volume: Number.parseFloat(volume) }),
+    title: `${volume === undefined ? "" : `Volume ${volume} `}${short}${name ? ` - ${name}` : ""}`,
+    short,
   };
 }
 

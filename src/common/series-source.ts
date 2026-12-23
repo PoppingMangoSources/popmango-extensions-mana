@@ -68,6 +68,9 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   /** The sorts the site offers. */
   protected abstract readonly sorts: SortOption[];
 
+  /** Headers the site wants on every request, such as a cookie its own prompt would set. */
+  protected readonly headers: Record<string, string> = {};
+
   private readonly preferences: PreferenceStore<Record<string, boolean>>;
   // Asked when no row is on the front page, which meets a challenge as well as this would.
   private readonly ensureClearance: () => Promise<void>;
@@ -110,7 +113,12 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   abstract getChapterData(contentId: string, chapterId: string): Promise<ChapterData>;
 
   protected get http(): HttpClient {
-    this.client ??= buildClient({ baseUrl: this.siteUrl, requests: 6, interval: 1 });
+    this.client ??= buildClient({
+      baseUrl: this.siteUrl,
+      requests: 6,
+      interval: 1,
+      headers: this.headers,
+    });
     return this.client;
   }
 

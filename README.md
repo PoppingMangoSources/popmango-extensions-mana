@@ -45,13 +45,16 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**43 sources available for Mana.**
+**55 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
 | <img src="media/sources/artlapsa.png" width="22" align="top"/> **ArtLapsa** | [artlapsa.com](https://artlapsa.com) | Mixed | v1.0.1 |
 | <img src="media/sources/asmodeusscans.png" width="22" align="top"/> **AsmodeusScans** | [asmotoon.com](https://asmotoon.com) | Mixed | v1.0.1 |
 | <img src="media/sources/athreascans.png" width="22" align="top"/> **AthreaScans** | [athreascans.com](https://athreascans.com) | Mixed | v1.0.0 |
+| <img src="media/sources/bunmanga.png" width="22" align="top"/> **BunManga** | [bunmanga.com](https://bunmanga.com) | Mixed | v1.0.0 |
+| <img src="media/sources/cocomic.png" width="22" align="top"/> **Cocomic** | [cocomic.co](https://cocomic.co) | Mixed | v1.0.0 |
+| <img src="media/sources/eggplants.png" width="22" align="top"/> **Eggplants** | [eggplants.net](https://eggplants.net) | Mixed | v1.0.0 |
 | <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/evascans.png" width="22" align="top"/> **EvaScans** | [evascans.net](https://evascans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.4 |
@@ -61,13 +64,18 @@ becomes available to install.
 | <img src="media/sources/kewnscans.png" width="22" align="top"/> **KewnScans** | [kewnscans.org](https://kewnscans.org) | Mixed | v1.0.1 |
 | <img src="media/sources/kingofshojo.png" width="22" align="top"/> **KingOfShojo** | [kingofshojo.com](https://kingofshojo.com) | Mixed | v1.0.0 |
 | <img src="media/sources/kitsunedawn.png" width="22" align="top"/> **KitsuneDawn** | [kitsunedawn.com](https://kitsunedawn.com) | 18+ | v1.0.1 |
+| <img src="media/sources/ksgroupscans.png" width="22" align="top"/> **KSGroupScans** | [ksgroupscans.com](https://ksgroupscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/lagoonscans.png" width="22" align="top"/> **LagoonScans** | [lagoonscans.net](https://lagoonscans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/lunatoons.png" width="22" align="top"/> **LunaToons** | [lunatoons.net](https://lunatoons.net) | Mixed | v1.0.1 |
 | <img src="media/sources/madarascans.png" width="22" align="top"/> **MadaraScans** | [madarascans.net](https://madarascans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/mangadex.png" width="22" align="top"/> **MangaDex** | [mangadex.org](https://mangadex.org) | Mixed | v1.2.6 |
 | <img src="media/sources/mangafire.png" width="22" align="top"/> **MangaFire** | [mangafire.to](https://mangafire.to) | Mixed | v1.2.7 |
 | <img src="media/sources/mangago.png" width="22" align="top"/> **Mangago** | [mangago.me](https://www.mangago.me) | Mixed | v1.2.8 |
+| <img src="media/sources/mangamaniacs.png" width="22" align="top"/> **MangaManiacs** | [mangamaniacs.org](https://mangamaniacs.org) | Mixed | v1.0.0 |
+| <img src="media/sources/mangaowl.png" width="22" align="top"/> **MangaOwl** | [mangaowl.io](https://mangaowl.io) | Mixed | v1.0.0 |
+| <img src="media/sources/mangaread.png" width="22" align="top"/> **MangaRead** | [mangaread.org](https://www.mangaread.org) | Mixed | v1.0.0 |
 | <img src="media/sources/mangaupdates.png" width="22" align="top"/> **MangaUpdates** | [mangaupdates.com](https://www.mangaupdates.com) | Mixed | v1.2.3 |
+| <img src="media/sources/manhuanext.png" width="22" align="top"/> **ManhuaNext** | [manhuanext.com](https://manhuanext.com) | Mixed | v1.0.0 |
 | <img src="media/sources/manhwax.png" width="22" align="top"/> **ManhwaX** | [manhwax.top](https://manhwax.top) | 18+ | v1.0.0 |
 | <img src="media/sources/mistscans.png" width="22" align="top"/> **MistScans** | [mistscans.to](https://mistscans.to) | Mixed | v1.0.1 |
 | <img src="media/sources/nyanukafe.png" width="22" align="top"/> **NyanuKafe** | [nyanukafe.com](https://nyanukafe.com) | Mixed | v1.0.1 |
@@ -86,12 +94,16 @@ becomes available to install.
 | <img src="media/sources/sushiscan.png" width="22" align="top"/> **SushiScan** | [sushiscan.net](https://sushiscan.net) | Mixed | v1.0.0 |
 | <img src="media/sources/thunderscans.png" width="22" align="top"/> **ThunderScans** | [en-thunderscans.com](https://en-thunderscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/timelesstoons.png" width="22" align="top"/> **TimelessToons** | [timelesstoons.net](https://timelesstoons.net) | Mixed | v1.0.1 |
+| <img src="media/sources/toonily.png" width="22" align="top"/> **Toonily** | [toonily.com](https://toonily.com) | Mixed | v1.0.0 |
 | <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.6 |
+| <img src="media/sources/tritiniascans.png" width="22" align="top"/> **TritiniaScans** | [tritinia.org](https://tritinia.org) | Mixed | v1.0.0 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.5 |
 | <img src="media/sources/violetscans.png" width="22" align="top"/> **VioletScans** | [violetmanga.com](https://violetmanga.com) | Mixed | v1.0.0 |
 | <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.7 |
 | <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.13 |
+| <img src="media/sources/zazamanga.png" width="22" align="top"/> **ZazaManga** | [zazamanga.com](https://www.zazamanga.com) | Mixed | v1.0.0 |
+| <img src="media/sources/zinmanga.png" width="22" align="top"/> **ZinManga** | [zinmanga.net](https://www.zinmanga.net) | Mixed | v1.0.0 |
 <!-- sources:end -->
 
 ## Reporting a problem

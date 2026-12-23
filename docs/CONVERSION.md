@@ -35,11 +35,13 @@ already on that template.
 | :--- | :--- | :--- |
 | `keyoapp` | `KeyoappClassicSource`, `KeyoappV2Source`, `KeyoappLivewireSource`: one per version of the software | Home rows from `classicSections`, `v2Sections` or `livewireSections`, and `adult` for a site that is all adult |
 | `iken` | `IkenSource` | The rows its front page has, picked from `ROWS` |
+| `madara` | `MadaraSource`, or `MadaraCloneSource` for a lookalike that is not WordPress | The folder its titles are in, the rows its front page has, and `selectors` for whatever markup the site renamed |
 | `mangathemesia` | `ThemesiaSource` | The folder its titles are in, the rows its front page has (`STOCK`, or picked from `ROWS`), and `adult` for a site that is all adult |
 
 Tell the three Keyoapp versions apart by the front page: `article.ru-card` is V2, a
 `wire:snapshot` attribute is Livewire, and `/series/` listing its whole catalogue as
 `button[title]` is classic. An Iken site sets `window.__PUBLIC_API_URL__` to its own `api.` host.
+A Madara site has `.page-item-detail` tiles, and `wp-manga` in its body class and image addresses.
 A MangaThemesia site has `.bixbox` around each row, `.bsx` tiles, and `ts_reader.run(` in a
 chapter page.
 

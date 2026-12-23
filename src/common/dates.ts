@@ -149,7 +149,7 @@ function parseTimestamp(text: string): Date | undefined {
   return new Date(text.length === 10 ? value * 1000 : value);
 }
 
-/** Handles "March 5, 2024", "5 March 2024" and "Mar 5 2024". */
+/** Handles "March 5, 2024", "5 March 2024", "Mar 5 2024" and "Mar 5, 24". */
 function parseNamedMonth(text: string): Date | undefined {
   const cleaned = text
     .normalize("NFD")
@@ -157,7 +157,7 @@ function parseNamedMonth(text: string): Date | undefined {
     .replace(/(\d+)(st|nd|rd|th|er)\b/gi, "$1")
     .replace(/,/g, " ");
 
-  const monthFirst = /^([a-z]{3,})\s+(\d{1,2})\s+(\d{4})/i.exec(cleaned);
+  const monthFirst = /^([a-z]{3,})\s+(\d{1,2})\s+(\d{4}|\d{2}\b)/i.exec(cleaned);
   const dayFirst = /^(\d{1,2})\s+([a-z]{3,})\s+(\d{4})/i.exec(cleaned);
 
   const parts =
@@ -173,11 +173,8 @@ function parseNamedMonth(text: string): Date | undefined {
   const month = FRENCH_MONTHS[name] ?? MONTHS[name.slice(0, 3)];
   if (month === undefined) return undefined;
 
-  return utcDate(
-    Number.parseInt(parts.year ?? "", 10),
-    month,
-    Number.parseInt(parts.day ?? "", 10),
-  );
+  const year = Number.parseInt(parts.year ?? "", 10);
+  return utcDate(year < 100 ? 2000 + year : year, month, Number.parseInt(parts.day ?? "", 10));
 }
 
 /**

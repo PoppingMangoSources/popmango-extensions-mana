@@ -42,6 +42,32 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## BunManga (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular, Top Daily, Trending, Latest Manga Updates, Most Views and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+- Says so when the site has put a password on a chapter, as it does with its newest.
+
+## Cocomic (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Trending Now, New Comics, Latest Updates and a row for each of its genres on the home page.
+- Popular Manga as a row for each period: Week, Month and All-Time.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
+## Eggplants (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
 ## ErisScans (current: v1.0.1)
 
 ### Changed
@@ -140,6 +166,14 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## KSGroupScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Manga, Trending, Most Views, Latest Manga Releases and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
 ## LagoonScans (current: v1.0.0)
 
 ### Added
@@ -171,6 +205,39 @@ counted up from `1.0.0`.
 - Initial release.
 - The home page's own rows, with Editor Picks and Collections that open the series in them.
 - Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## MangaManiacs (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular, Trending, Most Views, Latest and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
+## MangaOwl (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Now, Trending, Most Views and What's New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
+## MangaRead (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Manga, Most Views, Latest Manga Updates and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+
+## ManhuaNext (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Series, Editor Choices, Latest, Trending, Most Views and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
 ## ManhwaX (current: v1.0.0)
@@ -329,6 +396,23 @@ counted up from `1.0.0`.
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## Toonily (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- New On Toonily, Trending, Most Views, Latest Releases and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
+- Similar Manhwa under each title.
+
+## TritiniaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Manga Updates, Trending, Most Views, Latest Manga Releases and New on the home page.
+- Search by status, genre, author, artist and year, with the site's own sorts.
 
 ## VioletScans (current: v1.0.0)
 
@@ -3580,3 +3664,19 @@ Manga, manhwa and doujinshi from mangago.me:
 - The AES-decrypted, tile-descrambled reader, including the mirror hosts.
 - A rating policy from the app is applied through the site's own genre exclusions, so pages
   stay whole.
+## ZazaManga (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- New Volumes, Top Day, Trending, Latest Manga Releases, Most Views and New on the home page.
+- Search by name or by genre, with the site's own sorts.
+
+## ZinManga (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Manga - Manhua - Manhwa Updates, Top Day, Trending, Latest Manga Updates, Most Views and New on the home page.
+- Search by name or by genre, with the site's own sorts.
+
