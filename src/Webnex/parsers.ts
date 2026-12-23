@@ -193,17 +193,23 @@ export function toHighlight(card: Card, style: TileStyle): Highlight {
   }
 
   if (style === "detailed" || style === "finished") {
-    const info: Pair[] = kind ? [{ key: "Type", value: kind }] : [];
-    // No card names its status, but every title in this row has the same one.
-    if (style === "finished") info.push({ key: "Status", value: `${Mark.Status} Completed` });
     const [heading, ...older] = card.chapters.map(({ label, age }) => ({
       key: label.replace(/^Ch\. /, "Chapter "),
       value: age,
     }));
-    // A tile fits four rows under a heading, and a fifth pushes the title off it.
-    info.push(...older.slice(0, 4 - info.length));
-    const subtitle = subtitleOf(heading?.key, heading?.value);
-    return { ...base, ...(subtitle ? { subtitle } : {}), info };
+    const info: Pair[] = [
+      { key: "Updated", value: heading?.value ?? "" },
+      { key: "Type", value: kind },
+      // No card names its status, but every title in this row has the same one.
+      { key: "Status", value: style === "finished" ? `${Mark.Status} Completed` : "" },
+      ...older,
+    ].filter((pair) => pair.value);
+    return {
+      ...base,
+      ...(heading ? { subtitle: heading.key } : {}),
+      // A tile fits four rows under a heading, and a fifth pushes the title off it.
+      info: info.slice(0, 4),
+    };
   }
 
   const pill = firstFilled(reads && `${Mark.Views} ${reads}`, typePill(card.kind));

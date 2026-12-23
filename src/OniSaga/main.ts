@@ -67,7 +67,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "onisaga",
   name: "OniSaga",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Manga, manhwa, manhua and comics in many languages from onisaga.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -97,7 +97,8 @@ class OniSagaSource
 
   private readonly preferences = new PreferenceStore(info.id, PREFERENCE_DEFAULTS);
   private readonly api = new OniSagaApi(async () => (await this.rating()) === "adult");
-  // Asked before the home page hands over its rows, where the app passes a challenge itself.
+  // Only for a home page that asks nothing itself. Asking both holds the rows back, and the
+  // request for the rows meets a challenge just as well.
   private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
 
   private rating(): Promise<string> {
@@ -143,7 +144,6 @@ class OniSagaSource
     const [catalogue, enabled] = await Promise.all([
       this.catalogue(link.context),
       Promise.all(HOME_SECTIONS.map(({ id }) => this.preferences.flag(sectionPreferenceKey(id)))),
-      this.ensureClearance(),
     ]);
     const kinds = TYPE_OPTIONS.map((option) => option.id);
     const sections = HOME_SECTIONS.filter(
@@ -156,10 +156,14 @@ class OniSagaSource
       !catalogue.languages.includes("en");
     const here = sections.filter(({ shelf, browse }) => shelf && !(narrowed && browse));
 
-    const home: HomeAnswer =
-      here.length > 0
-        ? await this.api.home().catch((error: unknown) => fallbackUnlessCloudflare(error, {}))
-        : {};
+    if (here.length === 0) {
+      await this.ensureClearance();
+      return toPageSections(sections.filter(({ browse }) => browse));
+    }
+
+    const home = await this.api
+      .home()
+      .catch((error: unknown) => fallbackUnlessCloudflare<HomeAnswer>(error, {}));
     const rows = new Map(
       here.map((section) => [section.id, parseShelf(home, section, catalogue, origins)]),
     );

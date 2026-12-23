@@ -244,8 +244,8 @@ const PROBED = fs
   .map((entry) => entry.slice(0, -".mana".length));
 /** Fill rows from the site's home page as well, on every open. */
 const READS_HOME = new Set(["OniSaga", "Webnex"]);
-/** Reads that page as the site's front page, so it needs no probe while a row does. */
-const PROBES_ALONE = new Set(["Webnex"]);
+/** That read meets a challenge itself, so they probe only when no row makes it. */
+const PROBES_ALONE = READS_HOME;
 function openSource(name, reply, settings = {}) {
   const io = bridge(reply);
   const sandbox = {
@@ -307,5 +307,17 @@ assert.deepEqual(
   ["https://webnex.cc/"],
 );
 assert.equal(narrowedIO.requests[0].headers.cookie, undefined, "this read the home page itself");
+
+// With every row the home answer fills switched off, the rest are listings asked for later.
+const listed = openSource("OniSaga", async () => challenge, {
+  "onisaga.section.spotlight": false,
+  "onisaga.section.trending": false,
+  "onisaga.languages": ["fr"],
+});
+await assert.rejects(listed.source.getSectionsForPage({ id: "home" }), isCF);
+assert.deepEqual(
+  listed.io.requests.map((request) => request.url),
+  ["https://onisaga.com/"],
+);
 
 console.log(`Home pages probe for challenges before their rows in ${PROBED.length} sources.`);
