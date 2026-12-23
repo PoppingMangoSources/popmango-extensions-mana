@@ -5,7 +5,13 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## OniSaga (current: v1.0.1)
+## OniSaga (current: v1.0.2)
+
+### Fixed
+
+- The home page asks the site's front page before loading its rows, so a Cloudflare challenge is passed on its own instead of being left for you to solve.
+
+## OniSaga (v1.0.1)
 
 ### Changed
 
@@ -29,7 +35,15 @@ counted up from `1.0.0`.
 - Settings for content rating, types, excluded genres, languages, duplicate chapters and home sections.
 - Title pages with staff, publishers, related titles, links and tracker ids.
 
-## Webnex (current: v1.0.4)
+## Webnex (current: v1.0.5)
+
+### Fixed
+
+- A Cloudflare challenge is met on the home page whichever rows and ratings you have on, where the app passes it on its own.
+- A challenge met while opening a chapter sends you to the site's front page, which can be solved, rather than to an address that can't.
+- When the site's home page can't be read, the rows load one by one instead of the whole page failing.
+
+## Webnex (v1.0.4)
 
 ### Changed
 

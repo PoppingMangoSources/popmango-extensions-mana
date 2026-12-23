@@ -2,7 +2,6 @@
 
 import {
   Body,
-  CloudflareError,
   RequestOrigin,
   type HttpBody,
   type HttpClient,
@@ -10,7 +9,13 @@ import {
   type JsonValue,
 } from "@mana-app/types";
 
-import { IMAGE_ACCEPT, buildClient, imageClient, resolveUrl } from "../common/index.ts";
+import {
+  IMAGE_ACCEPT,
+  buildClient,
+  challengeAtRoot,
+  imageClient,
+  resolveUrl,
+} from "../common/index.ts";
 import {
   BASE_URL,
   MAX_LANGUAGES,
@@ -127,12 +132,11 @@ export class OniSagaApi {
     return this.imageHttp;
   }
 
-  /** The API only takes a POST, and a challenge can only be passed on a page that loads. */
   private async post(path: string, body: HttpBody): Promise<HttpResponse> {
     try {
       return await this.http.post(`${BASE_URL}${path}`, body);
     } catch (error) {
-      throw error instanceof CloudflareError ? new CloudflareError(`${BASE_URL}/`) : error;
+      throw challengeAtRoot(error, BASE_URL);
     }
   }
 

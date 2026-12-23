@@ -12,7 +12,7 @@ import {
   isApiChallenge,
   isChallengePage,
 } from "../src/common/network.ts";
-import { fallbackUnlessCloudflare } from "../src/common/cloudflare.ts";
+import { challengeAtRoot, fallbackUnlessCloudflare } from "../src/common/cloudflare.ts";
 import { ManaStore } from "./harness/runtime.mjs";
 
 function bridge(reply) {
@@ -146,6 +146,10 @@ assert.throws(
   () => fallbackUnlessCloudflare(error, []),
   (value) => value === error,
 );
+const elsewhere = new Error("not a challenge");
+assert.equal(challengeAtRoot(elsewhere, "https://site.test"), elsewhere);
+const moved = challengeAtRoot(error, "https://site.test");
+assert.ok(isCF(moved) && moved.resolutionURL === "https://site.test/");
 assert.deepEqual(fallbackUnlessCloudflare(new Error("optional metadata absent"), []), []);
 await assert.rejects(
   getText(
@@ -234,41 +238,39 @@ console.log(
 // resolved lazily after it. Every source behind Cloudflare probes its front page there, so a
 // challenge surfaces where it is bypassed; an ordinary failure must not take the home page
 // down, and a passed probe is not asked again on the next open.
-const PROBED = [
-  "FlameComics",
-  "MangaFire",
-  "Mangago",
-  "RinkoComics",
-  "RokariComics",
-  "StoneScape",
-  "Toonkotsu",
-  "ValirScans",
-  "XCOMIC",
-];
-for (const name of PROBED) {
-  const load = (reply) => {
-    const io = bridge(reply);
-    const sandbox = {
-      ObjectStore: new ManaStore(),
-      SecureStore: new ManaStore(),
-      __manaHTTPBridge: io,
-      console,
-      setTimeout,
-      clearTimeout,
-    };
-    vm.createContext(sandbox);
-    vm.runInContext(
-      fs.readFileSync(new URL(`../dist/sources/${name}.mana`, import.meta.url), "utf8"),
-      sandbox,
-    );
-    return { io, source: new sandbox.Target() };
+const PROBED = fs
+  .readdirSync(new URL("../dist/sources/", import.meta.url))
+  .filter((entry) => entry.endsWith(".mana") && !NOT_CLOUDFLARE.has(entry))
+  .map((entry) => entry.slice(0, -".mana".length));
+/** Fill rows from the site's home page as well, on every open. */
+const READS_HOME = new Set(["OniSaga", "Webnex"]);
+/** Reads that page as the site's front page, so it needs no probe while a row does. */
+const PROBES_ALONE = new Set(["Webnex"]);
+function openSource(name, reply, settings = {}) {
+  const io = bridge(reply);
+  const sandbox = {
+    ObjectStore: new ManaStore(settings),
+    SecureStore: new ManaStore(),
+    __manaHTTPBridge: io,
+    console,
+    setTimeout,
+    clearTimeout,
   };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(new URL(`../dist/sources/${name}.mana`, import.meta.url), "utf8"),
+    sandbox,
+  );
+  return { io, source: new sandbox.Target() };
+}
+for (const name of PROBED) {
+  const load = (reply) => openSource(name, reply);
   const home = { id: "home" };
 
   const blocked = load(async () => challenge);
   await assert.rejects(
     blocked.source.getSectionsForPage(home),
-    isCF,
+    (error) => isCF(error) && /^https:\/\/[^/]+\/?$/.test(error.resolutionURL),
     `${name}: a challenged front page must surface from getSectionsForPage`,
   );
 
@@ -283,8 +285,27 @@ for (const name of PROBED) {
   }));
   await open.source.getSectionsForPage(home);
   const asked = open.io.requests.length;
-  assert.equal(asked, 1, `${name}: the probe must be one request`);
+  const reads = READS_HOME.has(name) ? 1 : 0;
+  const probes = PROBES_ALONE.has(name) ? 0 : 1;
+  assert.equal(asked, probes + reads, `${name}: the probe must be one request`);
   await open.source.getSectionsForPage(home);
-  assert.equal(open.io.requests.length, asked, `${name}: a passed probe must be remembered`);
+  assert.equal(
+    open.io.requests.length,
+    asked + reads,
+    `${name}: a passed probe must be remembered`,
+  );
 }
+
+// The site's home page cannot leave out a lower rating, so these settings fill every row from
+// browse and nothing else would ask the front page.
+const { source: narrowed, io: narrowedIO } = openSource("Webnex", async () => challenge, {
+  "webnex.content-ratings": ["suggestive"],
+});
+await assert.rejects(narrowed.getSectionsForPage({ id: "home" }), isCF);
+assert.deepEqual(
+  narrowedIO.requests.map((request) => request.url),
+  ["https://webnex.cc/"],
+);
+assert.equal(narrowedIO.requests[0].headers.cookie, undefined, "this read the home page itself");
+
 console.log(`Home pages probe for challenges before their rows in ${PROBED.length} sources.`);

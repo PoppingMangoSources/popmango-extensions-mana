@@ -1,8 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { HttpClient } from "@mana-app/types";
+import type { HttpClient, HttpResponse } from "@mana-app/types";
 
-import { HTML_ACCEPT, buildClient, withQuery, type QueryParams } from "../common/index.ts";
+import {
+  HTML_ACCEPT,
+  buildClient,
+  challengeAtRoot,
+  withQuery,
+  type QueryParams,
+} from "../common/index.ts";
 import {
   BASE_URL,
   PAGE_CACHE_MS,
@@ -50,6 +56,15 @@ export class WebnexApi {
       interval: 1,
     });
     return this.client;
+  }
+
+  /** What the site serves to its own scripts rather than as a page. */
+  private async data(url: string, headers: Record<string, string>): Promise<HttpResponse> {
+    try {
+      return await this.http.get(url, { headers });
+    } catch (error) {
+      throw challengeAtRoot(error, BASE_URL);
+    }
   }
 
   /** Identical requests in flight share one answer. */
@@ -123,9 +138,7 @@ export class WebnexApi {
    */
   async chapterPage(id: string, page: number): Promise<string> {
     const url = `${titleUrl(id)}?page=${page}`;
-    const response = await this.http.get(`${url}&_rsc=`, {
-      headers: { accept: "*/*", rsc: "1" },
-    });
+    const response = await this.data(`${url}&_rsc=`, { accept: "*/*", rsc: "1" });
     const data = await response.text();
     // A title put behind the cookie page has no rows here; its full page is opened past it.
     return data.includes('"ch-row"') ? data : flightOf(await this.page(url));
@@ -142,8 +155,10 @@ export class WebnexApi {
     if (!pagesUrl) throw new Error(message || "Webnex did not give this chapter's pages.");
     const cookie = scriptCookie(html);
     if (!cookie) throw new Error("Webnex did not open this chapter.");
-    const response = await this.http.get(`${BASE_URL}${pagesUrl}`, {
-      headers: { accept: "application/json", cookie, referer: chapterUrl(id) },
+    const response = await this.data(`${BASE_URL}${pagesUrl}`, {
+      accept: "application/json",
+      cookie,
+      referer: chapterUrl(id),
     });
     const data = await response.json<{ pages?: string[]; message?: string }>();
     if (!data.pages?.length) {

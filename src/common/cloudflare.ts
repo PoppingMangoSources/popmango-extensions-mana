@@ -10,6 +10,15 @@ export function fallbackUnlessCloudflare<T>(error: unknown, fallback: T): T {
   return fallback;
 }
 
+/**
+ * A challenge met on an API call or a POST, sent to the site's front page instead. The app
+ * loads the address it is given as a page, which neither of those is, and the clearance covers
+ * the whole host either way. Any other error is handed back as it came.
+ */
+export function challengeAtRoot(error: unknown, siteUrl: string): unknown {
+  return error instanceof CloudflareError ? new CloudflareError(`${siteUrl}/`) : error;
+}
+
 export function delay(ms: number): Promise<void> {
   const timer = (globalThis as { setTimeout?: (fn: () => void, ms: number) => unknown }).setTimeout;
   if (!timer) return Promise.resolve();

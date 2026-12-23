@@ -33,6 +33,8 @@ import {
   IMAGE_ACCEPT,
   PreferenceStore,
   buildPreferenceMenu,
+  createClearanceProbe,
+  fallbackUnlessCloudflare,
   imageClient,
   pageOf,
   resolveUrl,
@@ -68,7 +70,6 @@ import {
   shelfHighlight,
   titleIdFrom,
   toHighlight,
-  type HomeRow,
 } from "./parsers.ts";
 import { buildForm, readSearch } from "./search.ts";
 import { buildSettingsSections } from "./settings.ts";
@@ -76,7 +77,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.4",
+  version: "1.0.5",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -117,6 +118,8 @@ class WebnexSource
   readonly config = config;
 
   private readonly api = new WebnexApi();
+  // Asked when no row reads the front page, which meets a challenge as well as this would.
+  private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
   private readonly images = imageClient({ referer: `${BASE_URL}/`, accept: IMAGE_ACCEPT });
   private readonly preferences = new PreferenceStore(info.id, PREFERENCE_DEFAULTS);
 
@@ -144,7 +147,8 @@ class WebnexSource
   /**
    * One page carries every row but two, so it is read here and its rows are handed over
    * filled in, under the headings it gives them. A challenge is met here too, where the app
-   * passes it. Popular's other periods are pages of their own, left for the app to ask for.
+   * passes it. Popular's other periods are pages of their own, left for the app to ask for,
+   * as every row is when the page could not be read.
    */
   async getSectionsForPage(link: PageLink): Promise<PageSection[]> {
     if (link.id !== "home") return [];
@@ -162,27 +166,29 @@ class WebnexSource
     const sections = (exact ? EXACT_SECTIONS : HOME_SECTIONS).filter(
       ({ id }) => enabled.get(id) && (!kinds.includes(id) || catalogue.types.includes(id)),
     );
-    if (exact) return toPageSections(sections);
-
     const later = (section: HomeSection) => section.period === "day" || section.period === "month";
     const here = sections.filter((section) => !later(section));
-    const rows: Map<string, HomeRow> =
-      here.length > 0 ? parseHome(await this.api.home(catalogue, "week"), here) : new Map();
-    if (here.length > 0 && rows.size === 0) {
-      throw new Error("Webnex did not return its home page.");
+    if (exact || here.length === 0) {
+      await this.ensureClearance();
+      return toPageSections(sections);
     }
+
+    const page = await this.api
+      .home(catalogue, "week")
+      .catch((error: unknown) => fallbackUnlessCloudflare(error, ""));
+    const rows = parseHome(page, here);
+    if (rows.size === 0) return toPageSections(sections);
     return toPageSections(sections.filter((section) => later(section) || rows.has(section.id))).map(
       (section) => ({ ...section, ...rows.get(section.id) }),
     );
   }
 
-  /** Reached only by Popular's other periods and by the rows browse fills. */
   async resolvePageSection(link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
     const section = sectionById(HOME_SECTIONS, sectionID);
     if (!section) return { items: [] };
     const catalogue = await this.catalogue(link.context);
-    if (section.period && !skipsRating(catalogue.ratings)) {
-      const rows = parseHome(await this.api.home(catalogue, section.period), [section]);
+    if ((section.period || !section.browse) && !skipsRating(catalogue.ratings)) {
+      const rows = parseHome(await this.api.home(catalogue, section.period ?? "week"), [section]);
       return { items: rows.get(section.id)?.items ?? [] };
     }
     if (!section.browse) return { items: [] };

@@ -43,6 +43,7 @@ import {
   PreferenceStore,
   buildPreferenceMenu,
   buildSearchForm,
+  createClearanceProbe,
   listResults,
   pageOf,
   resolveSortId,
@@ -102,6 +103,9 @@ class TemplateSource
 
   private client: HttpClient | undefined;
   private readonly preferences = new PreferenceStore(info.id, PREFERENCE_DEFAULTS);
+  // The app passes a Cloudflare challenge itself only when the home page meets one, not when a
+  // row does. Remove this for a site that is not behind Cloudflare.
+  private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
 
   /**
    * Lazy on purpose. `onEnvironmentLoaded` is not awaited before the first
@@ -179,6 +183,7 @@ class TemplateSource
   }
 
   async getSectionsForPage(_link: PageLink): Promise<PageSection[]> {
+    await this.ensureClearance();
     return toPageSections(this.sections());
   }
 
