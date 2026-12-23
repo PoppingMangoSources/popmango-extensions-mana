@@ -403,10 +403,11 @@ export type HomeSection = PageSectionSpec & {
 const works = (items: readonly Work[] | null | undefined) =>
   (items ?? []).map((work) => ({ work }));
 
-/** The site's own format links, each a row of its newest chapters. */
-const typeRow = ({ id, title }: Option): HomeSection => ({
+/** The site's own format links, in its words, each a row of its newest chapters. */
+const formatRow = (id: string, title: string, subtitle: string): HomeSection => ({
   id,
   title,
+  subtitle,
   style: SectionStyle.SimpleSingleRow,
   tile: "simple",
   browse: { types: [id], sort: SortID.Updated },
@@ -465,7 +466,10 @@ export const HOME_SECTIONS: HomeSection[] = [
     shelf: (home) => works(home.newlyPublished?.value),
     browse: { sort: SortID.Published },
   },
-  ...TYPE_OPTIONS.map(typeRow),
+  formatRow("manga", "Manga", "Comics from Japan"),
+  formatRow("manhwa", "Manhwa", "Comics and webtoons from Korea"),
+  formatRow("manhua", "Manhua", "Comics from China"),
+  formatRow("comic", "Western And Original", "Comics from everywhere else"),
 ];
 
 export const sectionPreferenceKey = (id: string): string => `section.${id}`;

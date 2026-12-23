@@ -15,11 +15,13 @@ import {
   clean,
   contentTypeOf,
   decodeEntities,
+  firstFilled,
   panelMode,
   parseDate,
   parseStatus,
   relativeTime,
   resolveUrl,
+  statusPill,
   titleCase,
   toBadge,
   typePill,
@@ -105,8 +107,9 @@ function chapterCount(work: Work, languages: readonly string[]): string {
 }
 
 /**
- * A title as a row draws it. The pill takes the type and stays out of the subtitle; the rows
- * that draw info pairs have no pill.
+ * A title as a row draws it, with at most two things in the subtitle. The pill takes the type,
+ * or the status of a title without one, and stays out of the subtitle; the rows that draw info
+ * pairs have no pill, and their subtitle is the chapter the title has got to.
  */
 export function toHighlight(
   work: Work,
@@ -125,42 +128,61 @@ export function toHighlight(
   const type = typeName(work.origin);
   const status = nameIn(STATUS_OPTIONS, work.publicationStatus);
   const chapters = chapterCount(work, languages);
+  // A title's newest chapter can be in a language the reader has not chosen.
+  const latest =
+    work.latest && (languages.length === 0 || languages.includes(work.latest.language))
+      ? work.latest
+      : undefined;
+  // The count takes in every version of a chapter, so it can be far above the newest one.
+  const progress = latest?.label || chapters;
 
   if (tile === "ranked" || tile === "latest" || tile === "added") {
-    const units = extra.units ?? (work.latest ? [work.latest] : []);
+    const [newest, ...older] = (extra.units ?? (latest ? [latest] : [])).map((unit) => ({
+      key: unit.label,
+      value: relativeTime(parseDate(unit.at)),
+    }));
+    const heading =
+      tile === "latest" && newest
+        ? [newest.key, newest.value].filter(Boolean).join(" • ")
+        : progress;
     const info: Pair[] = [
       { key: "Rank", value: tile === "ranked" && extra.rank ? `#${extra.rank}` : "" },
       { key: "Type", value: type && `${Mark.Type} ${type}` },
       { key: "Status", value: status && `${Mark.Status} ${status}` },
-      ...(tile === "latest"
-        ? units.slice(0, 2).map((unit) => ({
-            key: unit.label,
-            value: relativeTime(parseDate(unit.at)),
-          }))
-        : [{ key: "Chapters", value: chapters.replace(/\D+$/, "") }]),
+      ...(tile === "latest" ? older.slice(0, 2) : []),
       {
         key: "Added",
         value: tile === "added" ? relativeTime(parseDate(work.publishedAt)) : "",
       },
     ];
-    return { ...base, info: info.filter((pair) => pair.value) };
+    return {
+      ...base,
+      ...(heading ? { subtitle: heading } : {}),
+      info: info.filter((pair) => pair.value),
+    };
   }
 
   const began = publicationDate(work.startDate, work.startPrecision);
+  const state = type ? status : "";
   const subtitles: Record<typeof tile, string[]> = {
-    spotlight: [status, chapters, nameIn(DEMOGRAPHIC_OPTIONS, work.demographic)],
-    simple: [status, work.latest?.label ?? ""],
+    spotlight: [state, progress],
+    simple: [state, progress],
     // Every title in the row has the same status.
     finished: [chapters],
     began: [began && `Began ${began}`],
   };
   const subtitle = subtitles[tile].filter(Boolean).join(" • ");
-  return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(type) };
+  return {
+    ...base,
+    ...(subtitle ? { subtitle } : {}),
+    badge: toBadge(firstFilled(type, statusPill(status))),
+  };
 }
 
 /**
  * The titles a home row has, less those the reader's settings leave out: the page is the same
- * for everyone.
+ * for everyone. A row left short is given up to its listing, which fills it with titles the
+ * settings allow. Latest Updates is not, as only this page has the chapters before the newest.
  */
 export function parseShelf(
   home: HomeAnswer,
@@ -168,7 +190,8 @@ export function parseShelf(
   { ratings, languages }: Catalogue,
   origins: readonly string[] | undefined,
 ): Highlight[] {
-  return (section.shelf?.(home) ?? []).flatMap(({ work, units }, index) => {
+  const shelf = section.shelf?.(home) ?? [];
+  const tiles = shelf.flatMap(({ work, units }, index) => {
     if (!work?.slug) return [];
     const read = (language: string) => languages.includes(language);
     const known = work.languages ?? [];
@@ -186,6 +209,8 @@ export function parseShelf(
       ...(shown ? { units: shown } : {}),
     });
   });
+  const short = tiles.length < shelf.length;
+  return short && section.browse && section.tile !== "latest" ? [] : tiles;
 }
 
 /** Markdown as the plain text the app prints: links by their label, no marks. */

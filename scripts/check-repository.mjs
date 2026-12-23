@@ -178,8 +178,8 @@ export function checkRepository(directory = root) {
     if (!fs.existsSync(path.join(directory, file)))
       errors.push(`${file}: required repository guidance/check is missing`);
   }
-  if (read("CLAUDE.md").trim() !== "@AGENTS.md")
-    errors.push("CLAUDE.md must import the canonical AGENTS.md");
+  if (read("CLAUDE.md") !== read("AGENTS.md"))
+    errors.push("CLAUDE.md and AGENTS.md must be the same text; copy the one you changed over");
   if (
     !fs.lstatSync(path.join(directory, ".agents/skills")).isSymbolicLink() ||
     fs.readlinkSync(path.join(directory, ".agents/skills")) !== "../.claude/skills"

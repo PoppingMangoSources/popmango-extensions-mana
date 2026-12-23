@@ -3,10 +3,10 @@
 Content sources for the Mana app (iOS/iPadOS). Each source is a TypeScript class exported
 as `Target` and bundled into a `.mana` file.
 
-This file is the agent guide for the repository, whatever the agent. `CLAUDE.md` only points
-here. If anything below disagrees with what you remember about Mana, this repository or the
-apps sources get ported from, this file and the documents it names win — the platform has
-moved under every one of them.
+This file is the agent guide for the repository, whatever the agent. `AGENTS.md` and
+`CLAUDE.md` are the same text, so change both. If anything below disagrees with what you
+remember about Mana, this repository or the apps sources get ported from, this file and the
+documents it names win — the platform has moved under every one of them.
 
 ## Working on a source
 

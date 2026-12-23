@@ -16,7 +16,7 @@ behaviour is a review task, not something a filename comparison establishes.
 | Requirement | Enforcement |
 | :--- | :--- |
 | Owner author and committer, unsigned, no attribution/session text | Commit-message hook, outgoing-range check, CI; `test-commits.mjs` |
-| Canonical agent guide and one shared skill directory | `CLAUDE.md` import and `.agents/skills` symlink checks |
+| Canonical agent guide and one shared skill directory | `CLAUDE.md` and `AGENTS.md` text comparison and `.agents/skills` symlink checks |
 | Skills remain loadable, referenced local documents exist | Skill frontmatter and Markdown link checks |
 | Strict typing settings stay enabled | Repository configuration checks and TypeScript compiler |
 | No explicit `any`, unavailable globals or direct serialized POST bodies | Source AST checks, including shared code; literals/comments are not mistaken for code |
