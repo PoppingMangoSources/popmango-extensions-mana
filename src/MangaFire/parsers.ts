@@ -166,7 +166,8 @@ function buildSubtitle(item: TitleItem, style: SubtitleStyle, taken: string): st
 
 /**
  * The key/value rows a vertical list draws beneath a title, which is the only style that
- * renders them — so they are built for that row alone rather than on every tile.
+ * renders them — so they are built for that row alone rather than on every tile. The newest
+ * chapter and its age are already the line above them, and a fifth row pushes the title off.
  */
 function buildInfoRows(item: TitleItem): Pair[] {
   const rows: Pair[] = [];
@@ -179,12 +180,6 @@ function buildInfoRows(item: TitleItem): Pair[] {
 
   const state = statusLabel(item.status);
   if (state) rows.push({ key: "Status", value: `${Mark.Status} ${state}` });
-
-  const chapter = formatChapterNumber(item.latest_chapter);
-  if (chapter) rows.push({ key: "Latest", value: `Chapter ${chapter}` });
-
-  const updated = parseTimestamp(item.chapter_updated_at);
-  if (updated) rows.push({ key: "Updated", value: relativeTime(updated) });
 
   return rows;
 }

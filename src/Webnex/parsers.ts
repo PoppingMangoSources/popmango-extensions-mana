@@ -169,7 +169,7 @@ function parseShelves($: CheerioAPI, root: Cheerio<Element>): Shelf[] {
 
 /**
  * A title as a row draws it. The pill takes the best thing the site says and stays out of the
- * subtitle; a detailed row draws info rows and no pill.
+ * subtitle; a detailed row draws info rows and no pill, under the newest chapter as a heading.
  */
 export function toHighlight(card: Card, style: TileStyle): Highlight {
   const base = {
@@ -195,10 +195,14 @@ export function toHighlight(card: Card, style: TileStyle): Highlight {
     const info: Pair[] = kind ? [{ key: "Type", value: kind }] : [];
     // No card names its status, but every title in this row has the same one.
     if (style === "finished") info.push({ key: "Status", value: `${Mark.Status} Completed` });
-    for (const { label, age } of card.chapters.slice(0, 3)) {
-      info.push({ key: label, value: age });
-    }
-    return { ...base, info };
+    const [heading, ...older] = card.chapters.map(({ label, age }) => ({
+      key: label.replace(/^Ch\. /, "Chapter "),
+      value: age,
+    }));
+    // A tile fits four rows under a heading, and a fifth pushes the title off it.
+    info.push(...older.slice(0, 4 - info.length));
+    const subtitle = heading && [heading.key, heading.value].filter(Boolean).join(" • ");
+    return { ...base, ...(subtitle ? { subtitle } : {}), info };
   }
 
   const pill = firstFilled(reads && `${Mark.Views} ${reads}`, typePill(card.kind));
