@@ -1,0 +1,9 @@
+{
+  "query": "the",
+  "contentId": "worst-one",
+  "chapterId": "worst-one-chapter-2",
+  "rowsCanBeEmpty": [
+    "reviewed-weekly",
+    "reviewed-monthly"
+  ]
+}

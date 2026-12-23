@@ -1,0 +1,9 @@
+{
+  "query": "the",
+  "contentId": "lookism-prison-wars",
+  "chapterId": "lookism-prison-wars-chapter-1",
+  "rowsCanBeEmpty": [
+    "reviewed-weekly",
+    "reviewed-monthly"
+  ]
+}

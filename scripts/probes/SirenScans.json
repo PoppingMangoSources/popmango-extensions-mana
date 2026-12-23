@@ -1,0 +1,9 @@
+{
+  "query": "magician",
+  "contentId": "the-greatest-magicians-beloved-genius-woman",
+  "chapterId": "the-greatest-magicians-beloved-genius-woman-chapter-4",
+  "rowsCanBeEmpty": [
+    "reviewed-weekly",
+    "reviewed-monthly"
+  ]
+}

@@ -45,22 +45,36 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**13 sources available for Mana.**
+**27 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
+| <img src="media/sources/artlapsa.png" width="22" align="top"/> **ArtLapsa** | [artlapsa.com](https://artlapsa.com) | Mixed | v1.0.0 |
+| <img src="media/sources/asmodeusscans.png" width="22" align="top"/> **AsmodeusScans** | [asmotoon.com](https://asmotoon.com) | Mixed | v1.0.0 |
+| <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.3 |
+| <img src="media/sources/genztoon.png" width="22" align="top"/> **GenzToon** | [genztoons.net](https://genztoons.net) | Mixed | v1.0.0 |
+| <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | Mixed | v1.0.0 |
+| <img src="media/sources/kewnscans.png" width="22" align="top"/> **KewnScans** | [kewnscans.org](https://kewnscans.org) | Mixed | v1.0.0 |
+| <img src="media/sources/kitsunedawn.png" width="22" align="top"/> **KitsuneDawn** | [kitsunedawn.com](https://kitsunedawn.com) | 18+ | v1.0.0 |
+| <img src="media/sources/lunatoons.png" width="22" align="top"/> **LunaToons** | [lunatoons.net](https://lunatoons.net) | Mixed | v1.0.0 |
 | <img src="media/sources/mangadex.png" width="22" align="top"/> **MangaDex** | [mangadex.org](https://mangadex.org) | Mixed | v1.2.6 |
 | <img src="media/sources/mangafire.png" width="22" align="top"/> **MangaFire** | [mangafire.to](https://mangafire.to) | Mixed | v1.2.7 |
 | <img src="media/sources/mangago.png" width="22" align="top"/> **Mangago** | [mangago.me](https://www.mangago.me) | Mixed | v1.2.8 |
 | <img src="media/sources/mangaupdates.png" width="22" align="top"/> **MangaUpdates** | [mangaupdates.com](https://www.mangaupdates.com) | Mixed | v1.2.3 |
+| <img src="media/sources/mistscans.png" width="22" align="top"/> **MistScans** | [mistscans.to](https://mistscans.to) | Mixed | v1.0.0 |
+| <img src="media/sources/nyanukafe.png" width="22" align="top"/> **NyanuKafe** | [nyanukafe.com](https://nyanukafe.com) | Mixed | v1.0.0 |
 | <img src="media/sources/onisaga.png" width="22" align="top"/> **OniSaga** | [onisaga.com](https://onisaga.com) | Mixed | v1.0.4 |
 | <img src="media/sources/rinkocomics.png" width="22" align="top"/> **RinkoComics** | [rinkocomics.com](https://rinkocomics.com) | Safe | v1.2.5 |
+| <img src="media/sources/ritharscans.png" width="22" align="top"/> **RitharScans** | [ritharscans.com](https://ritharscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/rokaricomics.png" width="22" align="top"/> **RokariComics** | [rokaricomics.com](https://rokaricomics.com) | Safe | v1.2.5 |
+| <img src="media/sources/sirenscans.png" width="22" align="top"/> **SirenScans** | [sirenscans.net](https://sirenscans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/stonescape.png" width="22" align="top"/> **StoneScape** | [stonescape.xyz](https://stonescape.xyz) | Mixed | v1.2.5 |
+| <img src="media/sources/timelesstoons.png" width="22" align="top"/> **TimelessToons** | [timelesstoons.net](https://timelesstoons.net) | Mixed | v1.0.0 |
 | <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.6 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.5 |
 | <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.7 |
+| <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.0 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.13 |
 <!-- sources:end -->
 
@@ -108,6 +122,7 @@ from `dist/sources.json` after a build.
 | :--- | :------------ |
 | `src/common/` | The shared runtime — networking, forms, dates, URLs, HTML helpers, AES |
 | `src/<Source>/` | One folder per source; the entry point is the `Target` class in `main.ts` |
+| `src/templates/` | Shared classes for sites that run the same software |
 | `scripts/` | Build, page generation, README generation and the verification harness |
 | `scripts/probes/` | Per-source fixtures naming a title and chapter for `bun run verify` |
 
