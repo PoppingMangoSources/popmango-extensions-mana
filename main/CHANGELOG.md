@@ -15,7 +15,13 @@ counted up from `1.0.0`.
 - Settings for content rating, types, excluded genres, languages, duplicate chapters and home sections.
 - Title pages with staff, publishers, related titles, links and tracker ids.
 
-## Webnex (current: v1.0.3)
+## Webnex (current: v1.0.4)
+
+### Changed
+
+- Latest Updates and the other detailed rows show the newest chapter and its age as the heading, then the type and the older chapters, without repeating it.
+
+## Webnex (v1.0.3)
 
 ### Fixed
 
@@ -72,7 +78,17 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaFire (current: v1.2.5)
+## MangaFire (current: v1.2.6)
+
+### Changed
+
+- Latest Updates no longer repeats the chapter and its age in rows of their own, since the heading already has both.
+
+### Fixed
+
+- Titles no longer disappear from Latest Updates on rated series, which had more rows than the tile fits.
+
+## MangaFire (v1.2.5)
 
 ### Fixed
 

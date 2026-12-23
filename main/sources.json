@@ -22,7 +22,7 @@
       "path": "FlameComics",
       "environment": "source",
       "intents": 6298633,
-      "hash": "090094be090094be090094be090094be090094be090094be090094be090094be"
+      "hash": "2861233e2861233e2861233e2861233e2861233e2861233e2861233e2861233e"
     },
     {
       "id": "mangadex",
@@ -89,12 +89,12 @@
       "path": "MangaDex",
       "environment": "source",
       "intents": 106962473,
-      "hash": "00456d3900456d3900456d3900456d3900456d3900456d3900456d3900456d39"
+      "hash": "311ca062311ca062311ca062311ca062311ca062311ca062311ca062311ca062"
     },
     {
       "id": "mangafire",
       "name": "MangaFire",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "description": "Manga, manhwa and manhua from mangafire.to.",
       "website": "https://mangafire.to",
       "rating": 1,
@@ -115,7 +115,7 @@
       "path": "MangaFire",
       "environment": "source",
       "intents": 106961929,
-      "hash": "200c4078200c4078200c4078200c4078200c4078200c4078200c4078200c4078"
+      "hash": "3bd853973bd853973bd853973bd853973bd853973bd853973bd853973bd85397"
     },
     {
       "id": "mangaupdates",
@@ -137,7 +137,7 @@
       "path": "MangaUpdates",
       "environment": "tracker",
       "intents": 20978795,
-      "hash": "0357f42b0357f42b0357f42b0357f42b0357f42b0357f42b0357f42b0357f42b"
+      "hash": "34b9fe8734b9fe8734b9fe8734b9fe8734b9fe8734b9fe8734b9fe8734b9fe87"
     },
     {
       "id": "mangago",
@@ -159,7 +159,7 @@
       "path": "Mangago",
       "environment": "source",
       "intents": 6822921,
-      "hash": "407eee78407eee78407eee78407eee78407eee78407eee78407eee78407eee78"
+      "hash": "71e0a63971e0a63971e0a63971e0a63971e0a63971e0a63971e0a63971e0a639"
     },
     {
       "id": "onisaga",
@@ -204,7 +204,7 @@
       "path": "OniSaga",
       "environment": "source",
       "intents": 106961929,
-      "hash": "489667a6489667a6489667a6489667a6489667a6489667a6489667a6489667a6"
+      "hash": "79f8205a79f8205a79f8205a79f8205a79f8205a79f8205a79f8205a79f8205a"
     },
     {
       "id": "rinkocomics",
@@ -226,7 +226,7 @@
       "path": "RinkoComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "75005c6a75005c6a75005c6a75005c6a75005c6a75005c6a75005c6a75005c6a"
+      "hash": "599de7f2599de7f2599de7f2599de7f2599de7f2599de7f2599de7f2599de7f2"
     },
     {
       "id": "rokaricomics",
@@ -248,7 +248,7 @@
       "path": "RokariComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "00dfc02700dfc02700dfc02700dfc02700dfc02700dfc02700dfc02700dfc027"
+      "hash": "3081fbb63081fbb63081fbb63081fbb63081fbb63081fbb63081fbb63081fbb6"
     },
     {
       "id": "stonescape",
@@ -270,7 +270,7 @@
       "path": "StoneScape",
       "environment": "source",
       "intents": 106961929,
-      "hash": "2a6d985a2a6d985a2a6d985a2a6d985a2a6d985a2a6d985a2a6d985a2a6d985a"
+      "hash": "5bcefe385bcefe385bcefe385bcefe385bcefe385bcefe385bcefe385bcefe38"
     },
     {
       "id": "toonkotsu",
@@ -292,7 +292,7 @@
       "path": "Toonkotsu",
       "environment": "source",
       "intents": 73407497,
-      "hash": "78404c3778404c3778404c3778404c3778404c3778404c3778404c3778404c37"
+      "hash": "565dfca3565dfca3565dfca3565dfca3565dfca3565dfca3565dfca3565dfca3"
     },
     {
       "id": "valirscans",
@@ -314,12 +314,12 @@
       "path": "ValirScans",
       "environment": "source",
       "intents": 106962217,
-      "hash": "32aaddc432aaddc432aaddc432aaddc432aaddc432aaddc432aaddc432aaddc4"
+      "hash": "640c98cb640c98cb640c98cb640c98cb640c98cb640c98cb640c98cb640c98cb"
     },
     {
       "id": "webnex",
       "name": "Webnex",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Manga, manhwa and manhua from webnex.cc.",
       "website": "https://webnex.cc",
       "rating": 1,
@@ -336,7 +336,7 @@
       "path": "Webnex",
       "environment": "source",
       "intents": 73407497,
-      "hash": "79e9843e79e9843e79e9843e79e9843e79e9843e79e9843e79e9843e79e9843e"
+      "hash": "77fe175c77fe175c77fe175c77fe175c77fe175c77fe175c77fe175c77fe175c"
     },
     {
       "id": "xcomic",
@@ -463,7 +463,7 @@
       "path": "XCOMIC",
       "environment": "source",
       "intents": 6298633,
-      "hash": "084932bf084932bf084932bf084932bf084932bf084932bf084932bf084932bf"
+      "hash": "39aa959a39aa959a39aa959a39aa959a39aa959a39aa959a39aa959a39aa959a"
     }
   ]
 }
