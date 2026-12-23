@@ -5,7 +5,13 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## ArtLapsa (current: v1.0.0)
+## ArtLapsa (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## ArtLapsa (v1.0.0)
 
 ### Added
 
@@ -13,7 +19,13 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AsmodeusScans (current: v1.0.0)
+## AsmodeusScans (current: v1.0.1)
+
+### Fixed
+
+- Novels whose chapters are pictures of their pages open in the book reader.
+
+## AsmodeusScans (v1.0.0)
 
 ### Added
 
@@ -21,7 +33,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ErisScans (current: v1.0.0)
+## ErisScans (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## ErisScans (v1.0.0)
 
 ### Added
 
@@ -29,7 +47,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## GenzToon (current: v1.0.0)
+## GenzToon (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## GenzToon (v1.0.0)
 
 ### Added
 
@@ -37,7 +61,22 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaizenScan (current: v1.0.0)
+## HiveScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's own slider, Most Popular, Latest Releases and its New tab as home rows.
+- Search by type, status, genres to include or leave out, chapter count and date added.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## KaizenScan (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## KaizenScan (v1.0.0)
 
 ### Added
 
@@ -45,7 +84,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KewnScans (current: v1.0.0)
+## KewnScans (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## KewnScans (v1.0.0)
 
 ### Added
 
@@ -53,7 +98,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KitsuneDawn (current: v1.0.0)
+## KitsuneDawn (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## KitsuneDawn (v1.0.0)
 
 ### Added
 
@@ -61,7 +112,13 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## LunaToons (current: v1.0.0)
+## LunaToons (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## LunaToons (v1.0.0)
 
 ### Added
 
@@ -69,7 +126,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MistScans (current: v1.0.0)
+## MistScans (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## MistScans (v1.0.0)
 
 ### Added
 
@@ -77,7 +140,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NyanuKafe (current: v1.0.0)
+## NyanuKafe (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## NyanuKafe (v1.0.0)
 
 ### Added
 
@@ -85,7 +154,31 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RitharScans (current: v1.0.0)
+## NyxScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, with Latest Novels, its New tab and Collections that open the series in them.
+- Search by type, status, genres to include or leave out, chapter count and date added.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## OrionScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, with its New tab as a row of its own.
+- Search by type, status, genres to include or leave out, chapter count and date added.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## RitharScans (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## RitharScans (v1.0.0)
 
 ### Added
 
@@ -93,7 +186,22 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SirenScans (current: v1.0.0)
+## SanaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, with Latest Novels and its New tab as rows of their own.
+- Search by type, status, genres to include or leave out, chapter count and date added.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## SirenScans (current: v1.0.1)
+
+### Fixed
+
+- Novels whose chapters are pictures of their pages open in the book reader.
+
+## SirenScans (v1.0.0)
 
 ### Added
 
@@ -101,7 +209,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## TimelessToons (current: v1.0.0)
+## TimelessToons (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## TimelessToons (v1.0.0)
 
 ### Added
 
@@ -109,7 +223,22 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## WritersScans (current: v1.0.0)
+## VortexScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The site's home rows, with Novels-Only, Pinned Series, its New tab and Collections that open the series in them.
+- Search by type, status, genres to include or leave out, chapter count and date added.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## WritersScans (current: v1.0.1)
+
+### Changed
+
+- Moved onto code shared with other site templates. Nothing about it looks or works differently.
+
+## WritersScans (v1.0.0)
 
 ### Added
 

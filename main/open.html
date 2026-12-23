@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Add PoppingMango Sources to Mana</title>
-<meta name="description" content="27 sources: ArtLapsa, AsmodeusScans, ErisScans, FlameComics, GenzToon, KaizenScan, KewnScans, KitsuneDawn, LunaToons, MangaDex, MangaFire, Mangago, MangaUpdates, MistScans, NyanuKafe, OniSaga, RinkoComics, RitharScans, RokariComics, SirenScans, StoneScape, TimelessToons, Toonkotsu, ValirScans, Webnex, WritersScans, XCOMIC. Tap to open Mana and add the repository.">
+<meta name="description" content="32 sources: ArtLapsa, AsmodeusScans, ErisScans, FlameComics, GenzToon, HiveScans, KaizenScan, KewnScans, KitsuneDawn, LunaToons, MangaDex, MangaFire, Mangago, MangaUpdates, MistScans, NyanuKafe, NyxScans, OniSaga, OrionScans, RinkoComics, RitharScans, RokariComics, SanaScans, SirenScans, StoneScape, TimelessToons, Toonkotsu, ValirScans, VortexScans, Webnex, WritersScans, XCOMIC. Tap to open Mana and add the repository.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PoppingMango Sources">
 <meta property="og:title" content="Add PoppingMango Sources to Mana">
-<meta property="og:description" content="27 sources: ArtLapsa, AsmodeusScans, ErisScans, FlameComics, GenzToon, KaizenScan, KewnScans, KitsuneDawn, LunaToons, MangaDex, MangaFire, Mangago, MangaUpdates, MistScans, NyanuKafe, OniSaga, RinkoComics, RitharScans, RokariComics, SirenScans, StoneScape, TimelessToons, Toonkotsu, ValirScans, Webnex, WritersScans, XCOMIC. Tap to open Mana and add the repository.">
+<meta property="og:description" content="32 sources: ArtLapsa, AsmodeusScans, ErisScans, FlameComics, GenzToon, HiveScans, KaizenScan, KewnScans, KitsuneDawn, LunaToons, MangaDex, MangaFire, Mangago, MangaUpdates, MistScans, NyanuKafe, NyxScans, OniSaga, OrionScans, RinkoComics, RitharScans, RokariComics, SanaScans, SirenScans, StoneScape, TimelessToons, Toonkotsu, ValirScans, VortexScans, Webnex, WritersScans, XCOMIC. Tap to open Mana and add the repository.">
 <meta property="og:url" content="https://poppingmangosources.github.io/popmango-extensions-mana/main/open.html">
 <meta property="og:image" content="https://poppingmangosources.github.io/popmango-extensions-mana/main/assets/Repository.png">
 <meta name="twitter:card" content="summary">
@@ -100,7 +100,7 @@ code {
   "use strict";
   var repo = "https://poppingmangosources.github.io/popmango-extensions-mana/main";
   var name = "PoppingMango Sources";
-  var sources = {"artlapsa":"ArtLapsa","asmotoon":"AsmodeusScans","erisscans":"ErisScans","flamecomics":"FlameComics","genztoons":"GenzToon","kaizenscan":"KaizenScan","kewnscans":"KewnScans","kitsunedawn":"KitsuneDawn","lunatoons":"LunaToons","mangadex":"MangaDex","mangafire":"MangaFire","mangago":"Mangago","mangaupdates":"MangaUpdates","mistscans":"MistScans","nyanukafe":"NyanuKafe","onisaga":"OniSaga","rinkocomics":"RinkoComics","ritharscans":"RitharScans","rokaricomics":"RokariComics","sirenscans":"SirenScans","stonescape":"StoneScape","timelesstoons":"TimelessToons","toonkotsu":"Toonkotsu","valirscans":"ValirScans","webnex":"Webnex","writerscans":"WritersScans","xcomic":"XCOMIC"};
+  var sources = {"artlapsa":"ArtLapsa","asmotoon":"AsmodeusScans","erisscans":"ErisScans","flamecomics":"FlameComics","genztoons":"GenzToon","hivescans":"HiveScans","kaizenscan":"KaizenScan","kewnscans":"KewnScans","kitsunedawn":"KitsuneDawn","lunatoons":"LunaToons","mangadex":"MangaDex","mangafire":"MangaFire","mangago":"Mangago","mangaupdates":"MangaUpdates","mistscans":"MistScans","nyanukafe":"NyanuKafe","nyxscans":"NyxScans","onisaga":"OniSaga","orionscans":"OrionScans","rinkocomics":"RinkoComics","ritharscans":"RitharScans","rokaricomics":"RokariComics","sanascans":"SanaScans","sirenscans":"SirenScans","stonescape":"StoneScape","timelesstoons":"TimelessToons","toonkotsu":"Toonkotsu","valirscans":"ValirScans","vortexscans":"VortexScans","webnex":"Webnex","writerscans":"WritersScans","xcomic":"XCOMIC"};
   var match = /[?&]source=([^&#]*)/.exec(location.search);
   var id = match ? decodeURIComponent(match[1]) : "";
   var source = Object.prototype.hasOwnProperty.call(sources, id) ? sources[id] : "";
