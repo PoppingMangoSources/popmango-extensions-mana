@@ -223,15 +223,6 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## VortexScans (current: v1.0.0)
-
-### Added
-
-- Initial release.
-- The site's home rows, with Novels-Only, Pinned Series, its New tab and Collections that open the series in them.
-- Search by type, status, genres to include or leave out, chapter count and date added.
-- Locked chapters carry a padlock, with a setting to leave them out.
-
 ## WritersScans (current: v1.0.1)
 
 ### Changed
