@@ -33,6 +33,15 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## AthreaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, New Series and Latest Update from the home page.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## ErisScans (current: v1.0.1)
 
 ### Changed
@@ -45,6 +54,15 @@ counted up from `1.0.0`.
 
 - Initial release.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## EvaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Comics and Latest Comics from the home page.
+- Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
 ## GenzToon (current: v1.0.1)
@@ -98,6 +116,16 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## KingOfShojo (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Today, Latest Update and Recommendation from the home page.
+- Its popular chart as a row for each period: Weekly, Monthly and All.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## KitsuneDawn (current: v1.0.1)
 
 ### Changed
@@ -112,6 +140,16 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## LagoonScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Latest Update and Recommendation from the home page.
+- Its popular chart as a row for each period: Weekly, Monthly and All.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## LunaToons (current: v1.0.1)
 
 ### Changed
@@ -124,6 +162,25 @@ counted up from `1.0.0`.
 
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## MadaraScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The home page's own rows, with Editor Picks and Collections that open the series in them.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## ManhwaX (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Latest Update and Recommendation from the home page.
+- Its popular chart as a row for each period: Weekly, Monthly and All.
+- Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
 ## MistScans (current: v1.0.1)
@@ -172,6 +229,26 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## RageScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Today, Latest Update and Recommendation from the home page.
+- Its popular chart as a row for each period: Weekly, Monthly and All.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## RavenScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Today, Latest Update and Recommendation from the home page.
+- Its popular chart as a row for each period: Weekly, Monthly and All.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## RitharScans (current: v1.0.1)
 
 ### Changed
@@ -195,6 +272,15 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## ScytheScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Today, Popular Series, Latest Update and Recommendation from the home page.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## SirenScans (current: v1.0.1)
 
 ### Fixed
@@ -209,6 +295,27 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## SushiScan (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Populaire Aujourd’hui and Dernières Sorties from the home page.
+- Tendances as a row for each period: Hebdomadaire, Mensuelle and Annuelle.
+- French volumes and chapters, numbered apart.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## ThunderScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Featured, Popular Comics, Popular Novels and Latest Comics from the home page.
+- Novels, which open in the book reader.
+- Search by status, type and genre, with the site's own sorts.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
 ## TimelessToons (current: v1.0.1)
 
 ### Changed
@@ -221,6 +328,16 @@ counted up from `1.0.0`.
 
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
+- Locked chapters carry a padlock, with a setting to leave them out.
+
+## VioletScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The home page's own rows, with Editor Picks, and Browse by Genre opening each genre.
+- Novels, which open in the book reader.
+- Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
 ## WritersScans (current: v1.0.1)

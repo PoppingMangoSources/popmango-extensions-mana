@@ -22,7 +22,7 @@
       "path": "ArtLapsa",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3c77580a3c77580a3c77580a3c77580a3c77580a3c77580a3c77580a3c77580a"
+      "hash": "09abc40509abc40509abc40509abc40509abc40509abc40509abc40509abc405"
     },
     {
       "id": "asmotoon",
@@ -44,7 +44,29 @@
       "path": "AsmodeusScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1b7468dc1b7468dc1b7468dc1b7468dc1b7468dc1b7468dc1b7468dc1b7468dc"
+      "hash": "4e3ffc954e3ffc954e3ffc954e3ffc954e3ffc954e3ffc954e3ffc954e3ffc95"
+    },
+    {
+      "id": "athreascans",
+      "name": "AthreaScans",
+      "version": "1.0.0",
+      "description": "Comics from athreascans.com.",
+      "website": "https://athreascans.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "AthreaScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "AthreaScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "7ccb5fd77ccb5fd77ccb5fd77ccb5fd77ccb5fd77ccb5fd77ccb5fd77ccb5fd7"
     },
     {
       "id": "erisscans",
@@ -66,7 +88,29 @@
       "path": "ErisScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "49098d4449098d4449098d4449098d4449098d4449098d4449098d4449098d44"
+      "hash": "163dfa21163dfa21163dfa21163dfa21163dfa21163dfa21163dfa21163dfa21"
+    },
+    {
+      "id": "evascans",
+      "name": "EvaScans",
+      "version": "1.0.0",
+      "description": "Comics from evascans.net.",
+      "website": "https://evascans.net",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "EvaScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "EvaScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "77d27a6077d27a6077d27a6077d27a6077d27a6077d27a6077d27a6077d27a60"
     },
     {
       "id": "flamecomics",
@@ -88,7 +132,7 @@
       "path": "FlameComics",
       "environment": "source",
       "intents": 6298633,
-      "hash": "541d5db5541d5db5541d5db5541d5db5541d5db5541d5db5541d5db5541d5db5"
+      "hash": "79170b2a79170b2a79170b2a79170b2a79170b2a79170b2a79170b2a79170b2a"
     },
     {
       "id": "genztoons",
@@ -110,7 +154,7 @@
       "path": "GenzToon",
       "environment": "source",
       "intents": 6298633,
-      "hash": "626588d1626588d1626588d1626588d1626588d1626588d1626588d1626588d1"
+      "hash": "6acee04d6acee04d6acee04d6acee04d6acee04d6acee04d6acee04d6acee04d"
     },
     {
       "id": "hivescans",
@@ -132,7 +176,7 @@
       "path": "HiveScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1c874aa21c874aa21c874aa21c874aa21c874aa21c874aa21c874aa21c874aa2"
+      "hash": "1644446316444463164444631644446316444463164444631644446316444463"
     },
     {
       "id": "kaizenscan",
@@ -154,7 +198,7 @@
       "path": "KaizenScan",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1232f6841232f6841232f6841232f6841232f6841232f6841232f6841232f684"
+      "hash": "2098a0a12098a0a12098a0a12098a0a12098a0a12098a0a12098a0a12098a0a1"
     },
     {
       "id": "kewnscans",
@@ -176,7 +220,29 @@
       "path": "KewnScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "71402d1a71402d1a71402d1a71402d1a71402d1a71402d1a71402d1a71402d1a"
+      "hash": "3e7499d23e7499d23e7499d23e7499d23e7499d23e7499d23e7499d23e7499d2"
+    },
+    {
+      "id": "kingofshojo",
+      "name": "KingOfShojo",
+      "version": "1.0.0",
+      "description": "Shojo manga and manhwa from kingofshojo.com.",
+      "website": "https://kingofshojo.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "KingOfShojo.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "KingOfShojo",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "5f191f305f191f305f191f305f191f305f191f305f191f305f191f305f191f30"
     },
     {
       "id": "kitsunedawn",
@@ -198,7 +264,29 @@
       "path": "KitsuneDawn",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1e1fc7c01e1fc7c01e1fc7c01e1fc7c01e1fc7c01e1fc7c01e1fc7c01e1fc7c0"
+      "hash": "50eb5e2d50eb5e2d50eb5e2d50eb5e2d50eb5e2d50eb5e2d50eb5e2d50eb5e2d"
+    },
+    {
+      "id": "lagoonscans",
+      "name": "LagoonScans",
+      "version": "1.0.0",
+      "description": "Comics from lagoonscans.net.",
+      "website": "https://lagoonscans.net",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "LagoonScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "LagoonScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "2488cb9b2488cb9b2488cb9b2488cb9b2488cb9b2488cb9b2488cb9b2488cb9b"
     },
     {
       "id": "lunatoons",
@@ -220,7 +308,29 @@
       "path": "LunaToons",
       "environment": "source",
       "intents": 6298633,
-      "hash": "731ddc7f731ddc7f731ddc7f731ddc7f731ddc7f731ddc7f731ddc7f731ddc7f"
+      "hash": "5a168bc35a168bc35a168bc35a168bc35a168bc35a168bc35a168bc35a168bc3"
+    },
+    {
+      "id": "madarascans",
+      "name": "MadaraScans",
+      "version": "1.0.0",
+      "description": "Comics from madarascans.net.",
+      "website": "https://madarascans.net",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "MadaraScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "MadaraScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "4b200c224b200c224b200c224b200c224b200c224b200c224b200c224b200c22"
     },
     {
       "id": "mangadex",
@@ -287,7 +397,7 @@
       "path": "MangaDex",
       "environment": "source",
       "intents": 106962473,
-      "hash": "32fe33cb32fe33cb32fe33cb32fe33cb32fe33cb32fe33cb32fe33cb32fe33cb"
+      "hash": "65c9c74765c9c74765c9c74765c9c74765c9c74765c9c74765c9c74765c9c747"
     },
     {
       "id": "mangafire",
@@ -313,7 +423,7 @@
       "path": "MangaFire",
       "environment": "source",
       "intents": 106961929,
-      "hash": "683c7708683c7708683c7708683c7708683c7708683c7708683c7708683c7708"
+      "hash": "64f7f99464f7f99464f7f99464f7f99464f7f99464f7f99464f7f99464f7f994"
     },
     {
       "id": "mangaupdates",
@@ -335,7 +445,7 @@
       "path": "MangaUpdates",
       "environment": "tracker",
       "intents": 20978795,
-      "hash": "369b98b1369b98b1369b98b1369b98b1369b98b1369b98b1369b98b1369b98b1"
+      "hash": "69672bf969672bf969672bf969672bf969672bf969672bf969672bf969672bf9"
     },
     {
       "id": "mangago",
@@ -357,7 +467,29 @@
       "path": "Mangago",
       "environment": "source",
       "intents": 6822921,
-      "hash": "73c2413e73c2413e73c2413e73c2413e73c2413e73c2413e73c2413e73c2413e"
+      "hash": "59722b7f59722b7f59722b7f59722b7f59722b7f59722b7f59722b7f59722b7f"
+    },
+    {
+      "id": "manhwax",
+      "name": "ManhwaX",
+      "version": "1.0.0",
+      "description": "Adult manhwa from manhwax.top.",
+      "website": "https://manhwax.top",
+      "rating": 2,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "ManhwaX.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "ManhwaX",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "61ea648861ea648861ea648861ea648861ea648861ea648861ea648861ea6488"
     },
     {
       "id": "mistscans",
@@ -379,7 +511,7 @@
       "path": "MistScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "2ebc8c082ebc8c082ebc8c082ebc8c082ebc8c082ebc8c082ebc8c082ebc8c08"
+      "hash": "6188262f6188262f6188262f6188262f6188262f6188262f6188262f6188262f"
     },
     {
       "id": "nyanukafe",
@@ -401,7 +533,7 @@
       "path": "NyanuKafe",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1865441018654410186544101865441018654410186544101865441018654410"
+      "hash": "1a664f731a664f731a664f731a664f731a664f731a664f731a664f731a664f73"
     },
     {
       "id": "nyxscans",
@@ -423,7 +555,7 @@
       "path": "NyxScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3b57e2a53b57e2a53b57e2a53b57e2a53b57e2a53b57e2a53b57e2a53b57e2a5"
+      "hash": "088c4be2088c4be2088c4be2088c4be2088c4be2088c4be2088c4be2088c4be2"
     },
     {
       "id": "onisaga",
@@ -468,7 +600,7 @@
       "path": "OniSaga",
       "environment": "source",
       "intents": 106961929,
-      "hash": "385691dc385691dc385691dc385691dc385691dc385691dc385691dc385691dc"
+      "hash": "058aa4fc058aa4fc058aa4fc058aa4fc058aa4fc058aa4fc058aa4fc058aa4fc"
     },
     {
       "id": "orionscans",
@@ -490,7 +622,51 @@
       "path": "OrionScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "180bff45180bff45180bff45180bff45180bff45180bff45180bff45180bff45"
+      "hash": "1abf9b9c1abf9b9c1abf9b9c1abf9b9c1abf9b9c1abf9b9c1abf9b9c1abf9b9c"
+    },
+    {
+      "id": "ragescans",
+      "name": "RageScans",
+      "version": "1.0.0",
+      "description": "Comics from ragescans.com.",
+      "website": "https://ragescans.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "RageScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "RageScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "57491e9f57491e9f57491e9f57491e9f57491e9f57491e9f57491e9f57491e9f"
+    },
+    {
+      "id": "ravenscans",
+      "name": "RavenScans",
+      "version": "1.0.0",
+      "description": "Comics from ravenscans.org.",
+      "website": "https://ravenscans.org",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "RavenScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "RavenScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "359bca21359bca21359bca21359bca21359bca21359bca21359bca21359bca21"
     },
     {
       "id": "rinkocomics",
@@ -512,7 +688,7 @@
       "path": "RinkoComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "57bc544c57bc544c57bc544c57bc544c57bc544c57bc544c57bc544c57bc544c"
+      "hash": "24f0b9aa24f0b9aa24f0b9aa24f0b9aa24f0b9aa24f0b9aa24f0b9aa24f0b9aa"
     },
     {
       "id": "ritharscans",
@@ -534,7 +710,7 @@
       "path": "RitharScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1826319818263198182631981826319818263198182631981826319818263198"
+      "hash": "4af1c5994af1c5994af1c5994af1c5994af1c5994af1c5994af1c5994af1c599"
     },
     {
       "id": "rokaricomics",
@@ -556,7 +732,7 @@
       "path": "RokariComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "170078e6170078e6170078e6170078e6170078e6170078e6170078e6170078e6"
+      "hash": "1bcb735c1bcb735c1bcb735c1bcb735c1bcb735c1bcb735c1bcb735c1bcb735c"
     },
     {
       "id": "sanascans",
@@ -578,7 +754,29 @@
       "path": "SanaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "19e48cd319e48cd319e48cd319e48cd319e48cd319e48cd319e48cd319e48cd3"
+      "hash": "18e75d0618e75d0618e75d0618e75d0618e75d0618e75d0618e75d0618e75d06"
+    },
+    {
+      "id": "scythescans",
+      "name": "ScytheScans",
+      "version": "1.0.0",
+      "description": "Comics from scythescans.com.",
+      "website": "https://scythescans.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "ScytheScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "ScytheScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "0fe25a960fe25a960fe25a960fe25a960fe25a960fe25a960fe25a960fe25a96"
     },
     {
       "id": "sirenscans",
@@ -600,7 +798,7 @@
       "path": "SirenScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "13fc3c2b13fc3c2b13fc3c2b13fc3c2b13fc3c2b13fc3c2b13fc3c2b13fc3c2b"
+      "hash": "46c7d2d546c7d2d546c7d2d546c7d2d546c7d2d546c7d2d546c7d2d546c7d2d5"
     },
     {
       "id": "stonescape",
@@ -622,7 +820,51 @@
       "path": "StoneScape",
       "environment": "source",
       "intents": 106961929,
-      "hash": "5940e47b5940e47b5940e47b5940e47b5940e47b5940e47b5940e47b5940e47b"
+      "hash": "2675511c2675511c2675511c2675511c2675511c2675511c2675511c2675511c"
+    },
+    {
+      "id": "sushiscan",
+      "name": "SushiScan",
+      "version": "1.0.0",
+      "description": "French manga from sushiscan.net.",
+      "website": "https://sushiscan.net",
+      "rating": 1,
+      "supportedLanguages": [
+        "fr_FR"
+      ],
+      "thumbnail": "SushiScan.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "SushiScan",
+      "environment": "source",
+      "intents": 106961929,
+      "hash": "41bb373241bb373241bb373241bb373241bb373241bb373241bb373241bb3732"
+    },
+    {
+      "id": "thunderscans",
+      "name": "ThunderScans",
+      "version": "1.0.0",
+      "description": "Comics and novels from en-thunderscans.com.",
+      "website": "https://en-thunderscans.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "ThunderScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "ThunderScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "0322738903227389032273890322738903227389032273890322738903227389"
     },
     {
       "id": "timelesstoons",
@@ -644,7 +886,7 @@
       "path": "TimelessToons",
       "environment": "source",
       "intents": 6298633,
-      "hash": "297dbf48297dbf48297dbf48297dbf48297dbf48297dbf48297dbf48297dbf48"
+      "hash": "094e2671094e2671094e2671094e2671094e2671094e2671094e2671094e2671"
     },
     {
       "id": "toonkotsu",
@@ -666,7 +908,7 @@
       "path": "Toonkotsu",
       "environment": "source",
       "intents": 73407497,
-      "hash": "286f88b8286f88b8286f88b8286f88b8286f88b8286f88b8286f88b8286f88b8"
+      "hash": "5b3b71565b3b71565b3b71565b3b71565b3b71565b3b71565b3b71565b3b7156"
     },
     {
       "id": "valirscans",
@@ -688,7 +930,29 @@
       "path": "ValirScans",
       "environment": "source",
       "intents": 106962217,
-      "hash": "65ee30c765ee30c765ee30c765ee30c765ee30c765ee30c765ee30c765ee30c7"
+      "hash": "6745e6566745e6566745e6566745e6566745e6566745e6566745e6566745e656"
+    },
+    {
+      "id": "violetscans",
+      "name": "VioletScans",
+      "version": "1.0.0",
+      "description": "Comics and novels from violetmanga.com.",
+      "website": "https://violetmanga.com",
+      "rating": 1,
+      "supportedLanguages": [
+        "en_US"
+      ],
+      "thumbnail": "VioletScans.png",
+      "developers": [
+        {
+          "name": "PoppingMango",
+          "github": "https://github.com/PoppingMangoSources"
+        }
+      ],
+      "path": "VioletScans",
+      "environment": "source",
+      "intents": 6298633,
+      "hash": "7271834f7271834f7271834f7271834f7271834f7271834f7271834f7271834f"
     },
     {
       "id": "webnex",
@@ -710,7 +974,7 @@
       "path": "Webnex",
       "environment": "source",
       "intents": 73407497,
-      "hash": "448e9f31448e9f31448e9f31448e9f31448e9f31448e9f31448e9f31448e9f31"
+      "hash": "11c2b8ff11c2b8ff11c2b8ff11c2b8ff11c2b8ff11c2b8ff11c2b8ff11c2b8ff"
     },
     {
       "id": "writerscans",
@@ -732,7 +996,7 @@
       "path": "WritersScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "5af9e62c5af9e62c5af9e62c5af9e62c5af9e62c5af9e62c5af9e62c5af9e62c"
+      "hash": "723a866e723a866e723a866e723a866e723a866e723a866e723a866e723a866e"
     },
     {
       "id": "xcomic",
@@ -859,7 +1123,7 @@
       "path": "XCOMIC",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3b8c85a73b8c85a73b8c85a73b8c85a73b8c85a73b8c85a73b8c85a73b8c85a7"
+      "hash": "6e5816416e5816416e5816416e5816416e5816416e5816416e5816416e581641"
     }
   ]
 }
