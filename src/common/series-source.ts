@@ -93,6 +93,11 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     this.ensureClearance = createClearanceProbe(`${info.website}/`);
   }
 
+  /** Where the front page's rows are read, for a site whose own is filled in by its API. */
+  protected get homeUrl(): string {
+    return `${this.siteUrl}/`;
+  }
+
   protected abstract titleUrl(id: string): string;
   protected abstract chapterUrl(titleId: string, chapterId: string): string;
   protected abstract onFrontPage(section: Section): boolean;
@@ -192,8 +197,8 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
       return toPageSections(sections);
     }
 
-    const page = await this.readNow(`${this.siteUrl}/`).catch((error: unknown) =>
-      fallbackUnlessCloudflare(error, ""),
+    const page = await this.readNow(this.homeUrl).catch((error: unknown) =>
+      fallbackUnlessCloudflare(challengeAtRoot(error, this.siteUrl), ""),
     );
     let rows = new Map<string, Card[]>();
     try {
@@ -215,7 +220,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     const [hideLocked, cards] = await Promise.all([
       this.hidesLocked(),
       this.onFrontPage(section)
-        ? this.recentPage(`${this.siteUrl}/`).then(
+        ? this.recentPage(this.homeUrl).then(
             (html) => this.parseHome(html, [section]).get(section.id) ?? [],
           )
         : this.readRow(section),

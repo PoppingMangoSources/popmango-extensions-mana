@@ -207,6 +207,15 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## MangaK (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Trending and Popular Updates as a row for each period, Recently Updated, New Manga, Weekly Rank, Top Day, Top Week, Top Month and Most Views on the home page.
+- Search by type, status, content rating, genre, demographic, format, chapter count and author, with the site's own sorts.
+- You May Also Like under each title.
+
 ## MangaManiacs (current: v1.0.0)
 
 ### Added
@@ -405,6 +414,16 @@ counted up from `1.0.0`.
 - New On Toonily, Trending, Most Views, Latest Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Similar Manhwa under each title.
+
+## ToonTop (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Trending as a row for each period, Top Today, Latest Updates, its New tab, Top Week, Top Month and Most Views on the home page.
+- Latest Collections, the lists readers made, each opening to the titles in it.
+- Search by type, status, content rating, genre, uncensored, raw, chapter count and author, with the site's own sorts.
+- You May Also Like under each title.
 
 ## TritiniaScans (current: v1.0.0)
 

@@ -45,7 +45,7 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**55 sources available for Mana.**
+**57 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
@@ -71,6 +71,7 @@ becomes available to install.
 | <img src="media/sources/mangadex.png" width="22" align="top"/> **MangaDex** | [mangadex.org](https://mangadex.org) | Mixed | v1.2.6 |
 | <img src="media/sources/mangafire.png" width="22" align="top"/> **MangaFire** | [mangafire.to](https://mangafire.to) | Mixed | v1.2.7 |
 | <img src="media/sources/mangago.png" width="22" align="top"/> **Mangago** | [mangago.me](https://www.mangago.me) | Mixed | v1.2.8 |
+| <img src="media/sources/mangak.png" width="22" align="top"/> **MangaK** | [mangak.io](https://mangak.io) | Mixed | v1.0.0 |
 | <img src="media/sources/mangamaniacs.png" width="22" align="top"/> **MangaManiacs** | [mangamaniacs.org](https://mangamaniacs.org) | Mixed | v1.0.0 |
 | <img src="media/sources/mangaowl.png" width="22" align="top"/> **MangaOwl** | [mangaowl.io](https://mangaowl.io) | Mixed | v1.0.0 |
 | <img src="media/sources/mangaread.png" width="22" align="top"/> **MangaRead** | [mangaread.org](https://www.mangaread.org) | Mixed | v1.0.0 |
@@ -96,6 +97,7 @@ becomes available to install.
 | <img src="media/sources/timelesstoons.png" width="22" align="top"/> **TimelessToons** | [timelesstoons.net](https://timelesstoons.net) | Mixed | v1.0.1 |
 | <img src="media/sources/toonily.png" width="22" align="top"/> **Toonily** | [toonily.com](https://toonily.com) | Mixed | v1.0.0 |
 | <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.6 |
+| <img src="media/sources/toontop.png" width="22" align="top"/> **ToonTop** | [toontop.io](https://toontop.io) | Mixed | v1.0.0 |
 | <img src="media/sources/tritiniascans.png" width="22" align="top"/> **TritiniaScans** | [tritinia.org](https://tritinia.org) | Mixed | v1.0.0 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.5 |
 | <img src="media/sources/violetscans.png" width="22" align="top"/> **VioletScans** | [violetmanga.com](https://violetmanga.com) | Mixed | v1.0.0 |
