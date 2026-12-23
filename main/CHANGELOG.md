@@ -60,6 +60,37 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
+## DesireScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Editor's Pick, Top 10 Comics, Latest Comic Updates, New Comics and On Sale Now on the home page.
+- Collections, each opening to the titles in it.
+- Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
+
+## DivaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Editor's Pick, Top 10 In All, Latest Comic Updates, Latest Novel Updates, New Series and On Sale Now on the home page.
+- Its novels open in the book reader.
+- Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
+
+## DrakeScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Top 10 In All, Latest Comic Updates, Latest Novel Updates and On Sale Now on the home page.
+- Collections, each opening to the titles in it.
+- Its novels open in the book reader.
+- Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
+
 ## Eggplants (current: v1.0.0)
 
 ### Added
@@ -67,6 +98,15 @@ counted up from `1.0.0`.
 - Initial release.
 - New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
+
+## ElfToon (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Top 10 Comics, Latest Comic Updates and On Sale Now on the home page.
+- Search by type, status, origin, genre, chapter count and what is on sale, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
 ## ErisScans (current: v1.0.1)
 
@@ -127,6 +167,17 @@ counted up from `1.0.0`.
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## KaynScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Popular Today, Editor's Pick, Top 10 In All, Latest Comic Updates, Latest Novel Updates, New Series and On Sale Now on the home page.
+- Collections, each opening to the titles in it.
+- Its novels open in the book reader.
+- Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
 ## KewnScans (current: v1.0.1)
 
@@ -272,6 +323,16 @@ counted up from `1.0.0`.
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## NovelDex(Comics) (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- The comics of the site alone: Popular Today, On Sale Now, Top 10 Comics, Latest Comic Updates and New Comics on the home page.
+- Chapters whose pages the site cuts into pieces open with the pages put back together.
+- Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
+- If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
 ## NyanuKafe (current: v1.0.1)
 
@@ -744,7 +805,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.6)
+## Toonkotsu (current: v1.3.7)
+
+### Changed
+
+- The code that joins tall pages is now shared with NovelDex(Comics). Nothing looks or works differently.
+
+## Toonkotsu (v1.3.6)
 
 ### Changed
 
