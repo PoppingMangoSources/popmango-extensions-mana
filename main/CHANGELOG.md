@@ -97,6 +97,15 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
+## DankeFursLesen (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for All, Series, Oneshots, Latest Chapters and NSFW, as the site's menu has them, with a setting to hide adult titles.
+- Search by title or author, in any one of the site's lists.
+- Chapters name the group that put them up.
+
 ## DesireScans (current: v1.0.1)
 
 ### Changed
@@ -224,6 +233,16 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## EzManga (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for Popular Today, Pinned Series, Latest Updates, New Series and Editor's Pick, under a carousel of the site's banners.
+- Comics and novels, with novels opening in the book reader.
+- Search by name, or by status, type and genre with four ways to sort.
+- Locked chapters are hidden until you turn that off in settings.
+
 ## FreeWebNovel (current: v1.0.1)
 
 ### Changed
@@ -259,6 +278,13 @@ counted up from `1.0.0`.
 - Initial release.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## Guya (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Every title on the site, with each group's version of a chapter listed under its name.
 
 ## HiveScans (current: v1.0.1)
 
@@ -721,6 +747,16 @@ counted up from `1.0.0`.
 - Initial release.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## RoliaScan (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows under the site's own headings, one for each of its time tabs, such as Popular Manga for Today, This Week and This Month.
+- Manga and novels, with novels opening in the book reader.
+- Types and tags can be hidden everywhere in settings, and left out of a search.
+- Chapters name the group that put them up.
 
 ## SanaScans (current: v1.0.1)
 
@@ -4197,4 +4233,3 @@ Manga, manhwa and doujinshi from mangago.me:
 - Initial release.
 - Popular Manga - Manhua - Manhwa Updates, Top Day, Trending, Latest Manga Updates, Most Views and New on the home page.
 - Search by name or by genre, with the site's own sorts.
-
