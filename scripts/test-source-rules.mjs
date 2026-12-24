@@ -70,6 +70,19 @@ const CASES = {
     bad: [{ code: 'page.evaluateScript("1");' }],
     good: [{ code: "page.evaluate(() => 1); // never evaluateScript" }],
   },
+  "webview-seconds": {
+    bad: [
+      { code: "await WebViewPage.create({ timeout: 30_000 });" },
+      { code: "await WebViewPage.create({ idleTimeout: 60000 });" },
+      { code: 'await page.goto(url, { waitUntil: "load", timeout: 15000 });' },
+    ],
+    good: [
+      { code: "await WebViewPage.create({ timeout: 30, idleTimeout: 60 });" },
+      { code: "await WebViewPage.create({ timeout: SECONDS });" },
+      { code: "await page.goto(url, { timeout: 45 });" },
+      { code: "await http.get(url, { timeoutMs: 30_000 });" },
+    ],
+  },
   "divider-comment": {
     bad: [{ code: "// ======= Browsing =======\nconst x = 1;" }],
     good: [{ code: "// The site repeats a title --- once per language.\nconst x = 1;" }],

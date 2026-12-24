@@ -64,14 +64,18 @@ Two traps worth calling out:
 
 The source runs in a bare V8 / JavaScriptCore context, not Node and not a browser.
 
-- **No `fetch`, DOM, `DOMParser`, `TextEncoder`/`TextDecoder` or `crypto.subtle`.** `mana-dev`
+- **No `fetch`, `XMLHttpRequest`, `WebSocket`, DOM, `DOMParser`, `TextEncoder`/`TextDecoder`,
+  `btoa` or `crypto.subtle`.** `mana-dev`
   prepends `Buffer`, `URL`, `URLSearchParams` and `atob` to every bundle, but query strings go
   through `withQuery` and URLs through `src/common/urls.ts` here, and `bun run check` holds
   sources to that.
 - **`console` goes to Mana's log**, tagged with the source id, and streams to the terminal
   under `bun run dev`. The user sees only a thrown `Error`'s message, so make that readable
   and put the detail in the log.
-- **Timers exist** (`setTimeout`, `AbortController`), and so does a global `moment`.
+- **Timers exist** (`setTimeout`, `AbortController`), and so does a global `moment` (2.30).
+  Dates still go through `src/common/dates.ts`, so one source reads like the next, and
+  `bun run check` fails a source that calls `moment`, `btoa`, `XMLHttpRequest` or
+  `WebSocket`. `mana-dev` also adds `process.env` and `EventEmitter`; nothing here needs them.
 - **Calls overlap** on the one instance, so per-call state lives in locals and a shared
   refresh is guarded by a stored promise. `platform.md` has the limits.
 - **Every status is a response.** `HttpClient` throws only for a transfer that never
@@ -460,7 +464,9 @@ Serialise the pair with a queue chain, taking the ticket **before the first `awa
 two callers cannot both observe the same tail. A single shared gate promise is not enough
 — every waiter wakes at once, which is the bug in a different shape.
 
-`ChapterData` is `{ pages?: ChapterPage[] }` where each page has `url` or a base64 `raw`.
+`ChapterData` is `{ pages?: ChapterPage[], document? }`, each page a `url` or a base64 `raw`;
+a novel's `text` and every `document` are in `platform.md`. Prefer `url`: `raw` holds the
+whole image in memory as text a third larger than the image.
 
 `Highlight` needs `id`, `title`, `cover`, and optionally `subtitle`, `badge`, `info`,
 `link`, `noninteractive`. A `link` carrying a `SearchRequest` makes the tile open a filtered
@@ -537,4 +543,52 @@ row per fact, always. Two counts crammed onto a line to save a row read as clutt
 the first thing to truncate anyway, which is worse than the row that was dropped.
 
 `additionalInfo` sections are built with the `additionalInfo.{staff,characters,links,tags,highlights}`
-helpers exported from the types package; do not hand-write the `type` discriminants.
+helpers exported from the types package, which add each `type` discriminant for you, with
+one exception: `additionalInfo.highlights.item` takes its item as given, so write
+`type: AdditionalInfoType.Highlights` on it. The app keeps ten items a section.
+
+## The rest of the surface
+
+The shapes the sections above do not walk through, as `@mana-app/types@0.1.1` declares them.
+
+| Type | Fields beyond the obvious |
+| --- | --- |
+| `SourceInfo` | `id`, `name`, `version`, `website`, `description?`, `rating?`, `supportedLanguages?`, `thumbnail?`, `developers?: { name, avatarUrl?, website?, github? }[]`, `badges?: string[]`, `minSupportedAppVersion?` |
+| `SourceConfig` | `disableUpdateChecks?`, `cloudflareResolutionURL?`, `allowsMultipleInstances?`, `owningLinks?`, `requiresAuthenticationToAccessContent?` |
+| `Content` | `additionalTitles?: string[]`, `additionalCovers?: string[]` beside the fields above |
+| `Tag` | `id`, `title`, `contentRating?`, `image?`, `isNonInteractive?` (a tag that opens nothing) |
+| `Chapter` | `volume?`, `title?`, `webUrl?`, `thumbnail?`, `provider?: { id, name, links?: { url, type: ProviderLinkType }[] }`, `data?: ChapterData` |
+| `PageSection` | `id`, `title`, `subtitle?`, `style?`, `items?`, `viewMoreLink?` |
+| `ResolvedPageSection` | `items`, `viewMoreLink?`, `updatedTitle?`, `updatedSubtitle?` |
+| `Linkable` | exactly one of `{ page: PageLink }` or `{ request: SearchRequest }` |
+| `PageLinkLabel` | `title`, `subtitle?`, `badge?`, `cover?`, `link` |
+| `DeepLinkContext` | `content?: Highlight` to open a title, or `link?: PageLinkLabel` to open a page or search; `handleURL` returns `null` for a link it does not take |
+| `SortOption` | `id`, `title`, `isDefault?`, `isOrderable?` (the reader may flip it; arrives as `sort.ascending`), `defaultAscending?` |
+| `PagedSearchResult` | `results`, `isLastPage`, `totalResultCount?` |
+| `User` | `handle`, `displayName?`, `avatar?`, `bannerImage?`, `info?: string[]` |
+| `OAuthURL` | `url`, `params?`, `callbackScheme` (no `://`); `BasicURL` is the same without the scheme |
+
+Form fields, in settings and search alike:
+
+- `UITextField`: `placeholder?`, `secure?` (masks the text), `keyboard?: "alphanumeric" |
+  "numeric" | "email"`, `multiline?`.
+- `UIStepper` / `SearchStepper`: `lowerBound?`, `upperBound?`, `step?` (`10`, `1` or `0.1` in
+  settings), `allowDecimal?: true`.
+- `UIDatePicker`: `value` is a `Date`; `didChange` receives an ISO 8601 string, and a search
+  date filter arrives as one.
+- `UIButton`: `systemImage?` (an SF Symbol name), `isDestructive?`, `action`.
+- Any field: `subtitle?` in search, `optional?: true` to let the reader clear it.
+
+Enum values worth knowing by number, because they reach the wire that way:
+
+| Enum | Values |
+| --- | --- |
+| `ContentRating` | `SAFE` 0, `SUGGESTIVE` 1, `MATURE` 2, `EXPLICIT` 3 |
+| `CatalogRating` | `SAFE` 0, `MIXED` 1, `EXPLICIT` 2 |
+| `PublicationStatus` | `ONGOING` 1, `COMPLETED` 2, `CANCELLED` 3, `HIATUS` 4; unset is unknown |
+| `ReadingMode` | `PAGED_MANGA` 0 (right to left), `PAGED_COMIC` 1 (left to right, the default), `PAGED_VERTICAL` 2, `WEBTOON` 3 |
+| `ContentType` | `MANGA` 0, `MANHUA` 1, `MANHWA` 2, `COMIC` 3, `NOVEL` 4 |
+| `AdditionalInfoType` | `Staff` 1, `Highlights` 2, `Characters` 3, `Links` 4, `Tags` 5 |
+| `ProviderLinkType` | `WEBSITE`, `TWITTER`, `DISCORD`, `PATREON` |
+| `RequestOrigin` | `General` 0, `Cover` 1, `Page` 2 |
+| `SourceContextOrigin` | `MIGRATION` 0 |

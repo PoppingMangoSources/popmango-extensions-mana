@@ -80,7 +80,11 @@ where a source meets its site.
 
 - No WebView, so `evaluate` traps are found by reading the code.
 - No redraw, so `redrawImageWithSize` is unchecked.
-- The app's per-source concurrency is not reproduced; the client's own limiter is.
+- The app's per-source concurrency is not reproduced; the client's own limiter is. The app
+  runs up to twenty of a source's operations at once by default (Build 56), so a source
+  that is only fast because calls arrive one at a time here can still crawl on a device.
+- The reader's prefetch is not reproduced either: the app asks a few pages ahead of the
+  reader, which `drive-images.mjs --count` stands in for.
 - Decryption runs through Node's ciphers in place of the host's, so a pass proves the
   parameters, not the app.
 

@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "verify": "node scripts/verify-source.mjs",
     "check": "node scripts/check-sources.mjs",
+    "upstream": "node scripts/check-upstream.mjs",
     "hooks": "node scripts/setup-git.mjs",
     "prepare": "node scripts/setup-git.mjs",
     "check:commits": "node scripts/check-commits.mjs",

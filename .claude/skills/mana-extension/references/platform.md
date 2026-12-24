@@ -1,12 +1,13 @@
 # What the app does with a source
 
-Condensed from the official source documentation (<https://mana-ios.github.io/overview>)
-and the host's release notes through Build 55, checked against `@mana-app/types@0.1.1` and
-the runtime in `mana-dev@0.2.0`, and corrected where the app itself has been seen to do
+Condensed from the official source documentation (<https://mana-ios.github.io/overview>,
+whose source last changed on 2026-10-22) and the host's release notes through Build 56,
+checked against `@mana-app/types@0.1.1` and the runtime in `mana-dev@0.2.0`, the latest
+release of each on 2026-12-24, and corrected where the app itself has been seen to do
 otherwise. Where the documentation and the toolchain disagree, the toolchain is what
 decides, and the disagreement is noted. The documentation still describes the app before
-Build 55 — it calls password and web sign-in unused — so where they differ, the release
-notes win.
+Build 55: it calls password and web sign-in unused, and there the release notes win.
+`bun run upstream` says when any of the three has moved on since.
 
 This file is the one place these facts are kept. The other references and skills point
 here rather than restating them, so a platform change is corrected once.
@@ -79,14 +80,28 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   the session cookie appears. The app then copies the cookies to its own store, closes the
   page and calls `getAuthenticatedUser()`. The reader can also tap **Done**. Signing out
   calls `handleUserSignOut()` and clears the login host's cookies from both stores.
+- **OAuth.** `getOAuthRequestURL` returns `{ url, params?, callbackScheme }`, the scheme
+  without `://`. `handleOAuthCallback` gets the whole callback URL: the code in its query,
+  or for an implicit grant the token in its fragment.
+- `getAuthenticatedUser` returns `{ handle, displayName?, avatar?, bannerImage?, info? }`.
+  `config.requiresAuthenticationToAccessContent: true` marks a source that shows nothing
+  signed out; a request that needs an account throws a message saying to sign in.
 - MangaUpdates (password) and ValirScans (web) had these methods before the app offered
   them, and now get the app's own screens. MangaUpdates' settings-form sign-in still works
   beside the sheet.
 
 ## Calls
 
-- One instance; calls overlap at every `await`. The app runs a source's methods two at a
-  time by default (configurable from one to twenty). Per-call state is local.
+- One instance; calls overlap at every `await`, and per-call state is local.
+- Since Build 56 the app runs up to twenty of a source's operations at once by default
+  (Settings, Content, Concurrent Operations per Source, 1 to 20; it was 2). Library updates
+  and overlapping calls share that budget, so a library refresh can ask `getChapters` for
+  twenty titles together, and the client's rate limiter is all that spaces them for the
+  site. `buildClient` sets five a second unless told otherwise; a client built by hand
+  without `setRateLimit` or `setRateLimiter` has nothing spacing it but its own code.
+- `getChapterData(contentId, chapterId, chapter)` is handed the `Chapter` the source
+  returned, so its `webUrl` or any field it carries needs no second lookup.
+- Dates the source returns cross to the app as ISO 8601 strings with the local offset.
 - A request belongs to the method that started it. When the method returns, throws or is
   cancelled, its requests are cancelled and their bodies released — read every body before
   returning. Parsed values and copied bytes stay valid.
@@ -101,11 +116,33 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   and costs no `resolvePageSection` call — the cheap way to show a fixed row such as genres.
 - `willResolveSectionsForPage` runs once before the sections resolve, for one shared
   response several rows read from.
+- Sections without `items` resolve in parallel, one `resolvePageSection` each.
+- `ResolvedPageSection` may carry `updatedTitle` and `updatedSubtitle`, which replace the
+  row's heading once it resolves. A row keeps the site's own name, so `updatedTitle` has
+  no use here; `updatedSubtitle` can say what the row learned, such as its period.
+- Discover shows Retry when a row comes back empty and keeps the old rows on screen
+  while it refreshes (Build 48). A hero card stays inside its carousel on wide layouts
+  (Build 56).
 - A `Highlight` without `link` opens the title; `noninteractive: true` opens nothing.
 - On a title page, a highlight item without `icon` or `url` uses its `cover` and `webUrl`,
   and a Characters section (`additionalInfo.characters`) is saved and shown.
+- The app keeps at most ten items in each `additionalInfo` section, so a source sends no
+  more. `additionalInfo.highlights.item` is the one builder that does not add the `type`:
+  pass `type: AdditionalInfoType.Highlights` yourself.
 - `Content.trackerInfo` keys must match a tracker's link keys — its `info.id` unless its
   `trackerConfig.linkKeys` says otherwise (`anilist`, `mal`).
+
+## Search
+
+- `page` starts at 1. The app stops asking at `isLastPage` or at the first empty page.
+- `filters` holds only the fields the reader set, keyed by field id.
+- A tag tap or a view-more link is a `search` with filters or a sort already filled in,
+  so one method backs browsing too.
+- `totalResultCount` is optional. `validateSearchForm` answers `{ valid: true }` or
+  `{ valid: false, message, fieldErrors? }`, `fieldErrors` keyed by field id.
+- A catalogue that cannot be held to the reader's ratings returns nothing, not
+  everything: the app's own MangaBaka source answers an empty result when every rating is
+  excluded (Build 48), as Comix and Yaoime do.
 
 ## Cloudflare
 
@@ -137,6 +174,12 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
 - A redirect to another host no longer carries a hand-built `Cookie` header; the redirected
   request gets that host's stored cookies.
 - The Cloudflare auto-bypass finishes on the first page load that shows no challenge.
+- Build 56 added Cloudflare Challenge Wait (Settings, Content): how long the app waits on
+  a challenge it is solving on its own, 1 to 30 seconds, default 3, shown while automatic
+  resolution is on. Waits longer than 12 seconds are no longer cut short.
+- The documentation says the reader is offered `config.cloudflareResolutionURL`, else
+  `info.website`. The SDK's own `CloudflareError` carries the request's URL instead, which
+  is why a challenged API call is rethrown naming the front page.
 
 ## WebView
 
@@ -148,6 +191,11 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   page, after which any use throws `WebViewPageClosed`.
 - Arguments and results are JSON: functions are rejected, `Date`s become strings,
   `undefined` is dropped. Only `http`/`https` URLs can be opened.
+- Every WebView time is in **seconds**: `create`'s `timeout` and `idleTimeout`, and
+  `goto`'s `timeout`. `goto` waits for `load` unless `waitUntil: "domcontentloaded"`.
+  `bun run check` fails a WebView time of a thousand or more, which is milliseconds.
+- The documentation shows `evaluateScript` beside `evaluate`. Here it is `evaluate` only:
+  the host declares `args` in the page's scope, and a second `evaluateScript` throws.
 
 ## Networking
 
@@ -168,6 +216,19 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   methods ignore case. Outgoing names are sent lowercase.
 - A URL fragment is never sent. Its `key=value` pairs travel on the request as
   `fragmentParams`, through interceptors, retries and `response.request`.
+- An absolute URL ignores `setBaseURL`, and a base URL carries no query or fragment. A
+  request takes the client's configuration and interceptors as they are when it is sent.
+- Per request: `headers`, `params` (an array repeats the key), `timeoutMs`, `retry`,
+  `signal` and `metadata`, which interceptors and limiters read back as `context.metadata`.
+- `NetworkError` has `request`, and `TimeoutError` and `AbortError` are kinds of it;
+  `HttpStatusError` has `response`; `CloudflareError` has `resolutionURL`.
+- A custom `RateLimiter` is `{ tryAcquire(context), onComplete?(context, outcome) }`.
+  `tryAcquire` answers `{ action: RateLimitAction.Allow }` or `{ action:
+  RateLimitAction.Wait, retryAfterMs }` and sees `context.origin` and `context.nowMs`, so
+  one limiter can space pages and let API calls through. `RateLimit.tokenBucket({
+  capacity, refillTokens, intervalMs })` is the bursting one built in.
+- `shouldRetry` is synchronous. A token refresh is started there and awaited in a request
+  interceptor, which runs again on the retry.
 
 ## Images — what each path costs
 
@@ -189,6 +250,13 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   needs the difference in its query or fragment.
 - `redrawImageWithSize` receives only the size, so the tile order cannot depend on the URL.
   If it does, rearrange in a response interceptor instead.
+- Since Build 56 the paged readers fetch the next few pages and the one behind before the
+  reader reaches them, and Webtoon draws tall pages before they scroll in. Pages reach the
+  page transport in bursts, so its limiter decides how quickly a chapter opens and turns,
+  and a signed page URL is fetched a few pages early rather than when it is shown.
+- Reader pages have their own disk cache, up to 1 GB, emptied at every launch and by Clear
+  Image Cache; covers stay in the image cache. A page that is decrypted or descrambled is
+  fetched and done again after a relaunch, and a cover is not.
 
 ## Crypto
 
@@ -290,13 +358,57 @@ for settings).
 ## Storage
 
 `ObjectStore` (app preferences, device-only) and `SecureStore` (Keychain, synced through
-iCloud Keychain), both scoped per source. Values outlive updates and uninstalls.
+iCloud Keychain), both scoped per source, and per instance where `allowsMultipleInstances`
+is on. `ObjectStore` goes into a Mana backup only when the reader includes Sensitive source
+data; `SecureStore` never does.
+
+Values outlive updates and uninstalls, so a key a source stops using stays on every device
+until something removes it. Remove it where the source retires it, as Comix's Reset All
+Settings clears the keys its earlier versions stored.
+
+Every call is a round trip to the app, and each `get` reads and parses the whole value:
+keep values small, and read several with `Promise.all` rather than one after another.
 
 The typed reads (`boolean`, `number`, `string`, `stringArray`) return `null` for falsy values
 — `false`, `0`, `""` — and throw on a type mismatch. A setting that can be `false` or `0` is
 read with `get(key)` and a type check — `typeof stored === "boolean" ? stored : default` —
 or through `PreferenceStore`, which does that already. The harness models the same rule, so
 `verify` with a probe whose `settings` store `false` reproduces the mistake.
+
+## Info and config
+
+| `info` | |
+| :--- | :--- |
+| `id` | Stable for ever: changing it makes a new source, beside the old one |
+| `version` | Semantic; a higher one is what makes the app update the installed source |
+| `website` | Required by the app |
+| `description`, `rating` (`CatalogRating.SAFE`, `MIXED`, `EXPLICIT`) | Shown in the repository |
+| `supportedLanguages`, `thumbnail` | See below, and `assets/` |
+| `developers`, `badges`, `minSupportedAppVersion` | Optional |
+
+| `config` | |
+| :--- | :--- |
+| `disableUpdateChecks` | Library updates skip the source |
+| `cloudflareResolutionURL` | The page offered to solve a challenge |
+| `allowsMultipleInstances` | The reader may add it several times, each with its own id, settings and stores |
+| `owningLinks` | Hosts whose links open in the source through `handleURL`; the reader picks when several claim one |
+| `requiresAuthenticationToAccessContent` | Nothing works signed out |
+
+- The app checks installed repositories for updates when Discover first opens after a
+  launch, and updates the sources of one package together. A failed update leaves the
+  installed source working (Build 46).
+- Migration matches chapters by volume and number and moves progress to the first
+  matching upload (Build 47), and reuses the chapters the new source already returned
+  (Build 55). A `number` or `volume` that is wrong loses a reader's place when they move.
+
+## Trackers
+
+The build files a class as a tracker, not a source, when it has all of `getContent`,
+`search`, `didUpdateLastReadChapter`, `didUpdateStatus`, `getEntryForm` and
+`didSubmitEntryForm`; trackers sign in with OAuth and also answer `getTrackEntry`,
+`getStatusOptions` and `removeTracking`. This repository builds sources only. A source
+reaches trackers through `Content.trackerInfo` and through chapter `number`, which the app
+sends as progress. Library updates never ask a tracker for chapters (Build 47).
 
 ## Repositories
 

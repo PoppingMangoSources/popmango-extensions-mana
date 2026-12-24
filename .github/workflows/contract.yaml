@@ -57,6 +57,11 @@ jobs:
       - name: Build
         run: bun run build
 
+      # Runs daily with the rest: a release of the app's toolchain or a change to its
+      # documentation shows here as a warning, never a failure.
+      - name: Check the guides are current
+        run: node scripts/check-upstream.mjs
+
       # The rule check first: a bundle that breaks the repository's own rules would make
       # the contract test's failures harder to read.
       - name: Check source rules

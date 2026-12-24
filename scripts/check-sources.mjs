@@ -389,6 +389,9 @@ function checkSource(source, catalog, changelog, base) {
     [/(?<![.\w])atob\s*\(/, "`atob` — use base64ToBytes"],
     [/(?<![.\w])Buffer\./, "`Buffer` — use the helpers in src/common/bytes.ts"],
     [/[^.\w]fetch\s*\(/, "`fetch` — use HttpClient"],
+    [/(?<![.\w])btoa\s*\(/, "`btoa`: the runtime has none; use bytesToBase64"],
+    [/\bnew (?:XMLHttpRequest|WebSocket)\b/, "a browser transport the runtime lacks; use HttpClient"],
+    [/(?<![.\w])moment(?:\s*\(|\.[a-z])/, "the host's `moment`; use the helpers in src/common/dates.ts"],
   ]) {
     const at = findInFiles(files, new RegExp(pattern.source, pattern.flags));
     check(name, at === undefined, `uses ${description}`, at);

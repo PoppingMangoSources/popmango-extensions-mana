@@ -30,6 +30,9 @@ behaviour is a review task, not something a filename comparison establishes. A t
 | Shared helpers described in the toolkit guide still exist; `aes.ts` stays out of the barrel | Repository checks |
 | Form `optional` is true or absent; no decorative emoji literals | Source AST checks |
 | WebView loops use `evaluate` | Source AST checks; dynamic one-shot scripts still need review |
+| WebView `timeout` and `idleTimeout` are seconds, not milliseconds | `source-rules.mjs` |
+| No `btoa`, `XMLHttpRequest`, `WebSocket` or the host's `moment` | Source checks |
+| The guides match the app's current documentation and toolchain | `bun run upstream`, daily in Contract; reports, never fails |
 | Removed SDK APIs, setup-method pairing, intent bits and section styles | Source checks and compiler |
 | Source catalog includes every Target, with unique identities and languages | Catalog/source checks |
 | Packaged thumbnail and README artwork exist | Source checks |

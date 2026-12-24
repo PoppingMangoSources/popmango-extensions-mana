@@ -49,6 +49,16 @@ they mean in practice:
   `RequestOrigin.General` responses untouched, or the API breaks.
 - **Put a per-image key in the fragment.** It is never sent, so it leaks to no CDN, and it
   keeps two images apart in a cache keyed by URL.
+- **Expect pages in bursts.** Since Build 56 the paged readers fetch the next few pages
+  and the one behind ahead of the reader, and up to twenty source operations run at once.
+  The page client's limiter decides how fast a chapter turns: a CDN that takes it gets
+  its own client with a looser limit, and one that refuses bursts gets a tighter one.
+- **A signed page URL must outlive the prefetch.** Pages are asked for a few pages early,
+  so a URL that expires within seconds fails before the reader gets there. Sign it in
+  the page transport's request interceptor instead, where it is made when it is sent.
+- **Reader pages are cached for one launch only** (their own cache, up to 1 GB, emptied at
+  launch and by Clear Image Cache). Decryption and descrambling run again after every
+  relaunch, so their cost is paid per reading session; covers stay cached across launches.
 - **Read nothing you do not have to.** `response.bytes()` and `withBody` copy the image in
   and out of JavaScript; native `decrypt` does neither.
 - **Read the error's name.** `DataError` is a wrong key or IV length; `OperationError` a

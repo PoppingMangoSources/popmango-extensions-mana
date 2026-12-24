@@ -68,6 +68,8 @@ bun run dev              # serves dist/ over HTTP for a device, rebuilding on sa
 Run `bun run tools` after installing dependencies, then `bun run validate` before calling a change done.
 The same complete gate runs in pre-push, Test and both publishing workflows.
 [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) maps automatic checks and required review evidence.
+`bun run upstream` says whether the app's documentation or toolchain has moved since the
+guides were last checked against them; the Contract run repeats it daily.
 `check` also prints notes for the sources you changed: judgement calls that fail nothing, each
 to be fixed or answered. For a line-by-line review, the `source-auditor` agent reads one
 source against these guides and changes nothing.
@@ -92,7 +94,8 @@ them alone unless that work was asked for.
 - Don't over-engineer: no option, fallback or abstraction for a case that cannot happen.
 - Prefer moving a helper into `src/common/` over copying it into a second source.
 - The runtime is bare V8/JavaScriptCore: no `fetch`, no DOM, no `crypto.subtle`, no
-  `TextEncoder`/`TextDecoder`. `mana-dev` prepends `Buffer`, `URL`, `URLSearchParams` and
+  `TextEncoder`/`TextDecoder`, no `btoa`. The host's global `moment` goes unused too, and
+  dates go through `src/common/dates.ts`. `mana-dev` prepends `Buffer`, `URL`, `URLSearchParams` and
   `atob` to every bundle, but `src/common/` already answers each of them (`bytes.ts`,
   `urls.ts`, `query.ts`) and one source should read like the next.
 - Decrypt with the host's native ciphers — `response.decrypt` for a body, `Crypto.decrypt`

@@ -186,6 +186,31 @@ export const RULES = [
     },
   },
   {
+    id: "webview-seconds",
+    level: "error",
+    check({ files }, report) {
+      const tooLong = (options) =>
+        ["timeout", "idleTimeout"].find((key) => {
+          const value = propertiesOf(options).get(key);
+          return value?.type === "Literal" && typeof value.value === "number" && value.value >= 1000;
+        });
+      for (const file of files) {
+        walk(file.ast, (node) => {
+          if (node.type !== "CallExpression" || node.callee.type !== "MemberExpression") return;
+          const method = node.callee.property?.name;
+          const options =
+            method === "create" && node.callee.object?.name === "WebViewPage"
+              ? node.arguments[0]
+              : method === "goto"
+                ? node.arguments[1]
+                : undefined;
+          const key = tooLong(options);
+          if (key) report(file, node, `gives a WebView \`${key}\` in milliseconds; it takes seconds`);
+        });
+      }
+    },
+  },
+  {
     id: "divider-comment",
     level: "note",
     check({ files }, report) {
