@@ -24,7 +24,7 @@ import {
   type ReaderChapter,
 } from "./model.ts";
 import { parseFilterLists } from "./parsers.ts";
-import { ALWAYS_HIDDEN } from "./tags.ts";
+import { ADULT_RATINGS, MINOR_TAGS } from "./tags.ts";
 
 const LISTS_LIFETIME_MS = 24 * 60 * 60_000;
 
@@ -33,10 +33,14 @@ const PAGE_WIDTHS = [90, 140, 200, 260, 360, 500, 720, 1000, 1400];
 
 /** The site keeps a visitor's settings in a cookie, and its 18+ prompt's answer in another. */
 function settingsCookie(catalogue: Catalogue, home?: readonly string[]): string {
+  const adult = catalogue.ratings.some((id) => ADULT_RATINGS.includes(id));
   const settings = {
     hiddenTypes: TYPE_OPTIONS.map(({ id }) => id).filter((id) => !catalogue.types.includes(id)),
     hiddenRatings: RATINGS.map(([id]) => id).filter((id) => !catalogue.ratings.includes(id)),
-    hiddenTags: [...ALWAYS_HIDDEN, ...catalogue.excluded.map((name) => name.toLowerCase())],
+    hiddenTags: [
+      ...(adult ? MINOR_TAGS : []),
+      ...catalogue.excluded.map((name) => name.toLowerCase()),
+    ],
     chapterLangs: catalogue.languages.map((language) => language.toLowerCase()),
     titleLang: catalogue.titleLanguage,
     officialOnly: catalogue.officialOnly,

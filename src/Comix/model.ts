@@ -102,6 +102,7 @@ export const THEME_OPTIONS = numbered({
   Gyaru: 39,
   Harem: 40,
   Incest: 41,
+  Loli: 42,
   Mafia: 43,
   Magic: 44,
   "Martial Arts": 45,
@@ -117,6 +118,7 @@ export const THEME_OPTIONS = numbered({
   "Reverse Harem": 55,
   Samurai: 56,
   "School Life": 57,
+  Shota: 58,
   Supernatural: 59,
   Survival: 60,
 });
@@ -133,8 +135,31 @@ export const FORMAT_OPTIONS = numbered({
   "Web Comic": 93171,
 });
 
-/** Loli and Shota: left out of every listing, and never offered. */
-export const ALWAYS_EXCLUDED = ["42", "58"];
+/**
+ * Loli and Shota, as themes and as tags. Listed and hidden like any other term, but never
+ * asked for together with Erotica or Pornographic.
+ */
+export const MINOR_TERMS = [
+  // The themes, then the tags.
+  "42",
+  "58",
+  "101462",
+  "113446",
+  "102407",
+  "105051",
+  "102568",
+  "104264",
+  "107660",
+  "101600",
+  "100753",
+  "113898",
+  "102228",
+  "102229",
+  "103278",
+  "108794",
+];
+
+export const ADULT_RATINGS = ["erotica", "pornographic"];
 
 export const DEMOGRAPHIC_OPTIONS = numbered({ Josei: 3, Seinen: 4, Shoujo: 1, Shounen: 2 });
 
@@ -183,101 +208,118 @@ export const FilterID = {
 
 export const PreferenceID = {
   Ratings: "content-ratings",
-  Types: "types",
+  HiddenTypes: "hidden-types",
+  HiddenDemographics: "hidden-demographics",
   HiddenGenres: "hidden-genres",
   HiddenThemes: "hidden-themes",
   HiddenFormats: "hidden-formats",
+  HiddenTags: "hidden-tags",
+  CustomTags: "custom-hidden-tags",
   LargeCovers: "large-covers",
   OneUpload: "one-upload-per-chapter",
+  UploadChoice: "upload-choice",
   Volumes: "prefer-volume-releases",
   PreferredGroups: "preferred-groups",
   HiddenGroups: "hidden-groups",
+  Requests: "requests",
+  PopularPeriod: "popular-period",
+  FollowsPeriod: "follows-period",
 } as const;
 
-export type TileStyle = "simple" | "ranked" | "latest";
+/** The hide-lists that Reset Content Filters empties. */
+export const CONTENT_FILTERS = [
+  PreferenceID.HiddenTypes,
+  PreferenceID.HiddenDemographics,
+  PreferenceID.HiddenGenres,
+  PreferenceID.HiddenThemes,
+  PreferenceID.HiddenFormats,
+  PreferenceID.HiddenTags,
+  PreferenceID.CustomTags,
+];
+
+export type UploadChoice = "one-group" | "best";
+
+export const UPLOAD_CHOICES: Option[] = [
+  { id: "one-group", title: "Prefer One Group" },
+  { id: "best", title: "Best Upload per Chapter" },
+];
+
+export type RequestMode = "auto" | "webview" | "native";
+
+export const REQUEST_MODES: Option[] = [
+  { id: "auto", title: "Automatic" },
+  { id: "webview", title: "Web View" },
+  { id: "native", title: "Normal" },
+];
+
+/**
+ * What a tile says besides its cover and title: a pill with its rank, the age of its newest
+ * chapter or its type, or, on a detailed tile, rows.
+ */
+export type TileStyle = "rank" | "time" | "type" | "simple" | "ranked" | "latest";
 
 export type HomeSection = PageSectionSpec & {
   tile: TileStyle;
   /** A ranking comes whole; a listing comes a page at a time. */
   path: "/manga/top" | "/manga";
   params: SiteParams;
-  /** Off until the reader asks for it. */
-  off?: boolean;
+  /** The setting that picks a ranking's period. */
+  period?: string;
 };
 
-const PERIODS: [days: number, title: string][] = [
-  [1, "Today"],
-  [7, "Last 7 Days"],
-  [30, "Last 30 Days"],
-  [90, "Last 3 Months"],
-  [180, "Last 6 Months"],
-  [365, "Last Year"],
+export const PERIOD_OPTIONS: Option[] = [
+  { id: "1", title: "Today" },
+  { id: "7", title: "Last 7 Days" },
+  { id: "30", title: "Last 30 Days" },
+  { id: "90", title: "Last 3 Months" },
+  { id: "180", title: "Last 6 Months" },
+  { id: "365", title: "Last Year" },
 ];
 
-const popular = (days: number, style: SectionStyle, off = false): HomeSection => ({
-  id: `popular-${days}`,
-  title: `Most Recent Popular • ${PERIODS.find(([period]) => period === days)![1]}`,
-  style,
-  tile: "simple",
-  path: "/manga/top",
-  params: { type: "trending", days },
-  off,
+const listing = (id: string, title: string, tile: TileStyle, params: SiteParams): HomeSection => ({
+  id,
+  title,
+  style: SectionStyle.SimpleDoubleRow,
+  tile,
+  path: "/manga",
+  params,
 });
 
-const follows = (days: number, style: SectionStyle, off = false): HomeSection => ({
-  id: `follows-${days}`,
-  title: `Most Follows New Comics • ${PERIODS.find(([period]) => period === days)![1]}`,
-  style,
-  tile: style === SectionStyle.DetailedDoubleRowPaged ? "ranked" : "simple",
-  path: "/manga/top",
-  params: { type: "follows", days },
-  off,
-});
-
-const listing = (
-  id: string,
-  title: string,
-  params: SiteParams,
-  style = SectionStyle.SimpleSingleRow,
-): HomeSection => ({ id, title, style, tile: "simple", path: "/manga", params });
-
-/**
- * The site's home rows, one for each period its two rankings can be switched to. The longer
- * periods repeat much of the shorter ones, so they start switched off.
- */
+/** The site's home rows in its order, its two rankings at the period the reader picks. */
 export const HOME_SECTIONS: HomeSection[] = [
-  popular(1, SectionStyle.SimpleHeroPaged),
-  popular(7, SectionStyle.SimpleDoubleRow),
-  follows(1, SectionStyle.DetailedDoubleRowPaged),
   {
-    ...listing("latest-hot", "Latest Updates • Hot", {
-      scope: "hot",
+    id: "popular",
+    title: "Most Recent Popular",
+    style: SectionStyle.SimpleHeroPaged,
+    tile: "rank",
+    path: "/manga/top",
+    params: { type: "trending" },
+    period: PreferenceID.PopularPeriod,
+  },
+  {
+    id: "follows",
+    title: "Most Follows New Comics",
+    style: SectionStyle.DetailedDoubleRowPaged,
+    tile: "ranked",
+    path: "/manga/top",
+    params: { type: "follows" },
+    period: PreferenceID.FollowsPeriod,
+  },
+  listing("latest-hot", "Latest Updates • Hot", "time", {
+    scope: "hot",
+    order: { chapter_updated_at: "desc" },
+  }),
+  {
+    ...listing("latest-new", "Latest Updates • New", "latest", {
       order: { chapter_updated_at: "desc" },
     }),
     style: SectionStyle.DetailedVerticalListGrouped,
-    tile: "latest",
   },
-  listing(
-    "latest-new",
-    "Latest Updates • New",
-    { order: { chapter_updated_at: "desc" } },
-    SectionStyle.SimpleDoubleRow,
-  ),
-  listing("added", "Recently Added", { order: { created_at: "desc" } }),
-  listing("webtoon", "Trending Webtoon", {
-    types: ["manhwa", "manhua"],
-    order: { views_7d: "desc" },
+  listing("added", "Recently Added", "type", { order: { created_at: "desc" } }),
+  listing("complete", "Complete Series", "type", {
+    statuses: ["finished"],
+    order: { chapter_updated_at: "desc" },
   }),
-  listing("manga", "Trending Manga", { types: ["manga"], order: { views_7d: "desc" } }),
-  popular(30, SectionStyle.SimpleSingleRow),
-  follows(7, SectionStyle.SimpleSingleRow),
-  follows(30, SectionStyle.SimpleSingleRow),
-  popular(90, SectionStyle.SimpleSingleRow, true),
-  popular(180, SectionStyle.SimpleSingleRow, true),
-  popular(365, SectionStyle.SimpleSingleRow, true),
-  follows(90, SectionStyle.SimpleSingleRow, true),
-  follows(180, SectionStyle.SimpleSingleRow, true),
-  follows(365, SectionStyle.SimpleSingleRow, true),
 ];
 
 export const sectionPreferenceKey = (id: string): string => `section.${id}`;
@@ -285,23 +327,26 @@ export const sectionPreferenceKey = (id: string): string => `section.${id}`;
 export const PREFERENCE_DEFAULTS: Record<string, PreferenceValue> = {
   // What the site itself shows a visitor who changed nothing.
   [PreferenceID.Ratings]: ["safe", "suggestive"],
-  [PreferenceID.Types]: TYPE_OPTIONS.map((option) => option.id),
-  [PreferenceID.HiddenGenres]: [],
-  [PreferenceID.HiddenThemes]: [],
-  [PreferenceID.HiddenFormats]: [],
+  ...Object.fromEntries(
+    CONTENT_FILTERS.map((key) => [key, key === PreferenceID.CustomTags ? "" : []]),
+  ),
   [PreferenceID.LargeCovers]: false,
   [PreferenceID.OneUpload]: false,
+  [PreferenceID.UploadChoice]: "one-group",
   [PreferenceID.Volumes]: false,
   [PreferenceID.PreferredGroups]: "",
   [PreferenceID.HiddenGroups]: "",
-  ...Object.fromEntries(HOME_SECTIONS.map(({ id, off }) => [sectionPreferenceKey(id), !off])),
+  [PreferenceID.Requests]: "auto",
+  [PreferenceID.PopularPeriod]: "7",
+  [PreferenceID.FollowsPeriod]: "7",
+  ...Object.fromEntries(HOME_SECTIONS.map(({ id }) => [sectionPreferenceKey(id), true])),
 };
 
 /** What the reader's settings let the site list. */
 export type Catalogue = {
   ratings: string[];
   types: string[];
-  /** Genres, themes and formats to leave out, by number. */
+  /** Genres, themes, formats, demographics and tags to leave out, by number. */
   hidden: string[];
   largeCovers: boolean;
 };

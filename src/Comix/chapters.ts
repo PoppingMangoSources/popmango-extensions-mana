@@ -4,11 +4,13 @@ import { DefinedLanguages, type Chapter } from "@mana-app/types";
 
 import { placeUnnumbered } from "../common/index.ts";
 import type { History } from "./history.ts";
-import { BASE_URL, type Upload } from "./model.ts";
+import { BASE_URL, type Upload, type UploadChoice } from "./model.ts";
 
 export type ChapterChoices = {
   /** One upload for each chapter, rather than all of them. */
   one: boolean;
+  /** How that one is picked. */
+  choice: UploadChoice;
   /** Whole volumes in place of chapters, where a title has any. */
   volumes: boolean;
   /** Group names, in lower case and the reader's order. */
@@ -28,24 +30,32 @@ const sameChapter = (one: Upload, other: Upload): boolean =>
   one.whole === other.whole &&
   (one.whole ? one.volume === other.volume : one.number !== null && one.number === other.number);
 
-/** Uploads of one chapter, best first. */
+/** Uploads of one chapter, best first: the reader's own groups, then the official release. */
 function byChoice(
   uploads: readonly Upload[],
   nameOf: (upload: Upload) => string,
   preferred: readonly string[],
+  choice: UploadChoice,
 ): (left: Upload, right: Upload) => number {
   const carried = new Map<string, number>();
-  for (const { by } of uploads) carried.set(by, (carried.get(by) ?? 0) + 1);
+  const liked = new Map<string, number>();
+  for (const { by, votes } of uploads) {
+    carried.set(by, (carried.get(by) ?? 0) + 1);
+    liked.set(by, (liked.get(by) ?? 0) + votes);
+  }
   const place = (upload: Upload) => {
     const at = preferred.indexOf(nameOf(upload));
     return at < 0 ? preferred.length : at;
   };
-  // After the reader's groups and the publisher, whoever did most of the series, so that a
-  // read does not change hands from one chapter to the next.
+  // Whoever did most of the series, then whoever it was liked most for, so that a read does
+  // not change hands from one chapter to the next. Another group fills the chapters theirs
+  // has not done.
+  const group = (left: Upload, right: Upload) =>
+    carried.get(right.by)! - carried.get(left.by)! || liked.get(right.by)! - liked.get(left.by)!;
   return (left, right) =>
     place(left) - place(right) ||
     Number(right.official) - Number(left.official) ||
-    carried.get(right.by)! - carried.get(left.by)! ||
+    (choice === "one-group" ? group(left, right) : 0) ||
     right.votes - left.votes ||
     right.id - left.id;
 }
@@ -74,7 +84,7 @@ export function toChapters(hid: string, history: History, choices: ChapterChoice
   const singles = visible.filter(({ whole }) => !whole);
   const wanted = singles.length === 0 || (choices.volumes && wholes.length > 0) ? wholes : singles;
 
-  const better = byChoice(wanted, nameOf, choices.preferred);
+  const better = byChoice(wanted, nameOf, choices.preferred, choices.choice);
   const best = [...wanted].sort(better);
   const placeOf = ({ whole, volume, number }: Upload) => (whole ? volume : number);
   const listed = (choices.one ? firstOfEach(best) : best)
@@ -129,5 +139,5 @@ export function othersOf(id: string, uploads: readonly Upload[]): Upload[] {
   if (!wanted) return [];
   return uploads
     .filter((upload) => upload !== wanted && sameChapter(upload, wanted))
-    .sort(byChoice(uploads, () => "", []));
+    .sort(byChoice(uploads, () => "", [], "best"));
 }

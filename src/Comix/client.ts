@@ -26,6 +26,7 @@ import {
   type ApiPages,
   type ApiTitle,
   type ApiUpload,
+  type RequestMode,
   type UploadPage,
 } from "./model.ts";
 import { parseTitlePage, parseUploads, type TitlePage } from "./parsers.ts";
@@ -46,6 +47,9 @@ const KEYS_LIFETIME_MS = 30 * 24 * 60 * 60_000;
 /** A new build reaches the site's servers one by one, so a moment later they agree again. */
 const ROLLOUT_WAIT_MS = 3000;
 
+/** How long Automatic keeps sending through the page once the site turned a plain request away. */
+const THROUGH_PAGE_MS = 15 * 60_000;
+
 const API_HEADERS = { "x-requested-with": "XMLHttpRequest", "x-rt": "0" };
 
 /** Nested, listed and escaped values at once, so a token that matches here matches anywhere. */
@@ -64,6 +68,12 @@ export class ComixApi {
   private readonly keys = new TimedCache<SiteKeys>("comix.keys", KEYS_LIFETIME_MS);
   /** Set once the site turned a request signed here away; its own script then signs them. */
   private throughSite = false;
+  /** Until when Automatic sends requests from the page. */
+  private pageUntil = 0;
+  private readonly tagIds = new Map<string, Promise<string[]>>();
+
+  /** `modeOf` reads the Requests setting, which can change between any two requests. */
+  constructor(private readonly modeOf: () => Promise<RequestMode>) {}
 
   private get http(): HttpClient {
     this.client ??= buildClient({
@@ -118,6 +128,7 @@ export class ComixApi {
     path: string,
     params: SiteParams,
     sealed: Sealed | null,
+    query: string | null = null,
   ): Promise<SiteResult> {
     if (typeof WebViewPage === "undefined") {
       throw new Error("This version of Mana cannot read Comix's keys (no WebView support).");
@@ -128,7 +139,8 @@ export class ComixApi {
       page = new KeptPage(`${this.base}/robots.txt`);
       this.pages.set(this.base, page);
     }
-    return JSON.parse(await page.run(runSite, script, path, params, sealed)) as SiteResult;
+    const answer = await page.run(runSite, script, path, params, sealed, query);
+    return JSON.parse(answer) as SiteResult;
   }
 
   private readonly loadKeys = async (): Promise<SiteKeys> => {
@@ -165,7 +177,7 @@ export class ComixApi {
     const body = await response.bytes();
     if (form === "3" && keys.material) {
       try {
-        return decode(body, keys);
+        return await decode(body, keys);
       } catch {
         // Sealed with something newer than these keys.
       }
@@ -175,23 +187,53 @@ export class ComixApi {
     return (await this.inSite(keys.script, path, params, sealed)).text;
   }
 
+  private throughPage(mode: RequestMode): boolean {
+    if (mode !== "auto") return mode === "webview";
+    return Date.now() < this.pageUntil;
+  }
+
+  /** One request and its answer's text, sent from here or from the site's page. */
+  private async once(
+    path: string,
+    params: SiteParams,
+    keys: SiteKeys,
+    mode: RequestMode,
+  ): Promise<{ ok: boolean; status: number; text: string }> {
+    if (this.throughPage(mode)) {
+      const { status, text } = await this.inSite(keys.script, path, params, null, queryOf(params));
+      return { ok: status >= 200 && status < 300, status, text };
+    }
+    const response = await this.ask(path, params, keys);
+    const text = response.ok
+      ? await this.textOf(response, path, params, keys)
+      : await response.text();
+    return { ok: response.ok, status: response.status, text };
+  }
+
   private async request<T>(path: string, params: SiteParams): Promise<T> {
     for (let attempt = 0; ; attempt++) {
-      const keys = await this.keys.get(this.loadKeys);
-      const response = await this.ask(path, params, keys);
-      if (response.ok) {
-        const body = JSON.parse(await this.textOf(response, path, params, keys)) as { result?: T };
+      const [keys, mode] = await Promise.all([this.keys.get(this.loadKeys), this.modeOf()]);
+      let answer = await this.once(path, params, keys, mode);
+      const asked = !answer.ok && answer.text.includes("captcha_required");
+      if (asked && mode === "auto" && !this.throughPage(mode)) {
+        // Sent from the page, a request goes out as the site's own do, with the page's cookies.
+        // That is tried before the check is handed to the reader.
+        this.pageUntil = Date.now() + THROUGH_PAGE_MS;
+        answer = await this.once(path, params, keys, mode);
+      }
+      if (answer.ok) {
+        const body = JSON.parse(answer.text) as { result?: T };
         // The site's own script has already taken the result out.
         return body.result ?? (body as T);
       }
 
-      const text = await response.text();
+      const { status, text } = answer;
       if (text.includes("captcha_required")) {
         // The site's own check, which its reader's page also stops at. The person passes it there.
         throw new CloudflareError(`${this.base}/@waf/challenge?return=%2F`);
       }
       if (attempt === 2 || !/key_retired|invalid_token|missing_token/.test(text)) {
-        throw refusal(response.status, text);
+        throw refusal(status, text);
       }
       if (attempt === 1) {
         await delay(ROLLOUT_WAIT_MS);
@@ -249,14 +291,37 @@ export class ComixApi {
     return this.read(`/chapters/${uploadId}`, { v: 0, w: 0 });
   }
 
-  /** The people whose name matches, as the site's own author field looks them up. */
-  async people(kind: "author" | "artist", name: string): Promise<{ id: number; label: string }[]> {
-    const query = queryOf({ type: kind, q: name, limit: 20 });
+  /** Names the site's own fields look up: people, or tags. */
+  private async lookUp(type: string, name: string): Promise<{ id: number; label: string }[]> {
+    const query = queryOf({ type, q: name, limit: 20 });
     const response = await this.send(`/api/v1/tags/search?${query}`);
     const { result } = await response
       .requireOk()
       .json<{ result: { id: number; label: string }[] }>();
     return result;
+  }
+
+  /** The people whose name matches, as the site's own author field looks them up. */
+  people(kind: "author" | "artist", name: string): Promise<{ id: number; label: string }[]> {
+    return this.lookUp(kind, name);
+  }
+
+  /** The tags named exactly so, ignoring case; a name the site has no tag for finds none. */
+  tagsNamed(name: string): Promise<string[]> {
+    const wanted = name.trim().toLowerCase();
+    let found = this.tagIds.get(wanted);
+    if (!found) {
+      found = this.lookUp("tag", wanted).then(
+        (tags) =>
+          tags.filter(({ label }) => label.toLowerCase() === wanted).map(({ id }) => String(id)),
+        () => {
+          this.tagIds.delete(wanted);
+          return [];
+        },
+      );
+      this.tagIds.set(wanted, found);
+    }
+    return found;
   }
 }
 

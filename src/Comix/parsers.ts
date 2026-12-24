@@ -29,7 +29,6 @@ import {
   withCovers,
 } from "../common/index.ts";
 import {
-  ALWAYS_EXCLUDED,
   BASE_URL,
   DOMAINS,
   RATINGS,
@@ -75,16 +74,25 @@ const rows = (...pairs: [key: string, value: string][]): Pair[] =>
 
 const marked = (mark: string, value: string): string => (value ? `${mark} ${value}` : "");
 
+/** A pill over the cover and the chapter beneath it. */
+function pilled(pill: string, chapter: string): Partial<Highlight> {
+  const badge = toBadge(pill);
+  return { ...(chapter ? { subtitle: chapter } : {}), ...(badge ? { badge } : {}) };
+}
+
 /** What a tile says besides its cover and title, which its row's style decides. */
-function tileText(item: ApiTitle, tile: TileStyle): Partial<Highlight> {
+function tileText(item: ApiTitle, tile: TileStyle, rank: number): Partial<Highlight> {
   const type = titleCase(item.type);
   const chapter = chapterOf(item);
+  const updated = item.chapterUpdatedAtFormatted ?? "";
+  if (tile === "rank") return pilled(`#${rank}`, chapter);
+  if (tile === "time") return pilled(updated, chapter);
+  if (tile === "type") return pilled(typePill(type), chapter);
   if (tile === "simple") {
     const badge = toBadge(firstFilled(scoreOf(item), typePill(type)));
     const subtitle = subtitleOf(chapter, badge?.text === type ? "" : type);
     return { ...(subtitle ? { subtitle } : {}), ...(badge ? { badge } : {}) };
   }
-  const updated = item.chapterUpdatedAtFormatted ?? "";
   const subtitle = tile === "latest" ? chapter : subtitleOf(chapter, updated);
   const info = rows(
     ["Updated", tile === "latest" ? updated : ""],
@@ -96,13 +104,19 @@ function tileText(item: ApiTitle, tile: TileStyle): Partial<Highlight> {
   return { ...(subtitle ? { subtitle } : {}), info };
 }
 
-export function parseTile(item: ApiTitle, tile: TileStyle, largeCovers: boolean): Highlight {
+/** `rank` is the title's place in a ranking, counted from one. */
+export function parseTile(
+  item: ApiTitle,
+  tile: TileStyle,
+  largeCovers: boolean,
+  rank = 0,
+): Highlight {
   const contentRating = ratingOf(item);
   return {
     id: item.hid,
     title: decodeEntities(clean(item.title)),
     cover: coverOf(item, largeCovers),
-    ...tileText(item, tile),
+    ...tileText(item, tile, rank),
     ...(contentRating === undefined ? {} : { contentRating }),
     webUrl: titleUrl(item.hid),
   };
@@ -113,7 +127,7 @@ export function parseTiles(
   tile: TileStyle,
   largeCovers: boolean,
 ): Highlight[] {
-  return withCovers(items.map((item) => parseTile(item, tile, largeCovers)));
+  return withCovers(items.map((item, at) => parseTile(item, tile, largeCovers, at + 1)));
 }
 
 export type TitlePage = { detail: ApiDetail; recommended: ApiTitle[] };
@@ -146,10 +160,6 @@ function trackersOf(links: Record<string, string | null>): Record<string, string
   ];
   return Object.fromEntries(ids.filter((entry): entry is [string, string] => Boolean(entry[1])));
 }
-
-/** A title's genres, less the ones this source never offers. */
-const offered = (genres: readonly Term[] | null | undefined): Term[] =>
-  (genres ?? []).filter(({ id }) => !ALWAYS_EXCLUDED.includes(String(id)));
 
 function moreInfo(
   { detail, recommended }: TitlePage,
@@ -187,7 +197,7 @@ function moreInfo(
   };
   // The site files its themes among the genres.
   const isTheme = ({ id }: Term) => THEME_OPTIONS.some((theme) => theme.id === String(id));
-  const genres = offered(detail.genres);
+  const genres = detail.genres ?? [];
   tagSection(
     "genres",
     "Genres",
@@ -241,7 +251,7 @@ export function parseContent(
   const { detail } = page;
   const title = decodeEntities(clean(detail.title));
   const terms = [
-    ...offered(detail.genres),
+    ...(detail.genres ?? []),
     ...(detail.formats ?? []),
     ...(detail.demographics ?? []),
   ];

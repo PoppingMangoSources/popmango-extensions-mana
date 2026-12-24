@@ -54,7 +54,7 @@ becomes available to install.
 | <img src="media/sources/athreascans.png" width="22" align="top"/> **AthreaScans** | [athreascans.com](https://athreascans.com) | 18+ | v1.0.1 |
 | <img src="media/sources/bunmanga.png" width="22" align="top"/> **BunManga** | [bunmanga.com](https://bunmanga.com) | 18+ | v1.0.1 |
 | <img src="media/sources/cocomic.png" width="22" align="top"/> **Cocomic** | [cocomic.co](https://cocomic.co) | 18+ | v1.0.1 |
-| <img src="media/sources/comix.png" width="22" align="top"/> **Comix** | [comix.li](https://comix.li) | Mixed | v1.0.1 |
+| <img src="media/sources/comix.png" width="22" align="top"/> **Comix** | [comix.li](https://comix.li) | Mixed | v1.0.2 |
 | <img src="media/sources/dankefurslesen.png" width="22" align="top"/> **DankeFursLesen** | [danke.moe](https://danke.moe) | Mixed | v1.0.0 |
 | <img src="media/sources/desirescans.png" width="22" align="top"/> **DesireScans** | [desirescans.com](https://desirescans.com) | 18+ | v1.0.1 |
 | <img src="media/sources/divascans.png" width="22" align="top"/> **DivaScans** | [divascans.org](https://divascans.org) | 18+ | v1.0.1 |
@@ -120,7 +120,7 @@ becomes available to install.
 | <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.7 |
 | <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.2 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.13 |
-| <img src="media/sources/yaoime.png" width="22" align="top"/> **Yaoime** | [yaoi.me](https://yaoi.me) | 18+ | v1.0.0 |
+| <img src="media/sources/yaoime.png" width="22" align="top"/> **Yaoime** | [yaoi.me](https://yaoi.me) | 18+ | v1.0.1 |
 | <img src="media/sources/zazamanga.png" width="22" align="top"/> **ZazaManga** | [zazamanga.com](https://www.zazamanga.com) | 18+ | v1.0.1 |
 | <img src="media/sources/zinmanga.png" width="22" align="top"/> **ZinManga** | [zinmanga.net](https://www.zinmanga.net) | 18+ | v1.0.1 |
 <!-- sources:end -->

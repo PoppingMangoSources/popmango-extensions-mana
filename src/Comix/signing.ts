@@ -4,6 +4,7 @@
 // itself to the core.
 import CryptoJS from "crypto-js/core";
 import "crypto-js/sha256";
+import { Cipher, Crypto } from "@mana-app/types";
 import { inflateSync } from "fflate";
 
 import { base64ToBytes, bytesToBase64Url, bytesToUtf8, utf8ToBytes } from "../common/index.ts";
@@ -93,24 +94,36 @@ export function sign(path: string, params: SiteParams, keys: SiteKeys): string {
   return `${keys.kid}~${bytesToBase64Url(mac)}`;
 }
 
+/** Where an answer's mask starts, before the masked bytes. */
+const HEADER_BYTES = 2;
+
 /** An answer marked `x-enc: 3`: where in the mask it starts, then masked, deflated JSON. */
-export function decode(body: Uint8Array, keys: SiteKeys): string {
-  const mask = base64ToBytes(keys.material).subarray(STATE_BYTES * 2);
-  const start = (body[0]! << 8) | body[1]!;
-  const deflated = body.subarray(2);
-  const plain = deflated.map((byte, at) => byte ^ mask[(start + at) % MASK_BYTES]!);
-  return bytesToUtf8(inflateSync(plain));
+export async function decode(body: Uint8Array, keys: SiteKeys): Promise<string> {
+  const mask = base64ToBytes(keys.material).subarray(STATE_BYTES * 2, STATE_BYTES * 2 + MASK_BYTES);
+  const start = ((body[0]! << 8) | body[1]!) % MASK_BYTES;
+  // The host repeats a key from its first byte, so the mask is turned to where this answer starts.
+  const key = new Uint8Array(MASK_BYTES);
+  key.set(mask.subarray(start));
+  key.set(mask.subarray(0, start), MASK_BYTES - start);
+  const plain = await Crypto.decrypt(Cipher.xor({ key, offset: HEADER_BYTES }), body);
+  return bytesToUtf8(inflateSync(plain.subarray(HEADER_BYTES)));
 }
 
 /** An answer still as the site sealed it, for its own script to open. */
 export type Sealed = { headers: Record<string, string>; bytes: number[] };
 
 /** What `runSite` comes back with. */
-export type SiteResult = { kid: string; material: number[]; token: string; text: string };
+export type SiteResult = {
+  kid: string;
+  material: number[];
+  token: string;
+  status: number;
+  text: string;
+};
 
 /**
- * Runs the site's own signing script inside the WebView: reads its keys, signs a request, and
- * opens that request's answer when given one. The script's one export that takes two arguments
+ * Runs the site's own signing script inside the WebView: reads its keys, signs a request,
+ * sends it from the page when given its query, and opens a sealed answer. The script's one export that takes two arguments
  * adds itself to an HTTP client, so it is handed one that only remembers what was added: a step
  * that signs a request and one that opens an answer.
  *
@@ -122,16 +135,25 @@ export function runSite(
   path: string,
   params: SiteParams,
   sealed: Sealed | null,
+  query: string | null,
 ): Promise<string> {
   type Key = { kid: string; material: () => ArrayLike<number> };
   type Request = { params: Record<string, unknown> };
   type Step<T> = (value: T) => T | Promise<T>;
   type Site = { exports: Record<string, unknown>; holders: object[] };
   type Tag = { type: string; textContent: string; onerror: () => void };
+  type Answer = {
+    ok: boolean;
+    status: number;
+    headers: { get(name: string): string | null };
+    text(): Promise<string>;
+    arrayBuffer(): Promise<ArrayBuffer>;
+  };
   const browser = globalThis as unknown as {
     document: { createElement(name: string): Tag; documentElement: { append(tag: Tag): void } };
     sites?: Record<string, Promise<Site>>;
     siteLoaded: (site: Record<string, unknown>) => void;
+    fetch: (address: string, init: { credentials: string; headers: object }) => Promise<Answer>;
   };
 
   // The browser runs a script once, so what it showed on the way in is kept for later calls.
@@ -197,16 +219,41 @@ export function runSite(
     const kid = key ? key.kid : "";
 
     const request = { url: path, method: "get", baseURL: "/api/v1", params, headers: {} };
+    const open = (signed: Request, sent: Record<string, string>, data: ArrayBuffer) => {
+      const headers = { ...sent, get: (name: string) => sent[name] };
+      const answer = { data, status: 200, statusText: "", headers, config: signed, request: {} };
+      return Promise.resolve(opening!(answer)).then(({ data: plain }) =>
+        typeof plain === "string" ? plain : JSON.stringify(plain),
+      );
+    };
+    const reading = !sealed && query === null;
+    const done = (token: string, status: number, text: string) =>
+      JSON.stringify({ kid, material: reading ? material : [], token, status, text });
+
     return Promise.resolve(signing!(request)).then((signed) => {
       const token = String(signed.params["_"]);
-      if (!sealed) return JSON.stringify({ kid, material, token, text: "" });
-      const data = Uint8Array.from(sealed.bytes).buffer;
-      const headers = { ...sealed.headers, get: (name: string) => sealed.headers[name] };
-      const answer = { data, status: 200, statusText: "", headers, config: signed, request: {} };
-      return Promise.resolve(opening!(answer)).then((opened) => {
-        const { data: plain } = opened;
-        const text = typeof plain === "string" ? plain : JSON.stringify(plain);
-        return JSON.stringify({ kid, material, token, text });
+      if (sealed) {
+        const data = Uint8Array.from(sealed.bytes).buffer;
+        return open(signed, sealed.headers, data).then((text) => done(token, 200, text));
+      }
+      if (query === null) return done(token, 0, "");
+      // Sent by the page, with its cookies, as the site's own requests are.
+      const address = `/api/v1${path}?${query}${query ? "&" : ""}_=${encodeURIComponent(token)}`;
+      const headers = {
+        accept: "application/json",
+        "x-requested-with": "XMLHttpRequest",
+        "x-rt": "0",
+      };
+      return browser.fetch(address, { credentials: "include", headers }).then((response) => {
+        const form = response.headers.get("x-enc");
+        if (!response.ok || !form) {
+          return response.text().then((text) => done(token, response.status, text));
+        }
+        const sent = { "x-enc": form, "content-type": response.headers.get("content-type") ?? "" };
+        return response
+          .arrayBuffer()
+          .then((data) => open(signed, sent, data))
+          .then((text) => done(token, response.status, text));
       });
     });
   });

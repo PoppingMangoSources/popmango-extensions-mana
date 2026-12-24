@@ -18,11 +18,15 @@ export const TAG_GROUPS: Option[] = [
   { id: "other", title: "Other" },
 ];
 
-/** Hidden from every listing whatever the settings say. The site takes tag names in lower case. */
-export const ALWAYS_HIDDEN = ["shota", "shotacon", "loli", "lolicon", "underage"];
+/**
+ * Listed and hidden like any other tag, but never asked for together with Erotica or
+ * Pornographic. The site takes tag names in lower case.
+ */
+export const MINOR_TAGS = ["shota", "shotacon", "loli", "lolicon", "underage"];
 
-const NEVER_OFFERED =
-  /\b(shota\w*|loli\w*|toddler\w*|underage\w*|minors?|child(ren)?|kids?|teen\w*|preteens?|grooming|age regression|school ?boys?)\b/;
+export const ADULT_RATINGS = ["erotica", "pornographic"];
+
+const MINOR = /\b(shota\w*|loli\w*|underage\w*)\b/;
 
 /** Tags the site files by hand, ahead of its rules. */
 const NAMED: [group: string, names: string][] = [
@@ -161,9 +165,10 @@ const GROUP_OF = new Map(
   NAMED.flatMap(([group, names]) => names.split("|").map((name) => [name, group] as const)),
 );
 
-/** The group the site's panel files a tag under, or nothing for one the source doesn't offer. */
-export function tagGroup(tag: string): string | undefined {
+export const isMinorTag = (tag: string): boolean => MINOR.test(plain(tag));
+
+/** The group the site's panel files a tag under. */
+export function tagGroup(tag: string): string {
   const name = plain(tag);
-  if (NEVER_OFFERED.test(name)) return undefined;
   return GROUP_OF.get(name) ?? RULES.find(([, rule]) => rule.test(name))?.[0] ?? "other";
 }

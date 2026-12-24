@@ -97,7 +97,26 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.1)
+## Comix (current: v1.0.2)
+
+### Added
+
+- Settings like the site's own: How to Choose Uploads (Prefer One Group or Best Upload per Chapter), a Requests setting that can send requests from a web view when Comix keeps asking for its check, and Content Filters for types, demographics, genres, themes, formats and tags, with Custom Hidden Tags for any other tag by name.
+- Reset Content Filters, Reset All Settings and Clear Saved Chapter Lists.
+- A setting for the period of each ranking, Last 7 Days to start with.
+
+### Changed
+
+- The home page is the site's six rows: Most Recent Popular as the hero row with its rank on each cover, Most Follows New Comics, Latest Updates (Hot and New), Recently Added and Complete Series.
+- No genre, theme or tag is hidden unless you hide it. Loli and Shota are listed like any other theme, but are never shown beside Erotica or Pornographic titles.
+- The site's sealed answers are opened by the app's own cipher rather than in the source's code.
+- Reset All Settings also clears the settings earlier versions stored.
+
+### Fixed
+
+- The Demographic search filter, which the site ignored.
+
+## Comix (v1.0.1)
 
 ### Changed
 
@@ -991,7 +1010,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.0)
+## Yaoime (current: v1.0.1)
+
+### Changed
+
+- No tag is hidden unless you hide it, and every tag is offered in search and settings. Shota, Loli and Underage are never shown beside Erotica or Pornographic titles.
+
+## Yaoime (v1.0.0)
 
 ### Added
 

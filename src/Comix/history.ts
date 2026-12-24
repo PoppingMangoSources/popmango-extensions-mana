@@ -60,6 +60,13 @@ type Saved = History & {
  * so what was read is saved and read on from, and once whole it only costs what is new.
  */
 export class ChapterHistory {
+  /** Forgets every saved list, so each title reads its whole list again. */
+  async clear(): Promise<void> {
+    const titles = (await ObjectStore.stringArray(INDEX_KEY).catch(() => null)) ?? [];
+    for (const hid of titles) await ObjectStore.remove(keyOf(hid));
+    await ObjectStore.remove(INDEX_KEY);
+  }
+
   private readonly loading = new Map<string, Promise<History>>();
 
   constructor(private readonly fetchPage: (hid: string, page: number) => Promise<UploadPage>) {}

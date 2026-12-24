@@ -68,7 +68,7 @@ import { TAG_GROUPS } from "./tags.ts";
 const info: SourceInfo = {
   id: "yaoime",
   name: "Yaoime",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Boys' love manga, manhwa, manhua and doujinshi in many languages from yaoi.me.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -190,6 +190,7 @@ class YaoimeSource
     if (linked) return { results: [linked], isLastPage: true };
 
     const { params, catalogue } = readSearch(request, settings);
+    if (catalogue.ratings.length === 0) return NOTHING;
     const allowed = request.context?.allowedContentRatings;
     const asked = RATINGS.find(([id]) => id === params["content"])?.[1];
     if (asked && allowed && !allowed.includes(asked)) return NOTHING;

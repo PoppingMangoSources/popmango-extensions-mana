@@ -44,29 +44,34 @@ import { ChapterHistory } from "./history.ts";
 import { pageClient } from "./images.ts";
 import {
   BASE_URL,
+  CONTENT_FILTERS,
   DOMAINS,
   FilterID,
   HOME_SECTIONS,
   PAGE_SIZE,
+  PERIOD_OPTIONS,
   PREFERENCE_DEFAULTS,
   PreferenceID,
   RANKING_SIZE,
   RATINGS,
   ROW_SIZE,
   SORT_OPTIONS,
+  TYPE_OPTIONS,
   sectionPreferenceKey,
+  type UploadChoice,
   type Catalogue,
   type HomeSection,
+  type RequestMode,
 } from "./model.ts";
 import { hidFromUrl, parseContent, parsePages, parseTile, parseTiles } from "./parsers.ts";
-import { buildForm, readSearch, shownBy } from "./search.ts";
+import { buildForm, guarded, readSearch, shownBy } from "./search.ts";
 import { buildSettingsSections } from "./settings.ts";
 import type { SiteParams } from "./signing.ts";
 
 const info: SourceInfo = {
   id: "comix",
   name: "Comix",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua in English from comix.li.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -82,6 +87,16 @@ const config: SourceConfig = {
 };
 
 const NOTHING: PagedSearchResult = { results: [], isLastPage: true };
+
+/** Settings earlier versions stored. A stored value outlives the source, so a reset takes them too. */
+const RETIRED_PREFERENCES = [
+  "types",
+  ...["popular", "follows"].flatMap((row) =>
+    [1, 7, 30, 90, 180, 365].map((days) => sectionPreferenceKey(`${row}-${days}`)),
+  ),
+  sectionPreferenceKey("webtoon"),
+  sectionPreferenceKey("manga"),
+];
 
 /** Tried in place of an upload that no longer opens, before giving up on the chapter. */
 const MOST_OTHERS = 3;
@@ -100,27 +115,34 @@ class ComixSource
   // Asked before the home page hands over its rows, where the app passes a challenge itself.
   private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
   private readonly preferences = new PreferenceStore(info.id, PREFERENCE_DEFAULTS);
-  private readonly api = new ComixApi();
+  private readonly api = new ComixApi(
+    async () => (await this.preferences.text(PreferenceID.Requests, "auto")) as RequestMode,
+  );
   private readonly history = new ChapterHistory((hid, page) => this.api.uploads(hid, page));
   private readonly images = pageClient();
 
   /** The reader's settings, narrowed to the ratings the app itself allows. */
   private async catalogue(context?: SourceContext): Promise<Catalogue> {
-    const [ratings, types, largeCovers, ...hidden] = await Promise.all([
+    const [ratings, hiddenTypes, largeCovers, custom, ...hidden] = await Promise.all([
       this.preferences.strings(PreferenceID.Ratings),
-      this.preferences.strings(PreferenceID.Types),
+      this.preferences.strings(PreferenceID.HiddenTypes),
       this.preferences.flag(PreferenceID.LargeCovers),
+      this.preferences.text(PreferenceID.CustomTags, ""),
+      this.preferences.strings(PreferenceID.HiddenDemographics),
       this.preferences.strings(PreferenceID.HiddenGenres),
       this.preferences.strings(PreferenceID.HiddenThemes),
       this.preferences.strings(PreferenceID.HiddenFormats),
+      this.preferences.strings(PreferenceID.HiddenTags),
     ]);
+    // A typed name the site has no tag for hides nothing.
+    const named = await Promise.all(groupList(custom).map((name) => this.api.tagsNamed(name)));
     const allowed = context?.allowedContentRatings;
     return {
       ratings: RATINGS.filter(
         ([id, , rating]) => ratings.includes(id) && (!allowed || allowed.includes(rating)),
       ).map(([id]) => id),
-      types,
-      hidden: hidden.flat(),
+      types: TYPE_OPTIONS.map(({ id }) => id).filter((id) => !hiddenTypes.includes(id)),
+      hidden: [...new Set([...hidden.flat(), ...named.flat()])],
       largeCovers,
     };
   }
@@ -134,19 +156,56 @@ class ComixSource
   }
 
   async getPreferenceMenu(): Promise<Form> {
-    return buildPreferenceMenu(this.preferences, buildSettingsSections());
+    const store = this.preferences;
+    return buildPreferenceMenu(
+      store,
+      buildSettingsSections({
+        resetFilters: async () => {
+          for (const key of CONTENT_FILTERS) await store.reset(key);
+        },
+        resetAll: async () => {
+          for (const key of [...Object.keys(PREFERENCE_DEFAULTS), ...RETIRED_PREFERENCES]) {
+            await ObjectStore.remove(store.keyFor(key));
+          }
+        },
+        clearChapters: () => this.history.clear(),
+      }),
+    );
   }
 
   async getSectionsForPage(_link: PageLink): Promise<PageSection[]> {
-    const [enabled] = await Promise.all([
+    const [enabled, sections] = await Promise.all([
       Promise.all(HOME_SECTIONS.map(({ id }) => this.preferences.flag(sectionPreferenceKey(id)))),
+      this.homeSections(),
       this.ensureClearance(),
     ]);
-    return toPageSections(HOME_SECTIONS.filter((_, index) => enabled[index]));
+    return toPageSections(sections.filter((_, index) => enabled[index]));
+  }
+
+  /** The rows, each ranking at the period the reader picked and named under the site's name. */
+  private homeSections(): Promise<HomeSection[]> {
+    return Promise.all(HOME_SECTIONS.map((section) => this.withPeriod(section)));
+  }
+
+  /** One row, reading only its own setting. Undefined for an id that is no row. */
+  private async homeSection(id: string | undefined): Promise<HomeSection | undefined> {
+    const section = sectionById(HOME_SECTIONS, id);
+    return section && this.withPeriod(section);
+  }
+
+  private async withPeriod(section: HomeSection): Promise<HomeSection> {
+    if (!section.period) return section;
+    const days = await this.preferences.text(section.period, "7");
+    const period = PERIOD_OPTIONS.find(({ id }) => id === days) ?? PERIOD_OPTIONS[1]!;
+    return {
+      ...section,
+      subtitle: period.title,
+      params: { ...section.params, days: Number(period.id) },
+    };
   }
 
   async resolvePageSection(link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
-    const section = sectionById(HOME_SECTIONS, sectionID);
+    const section = await this.homeSection(sectionID);
     if (!section) return { items: [] };
     const { results } = await this.listSection(section, 1, ROW_SIZE, link.context);
     return { items: results };
@@ -165,7 +224,8 @@ class ComixSource
     const types = kinds ? settings.types.filter((type) => kinds.includes(type)) : settings.types;
     if (settings.ratings.length === 0 || types.length === 0) return NOTHING;
 
-    const params = { ...section.params, ...shownBy({ ...settings, types }) };
+    const params = guarded({ ...section.params, ...shownBy({ ...settings, types }) });
+    if (!params) return NOTHING;
     if (section.path === "/manga/top") {
       if (page > 1) return NOTHING;
       const items = await this.api.ranking(params, limit);
@@ -187,7 +247,7 @@ class ComixSource
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {
     const page = pageOf(request);
-    const section = sectionById(HOME_SECTIONS, request.listId);
+    const section = await this.homeSection(request.listId);
     if (section) {
       const limit = section.path === "/manga/top" ? RANKING_SIZE : PAGE_SIZE;
       return this.listSection(section, page, limit, request.context);
@@ -236,15 +296,17 @@ class ComixSource
   }
 
   async getChapters(contentId: string): Promise<Chapter[]> {
-    const [history, one, volumes, preferred, hidden] = await Promise.all([
+    const [history, one, choice, volumes, preferred, hidden] = await Promise.all([
       this.history.load(contentId),
       this.preferences.flag(PreferenceID.OneUpload),
+      this.preferences.text(PreferenceID.UploadChoice, "one-group"),
       this.preferences.flag(PreferenceID.Volumes),
       this.preferences.text(PreferenceID.PreferredGroups, ""),
       this.preferences.text(PreferenceID.HiddenGroups, ""),
     ]);
     return toChapters(contentId, history, {
       one,
+      choice: choice as UploadChoice,
       volumes,
       preferred: groupList(preferred),
       hidden: groupList(hidden),

@@ -9,16 +9,16 @@ import {
 } from "@mana-app/types";
 
 import type { PageSectionSpec, PreferenceValue } from "../common/index.ts";
-import { ALWAYS_HIDDEN, TAG_GROUPS } from "./tags.ts";
+import { MINOR_TAGS, TAG_GROUPS } from "./tags.ts";
 
 export const BASE_URL = "https://yaoi.me";
 
 /** How long a title's page is kept: its details and its chapters are asked for moments apart. */
 export const TITLE_CACHE_MS = 30_000;
 
-/** The site takes this many hidden tags at most. */
+/** The site takes this many hidden tags at most, less room for the ones adult ratings add. */
 const MAX_HIDDEN_TAGS = 40;
-export const MAX_EXCLUDED = MAX_HIDDEN_TAGS - ALWAYS_HIDDEN.length;
+export const MAX_EXCLUDED = MAX_HIDDEN_TAGS - MINOR_TAGS.length;
 
 export const titleUrl = (id: string): string => `${BASE_URL}/series/${id}`;
 /** A chapter goes by the series of the source it came from as well as its own id. */

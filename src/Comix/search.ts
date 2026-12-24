@@ -13,11 +13,12 @@ import {
 
 import { FilterReader, resolveSortId } from "../common/index.ts";
 import {
-  ALWAYS_EXCLUDED,
+  ADULT_RATINGS,
   DEMOGRAPHIC_OPTIONS,
   FORMAT_OPTIONS,
   FilterID,
   GENRE_OPTIONS,
+  MINOR_TERMS,
   MODE_OPTIONS,
   RATINGS,
   RATING_OPTIONS,
@@ -105,8 +106,26 @@ export function shownBy({ ratings, types, hidden }: Catalogue): SiteParams {
   return {
     content_rating: ratings,
     types: types.length < TYPE_OPTIONS.length ? types : undefined,
-    genres_ex: [...ALWAYS_EXCLUDED, ...hidden],
+    genres_ex: hidden,
   };
+}
+
+const listOf = (value: SiteParams[string]): string[] =>
+  Array.isArray(value) ? value.map(String) : [];
+
+/**
+ * Loli and Shota are listed and hidden like any other term, but never asked for beside
+ * Erotica or Pornographic. A search for one of them drops those two ratings; anything else
+ * that includes the ratings leaves the terms out. Undefined when nothing is left to ask for.
+ */
+export function guarded(params: SiteParams): SiteParams | undefined {
+  const ratings = listOf(params["content_rating"]);
+  if (!ratings.some((id) => ADULT_RATINGS.includes(id))) return params;
+  if (listOf(params["genres_in"]).some((id) => MINOR_TERMS.includes(id))) {
+    const kept = ratings.filter((id) => !ADULT_RATINGS.includes(id));
+    return kept.length > 0 ? { ...params, content_rating: kept } : undefined;
+  }
+  return { ...params, genres_ex: [...new Set([...listOf(params["genres_ex"]), ...MINOR_TERMS])] };
 }
 
 /** A typed whole number, or nothing when the field is empty; anything else is said so. */
@@ -143,7 +162,7 @@ export function readSearch(request: SearchRequest, settings: Catalogue): SitePar
   // With no words to match, the site's own default is its latest updates.
   const by = sort === "relevance" && !keyword ? "chapter_updated_at" : sort;
 
-  return {
+  return guarded({
     ...shownBy({
       ...settings,
       ratings: permitted,
@@ -157,10 +176,11 @@ export function readSearch(request: SearchRequest, settings: Catalogue): SitePar
     genres_in: included,
     genres_mode: included.length > 1 ? filters.option(FilterID.Mode, "and") : undefined,
     statuses: filters.options(FilterID.Statuses),
-    demos: filters.options(FilterID.Demographics),
+    // The site's own form says `demos`, which its API ignores.
+    demographics: filters.options(FilterID.Demographics),
     year_from: typedNumber(filters, FilterID.YearFrom, "From year"),
     year_to: typedNumber(filters, FilterID.YearTo, "To year"),
     min_chap: typedNumber(filters, FilterID.MinChapters, "Minimum chapters"),
     max_chap: typedNumber(filters, FilterID.MaxChapters, "Maximum chapters"),
-  };
+  });
 }

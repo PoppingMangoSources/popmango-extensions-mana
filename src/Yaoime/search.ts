@@ -24,7 +24,7 @@ import {
   type Catalogue,
   type FilterLists,
 } from "./model.ts";
-import { TAG_GROUPS, tagGroup } from "./tags.ts";
+import { ADULT_RATINGS, TAG_GROUPS, isMinorTag, tagGroup } from "./tags.ts";
 
 /** The site's tags under its own headings, less the groups with none. */
 export function groupTags(
@@ -141,7 +141,11 @@ export function readSearch(
   const ascending =
     request.sort?.ascending ?? SORT_OPTIONS.find(({ id }) => id === sort)?.defaultAscending;
   const type = filters.option(FilterID.Type);
-  const rating = filters.option(FilterID.Rating);
+  // Loli and Shota are never asked for beside Erotica or Pornographic.
+  const minor = wanted.some(isMinorTag);
+  const allowed = (id: string) => !minor || !ADULT_RATINGS.includes(id);
+  const asked = filters.option(FilterID.Rating);
+  const rating = asked && allowed(asked) ? asked : undefined;
 
   return {
     params: {
@@ -172,7 +176,7 @@ export function readSearch(
     catalogue: {
       ...settings,
       types: type ? [type] : settings.types,
-      ratings: rating ? [rating] : settings.ratings,
+      ratings: asked ? (rating ? [rating] : []) : settings.ratings.filter(allowed),
       // Asked for and hidden at once, it would find nothing.
       excluded: settings.excluded.filter((name) => !wanted.includes(name.toLowerCase())),
     },
