@@ -123,10 +123,9 @@ export const RELEASE_FILTER_OPTIONS: Option[] = [
   { id: "no_releases", title: "No Releases" },
 ];
 
-/** The genres the site itself treats as adult, used to keep them out of discover rows. */
+/** Genre labels used to map titles to Mana content ratings. */
 export const ADULT_GENRES = ["Adult", "Hentai", "Smut"];
 export const MATURE_GENRES = ["Ecchi"];
-export const UNSAFE_GENRES = [...ADULT_GENRES, ...MATURE_GENRES];
 
 export type DiscoverSection = PageSectionSpec & {
   sort: string;

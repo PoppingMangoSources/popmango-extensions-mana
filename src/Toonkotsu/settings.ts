@@ -25,14 +25,12 @@ import {
   sectionPreferenceKey,
   type SiteTag,
 } from "./model.ts";
-import { showsRated } from "./parsers.ts";
 
 /** Lists read from the site; each answers empty rather than raising a challenge. */
 export type SettingsLists = {
   tags: () => Promise<readonly SiteTag[]>;
   publishers: () => Promise<readonly Option[]>;
   groups: () => Promise<readonly Option[]>;
-  ratings: () => Promise<readonly string[]>;
 };
 
 const ROTATING: Option = { id: ROTATE, title: "Rotate Daily" };
@@ -191,12 +189,7 @@ export function buildSettingsSections(lists: SettingsLists): PreferenceSection[]
         type: "multiselect" as const,
         key: blockedDetailedKey(kind.id),
         title: kind.title,
-        options: async () => {
-          const ratings = await lists.ratings();
-          return kind.tags
-            .filter(([, , rated]) => showsRated(rated, ratings))
-            .map(([id, name]) => ({ id: String(id), title: name }));
-        },
+        options: kind.tags.map(([id, name]) => ({ id: String(id), title: name })),
       })),
     },
     {

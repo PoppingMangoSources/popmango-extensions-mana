@@ -293,15 +293,7 @@ function trackers(urls: readonly string[]): Record<string, string> {
   return result;
 }
 
-/** The site's rule for showing a rated tag, where 1 is suggestive and 2 is adult. */
-export function showsRated(rated: number, ratings: readonly string[]): boolean {
-  return (
-    (rated < 2 || ratings.includes("erotica") || ratings.includes("pornographic")) &&
-    (rated < 1 || ratings.includes("suggestive"))
-  );
-}
-
-type DetailedTag = { name: string; spoiler?: boolean; rated?: number };
+type DetailedTag = { name: string; spoiler?: boolean };
 
 /** The rows the details list adds to what the card already says, under the site's names. */
 const DETAIL_ROWS = [
@@ -315,7 +307,6 @@ const DETAIL_ROWS = [
 
 export type ContentOptions = {
   display: Display;
-  ratings: readonly string[];
   spoilers: boolean;
   tags: readonly SiteTag[];
   shown: Shown;
@@ -464,11 +455,7 @@ export function parseContent(payload: string, contentId: string, options: Conten
   tagSection(
     "detailed",
     "Detailed Tags",
-    detailed
-      .filter(
-        (tag) => (options.spoilers || !tag.spoiler) && showsRated(tag.rated ?? 0, options.ratings),
-      )
-      .map((tag) => tag.name),
+    detailed.filter((tag) => options.spoilers || !tag.spoiler).map((tag) => tag.name),
   );
 
   // A character's row is its picture, its name and its native name; a staff row's last span

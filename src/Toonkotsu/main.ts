@@ -109,7 +109,6 @@ import {
   isBlocked,
   parseChapters,
   parseContent,
-  showsRated,
   toHighlight,
   type Display,
   type Shown,
@@ -121,7 +120,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "toonkotsu",
   name: "Toonkotsu",
-  version: "1.3.7",
+  version: "1.3.8",
   description: "Manga, manhwa and manhua from toonkotsu.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -268,10 +267,9 @@ class ToonkotsuSource
   }
 
   async getSearchForm(): Promise<SearchForm> {
-    const [tags, publishers, ratings] = await Promise.all([
+    const [tags, publishers] = await Promise.all([
       this.siteTags().catch((error: unknown) => fallbackUnlessCloudflare(error, [] as SiteTag[])),
       this.publishers().catch((error: unknown) => fallbackUnlessCloudflare(error, [] as string[])),
-      this.ratings(),
     ]);
     const tagOptions = (group: string): Option[] => [
       ...new Map(
@@ -395,9 +393,7 @@ class ToonkotsuSource
               SearchExcludableMultiPickerSheet({
                 id: detailedFilterId(kind.id),
                 title: kind.title,
-                options: kind.tags
-                  .filter(([, , rated]) => showsRated(rated, ratings))
-                  .map(([id, name]) => ({ id: String(id), title: name })),
+                options: kind.tags.map(([id, name]) => ({ id: String(id), title: name })),
               }),
             ),
             SearchMenuPicker({ id: FilterID.Weight, title: "Weight", options: WEIGHT_OPTIONS }),
@@ -420,7 +416,6 @@ class ToonkotsuSource
           (await this.publishers().catch(() => [])).map((name) => ({ id: name, title: name })),
         groups: async () =>
           (await this.groups().catch(() => [])).map((name) => ({ id: name, title: name })),
-        ratings: () => this.ratings(),
       }),
     );
   }
@@ -701,7 +696,6 @@ class ToonkotsuSource
     ]);
     return parseContent(payload, id, {
       display: settings.display,
-      ratings: settings.ratings,
       spoilers,
       tags,
       shown: settings,

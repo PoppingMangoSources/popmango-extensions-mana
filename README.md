@@ -86,7 +86,7 @@ becomes available to install.
 | <img src="media/sources/mangamaniacs.png" width="22" align="top"/> **MangaManiacs** | [mangamaniacs.org](https://mangamaniacs.org) | 18+ | v1.0.1 |
 | <img src="media/sources/mangaowl.png" width="22" align="top"/> **MangaOwl** | [mangaowl.io](https://mangaowl.io) | 18+ | v1.0.1 |
 | <img src="media/sources/mangaread.png" width="22" align="top"/> **MangaRead** | [mangaread.org](https://www.mangaread.org) | Mixed | v1.0.1 |
-| <img src="media/sources/mangaupdates.png" width="22" align="top"/> **MangaUpdates** | [mangaupdates.com](https://www.mangaupdates.com) | Mixed | v1.2.3 |
+| <img src="media/sources/mangaupdates.png" width="22" align="top"/> **MangaUpdates** | [mangaupdates.com](https://www.mangaupdates.com) | Mixed | v1.2.4 |
 | <img src="media/sources/manhuanext.png" width="22" align="top"/> **ManhuaNext** | [manhuanext.com](https://manhuanext.com) | Mixed | v1.0.1 |
 | <img src="media/sources/manhwax.png" width="22" align="top"/> **ManhwaX** | [manhwax.top](https://manhwax.top) | 18+ | v1.0.1 |
 | <img src="media/sources/mistscans.png" width="22" align="top"/> **MistScans** | [mistscans.to](https://mistscans.to) | Mixed | v1.0.2 |
@@ -112,7 +112,7 @@ becomes available to install.
 | <img src="media/sources/thunderscans.png" width="22" align="top"/> **ThunderScans** | [en-thunderscans.com](https://en-thunderscans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/timelesstoons.png" width="22" align="top"/> **TimelessToons** | [timelesstoons.net](https://timelesstoons.net) | Mixed | v1.0.2 |
 | <img src="media/sources/toonily.png" width="22" align="top"/> **Toonily** | [toonily.com](https://toonily.com) | 18+ | v1.0.1 |
-| <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.7 |
+| <img src="media/sources/toonkotsu.png" width="22" align="top"/> **Toonkotsu** | [toonkotsu.com](https://toonkotsu.com) | Mixed | v1.3.8 |
 | <img src="media/sources/toontop.png" width="22" align="top"/> **ToonTop** | [toontop.io](https://toontop.io) | 18+ | v1.0.1 |
 | <img src="media/sources/tritiniascans.png" width="22" align="top"/> **TritiniaScans** | [tritinia.org](https://tritinia.org) | Mixed | v1.0.1 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.6 |

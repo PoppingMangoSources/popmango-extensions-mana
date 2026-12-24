@@ -3,6 +3,7 @@
 import {
   BasicAuthenticationUIIdentifier,
   CatalogRating,
+  ContentRating,
   DefinedLanguages,
   SearchExcludableMultiPicker,
   SearchGroup,
@@ -31,6 +32,7 @@ import {
   type SearchRequest,
   type SortOption,
   type SourceConfig,
+  type SourceContext,
   type SourceInfo,
   type SourcePreferenceProvider,
   type SourceSetupProvider,
@@ -52,11 +54,13 @@ import {
 } from "../common/index.ts";
 import { MangaUpdatesApi, UnauthorizedError } from "./client.ts";
 import {
+  ADULT_GENRES,
   BASE_URL,
   DEFAULT_STATUS,
   DISCOVER_SECTIONS,
   FilterID,
   LICENSED_OPTIONS,
+  MATURE_GENRES,
   PAGE_SIZE,
   RELEASE_FILTER_OPTIONS,
   SECTION_SIZE,
@@ -64,7 +68,6 @@ import {
   STATUS_OPTIONS,
   SortID,
   TYPE_OPTIONS,
-  UNSAFE_GENRES,
   type Genre,
   type ListDefinition,
   type ListEntry,
@@ -91,7 +94,7 @@ import {
 const info: SourceInfo = {
   id: "mangaupdates",
   name: "MangaUpdates",
-  version: "1.2.3",
+  version: "1.2.4",
   description: "Track your reading against mangaupdates.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -450,28 +453,37 @@ class MangaUpdatesTracker
     return toPageSections(DISCOVER_SECTIONS);
   }
 
-  async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
-    const { results } = await this.loadSection(sectionID, 1);
+  async resolvePageSection(link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
+    const { results } = await this.loadSection(sectionID, 1, link.context);
     return { items: results };
   }
 
-  private async loadSection(sectionId: string, page: number): Promise<PagedSearchResult> {
+  private async loadSection(
+    sectionId: string,
+    page: number,
+    context?: SourceContext,
+  ): Promise<PagedSearchResult> {
     const spec = sectionById(DISCOVER_SECTIONS, sectionId);
     if (!spec) return { results: [], isLastPage: true };
+
+    const allowed = context?.allowedContentRatings;
+    if (allowed?.length === 0) return { results: [], isLastPage: true };
+    const excluded = [];
+    if (allowed && !allowed.includes(ContentRating.EXPLICIT)) excluded.push(...ADULT_GENRES);
+    if (allowed && !allowed.includes(ContentRating.MATURE)) excluded.push(...MATURE_GENRES);
 
     return this.browse({
       page,
       perpage: SECTION_SIZE,
       orderby: spec.sort,
       ...(spec.type ? { type: [spec.type] } : {}),
-      // A discover row is browsed, not searched for, so the adult genres stay out of it.
-      exclude_genre: UNSAFE_GENRES,
+      ...(excluded.length > 0 ? { exclude_genre: excluded } : {}),
     });
   }
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {
     if (request.listId && sectionById(DISCOVER_SECTIONS, request.listId)) {
-      return this.loadSection(request.listId, pageOf(request));
+      return this.loadSection(request.listId, pageOf(request), request.context);
     }
 
     const filters = new FilterReader(request);
