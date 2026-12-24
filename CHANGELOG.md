@@ -97,7 +97,14 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.2)
+## Comix (current: v1.0.3)
+
+### Changed
+
+- Requests to the site are spaced a little further apart after the first few, so a library update is less likely to bring up the site's check.
+- Downloading a chapter fetches its pages at a steady pace rather than all at once. Reading is not slowed.
+
+## Comix (v1.0.2)
 
 ### Added
 

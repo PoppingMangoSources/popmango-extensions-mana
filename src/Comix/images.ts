@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { HttpClient, OutcomeKind } from "@mana-app/types";
+import { HttpClient, OutcomeKind, RateLimit } from "@mana-app/types";
 
 import { IMAGE_ACCEPT, withDefaults, withQuery } from "../common/index.ts";
 
@@ -12,7 +12,10 @@ const TIMEOUT_MS = 20_000;
  * tries with. No referer goes along: these hosts refuse a request that carries one.
  */
 export function pageClient(): HttpClient {
+  // The reader asks only a few pages ahead, so reading never waits on the limiter; a download
+  // can ask for a chapter's pages together, and the mirrors are shared.
   return new HttpClient()
+    .setRateLimiter(RateLimit.tokenBucket({ capacity: 10, refillTokens: 5, intervalMs: 1000 }))
     .setTimeoutMs(TIMEOUT_MS)
     .setRetry({
       maxRetries: 2,

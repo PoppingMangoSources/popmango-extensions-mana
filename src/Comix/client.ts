@@ -76,9 +76,12 @@ export class ComixApi {
   constructor(private readonly modeOf: () => Promise<RequestMode>) {}
 
   private get http(): HttpClient {
+    // The app runs up to twenty of a source's calls at once, and the site asks for its check
+    // sooner the more it is asked: the burst lets the home rows load together, the pace after
+    // it is what spaces a library update.
     this.client ??= buildClient({
       baseUrl: BASE_URL,
-      requests: 4,
+      requests: 3,
       interval: 1,
       burst: 6,
       accept: "application/json",
