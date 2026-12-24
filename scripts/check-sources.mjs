@@ -261,7 +261,8 @@ function checkSource(source, catalog, changelog, base) {
         stdio: ["ignore", "pipe", "ignore"],
       });
     } catch {}
-    const oldId = previous && /\bid:\s*"([^"]+)"/.exec(previous)?.[1];
+    // Sort options and the like can have ids of their own above the source's.
+    const oldId = previous && /\binfo\b[^={]*=\s*\{\s*id:\s*"([^"]+)"/.exec(previous)?.[1];
     if (oldId) check(name, oldId === source.id, "source id must remain stable for saved libraries");
     changed =
       execFileSync(
