@@ -5,7 +5,18 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## ArtLapsa (current: v1.0.2)
+## ArtLapsa (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Search results show the type.
+
+### Fixed
+
+- The home page no longer stutters while it loads. Its rows take about half the work to build.
+
+## ArtLapsa (v1.0.2)
 
 ### Changed
 
@@ -27,7 +38,14 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AsmodeusScans (current: v1.0.2)
+## AsmodeusScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The number of reviews carries its own mark and sits with the other counts.
+
+## AsmodeusScans (v1.0.2)
 
 ### Changed
 
@@ -48,7 +66,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AthreaScans (current: v1.0.1)
+## AthreaScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## AthreaScans (v1.0.1)
 
 ### Changed
 
@@ -64,7 +88,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## BunManga (current: v1.0.1)
+## BunManga (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+
+## BunManga (v1.0.1)
 
 ### Changed
 
@@ -80,7 +111,16 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Says so when the site has put a password on a chapter, as it does with its newest.
 
-## Cocomic (current: v1.0.1)
+## Cocomic (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Views are on every tile the site counts them for.
+- The latest updates show ratings too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## Cocomic (v1.0.1)
 
 ### Changed
 
@@ -97,7 +137,13 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.5)
+## Comix (current: v1.0.6)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## Comix (v1.0.5)
 
 ### Fixed
 
@@ -152,7 +198,13 @@ counted up from `1.0.0`.
 - One upload per chapter by default, the official release first, with settings for preferred and hidden groups and for whole volumes. An upload that no longer opens is swapped for another of the same chapter.
 - Settings for content rating, types, hidden genres, themes and formats, cover size and home sections.
 
-## DankeFursLesen (current: v1.0.0)
+## DankeFursLesen (current: v1.0.1)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## DankeFursLesen (v1.0.0)
 
 ### Added
 
@@ -161,7 +213,20 @@ counted up from `1.0.0`.
 - Search by title or author, in any one of the site's lists.
 - Chapters name the group that put them up.
 
-## DesireScans (current: v1.0.1)
+## DesireScans (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+- The Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## DesireScans (v1.0.1)
 
 ### Changed
 
@@ -180,7 +245,19 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DivaScans (current: v1.0.1)
+## DivaScans (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## DivaScans (v1.0.1)
 
 ### Changed
 
@@ -199,7 +276,20 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DrakeScans (current: v1.0.1)
+## DrakeScans (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+- The Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## DrakeScans (v1.0.1)
 
 ### Changed
 
@@ -219,7 +309,14 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## Eggplants (current: v1.0.1)
+## Eggplants (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+
+## Eggplants (v1.0.1)
 
 ### Changed
 
@@ -233,7 +330,15 @@ counted up from `1.0.0`.
 - New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ElfToon (current: v1.0.1)
+## ElfToon (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## ElfToon (v1.0.1)
 
 ### Changed
 
@@ -251,7 +356,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## ErisScans (current: v1.0.2)
+## ErisScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## ErisScans (v1.0.2)
 
 ### Changed
 
@@ -273,7 +384,19 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## EvaScans (current: v1.0.1)
+## EvaScans (current: v1.0.2)
+
+### Added
+
+- Tiles and search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates show ratings too.
+- Popular Comics opens the page. Featured is a plain row further down, as its artwork is wide banners that the top row cut down to a square.
+
+## EvaScans (v1.0.1)
 
 ### Changed
 
@@ -288,7 +411,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## EzManga (current: v1.0.0)
+## EzManga (current: v1.0.1)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## EzManga (v1.0.0)
 
 ### Added
 
@@ -298,7 +427,13 @@ counted up from `1.0.0`.
 - Search by name, or by status, type and genre with four ways to sort.
 - Locked chapters are hidden until you turn that off in settings.
 
-## FreeWebNovel (current: v1.0.1)
+## FreeWebNovel (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## FreeWebNovel (v1.0.1)
 
 ### Changed
 
@@ -313,7 +448,14 @@ counted up from `1.0.0`.
 - Search by name, or by genre, status, language, content rating, last update, chapter count and rating, with the site's own sorts.
 - Related Novels under each title.
 
-## GenzToon (current: v1.0.2)
+## GenzToon (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The number of reviews carries its own mark and sits with the other counts.
+
+## GenzToon (v1.0.2)
 
 ### Changed
 
@@ -334,14 +476,32 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Guya (current: v1.0.0)
+## Guya (current: v1.0.1)
+
+### Changed
+
+- Moved onto the tile order every source now shares. Nothing about it looks different.
+
+## Guya (v1.0.0)
 
 ### Added
 
 - Initial release.
 - Every title on the site, with each group's version of a chapter listed under its name.
 
-## HiveScans (current: v1.0.1)
+## HiveScans (current: v1.0.2)
+
+### Added
+
+- A Top Novels row, and novels in Latest Releases.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home page is Popular, Featured Series, New Releases, Latest Releases, Top Novels and Most Popular, and Most Popular numbers its titles.
+- Latest Releases has comics and novels together, newest first.
+
+## HiveScans (v1.0.1)
 
 ### Changed
 
@@ -358,7 +518,13 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaizenScan (current: v1.0.2)
+## KaizenScan (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## KaizenScan (v1.0.2)
 
 ### Changed
 
@@ -380,7 +546,20 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaynScans (current: v1.0.1)
+## KaynScans (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+- The Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## KaynScans (v1.0.1)
 
 ### Changed
 
@@ -400,7 +579,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## KenScans (current: v1.0.0)
+## KenScans (current: v1.0.1)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## KenScans (v1.0.0)
 
 ### Added
 
@@ -410,7 +595,13 @@ counted up from `1.0.0`.
 - Page links are renewed once they expire, so a chapter left open keeps loading.
 - Locked chapters are hidden until you turn that off in settings.
 
-## KewnScans (current: v1.0.2)
+## KewnScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## KewnScans (v1.0.2)
 
 ### Changed
 
@@ -430,7 +621,14 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KingOfShojo (current: v1.0.1)
+## KingOfShojo (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## KingOfShojo (v1.0.1)
 
 ### Changed
 
@@ -448,7 +646,18 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KitsuneDawn (current: v1.0.2)
+## KitsuneDawn (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The Best and search results show the type.
+
+### Fixed
+
+- The home page takes less work to build, so it loads more smoothly.
+
+## KitsuneDawn (v1.0.2)
 
 ### Changed
 
@@ -469,7 +678,15 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KSGroupScans (current: v1.0.1)
+## KSGroupScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+- The latest updates show ratings too.
+
+## KSGroupScans (v1.0.1)
 
 ### Changed
 
@@ -483,7 +700,14 @@ counted up from `1.0.0`.
 - Popular Manga, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## LagoonScans (current: v1.0.1)
+## LagoonScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The Popular rows show ratings.
+
+## LagoonScans (v1.0.1)
 
 ### Changed
 
@@ -502,7 +726,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## LunaToons (current: v1.0.2)
+## LunaToons (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## LunaToons (v1.0.2)
 
 ### Changed
 
@@ -524,7 +754,19 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MadaraScans (current: v1.0.1)
+## MadaraScans (current: v1.0.2)
+
+### Added
+
+- Tiles and search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+- Popular Today opens the page. Featured is a plain row further down, as its artwork is wide banners that the top row cut down to a square.
+
+## MadaraScans (v1.0.1)
 
 ### Changed
 
@@ -539,7 +781,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MangaK (current: v1.0.1)
+## MangaK (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+
+## MangaK (v1.0.1)
 
 ### Changed
 
@@ -555,7 +804,15 @@ counted up from `1.0.0`.
 - Search by type, status, content rating, genre, demographic, format, chapter count and author, with the site's own sorts.
 - You May Also Like under each title.
 
-## MangaManiacs (current: v1.0.1)
+## MangaManiacs (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+- The latest updates show ratings too.
+
+## MangaManiacs (v1.0.1)
 
 ### Changed
 
@@ -570,7 +827,13 @@ counted up from `1.0.0`.
 - Popular, Trending, Most Views, Latest and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## MangaOwl (current: v1.0.1)
+## MangaOwl (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## MangaOwl (v1.0.1)
 
 ### Changed
 
@@ -584,7 +847,15 @@ counted up from `1.0.0`.
 - Popular Now, Trending, Most Views and What's New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## MangaRead (current: v1.0.1)
+## MangaRead (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+- The latest updates show ratings too.
+
+## MangaRead (v1.0.1)
 
 ### Changed
 
@@ -598,7 +869,14 @@ counted up from `1.0.0`.
 - Featured, Popular Manga, Most Views, Latest Manga Updates and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ManhuaNext (current: v1.0.1)
+## ManhuaNext (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates show ratings too.
+
+## ManhuaNext (v1.0.1)
 
 ### Changed
 
@@ -613,7 +891,15 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ManhwaX (current: v1.0.1)
+## ManhwaX (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates show ratings too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## ManhwaX (v1.0.1)
 
 ### Changed
 
@@ -631,7 +917,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MistScans (current: v1.0.2)
+## MistScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The number of reviews carries its own mark and sits with the other counts.
+
+## MistScans (v1.0.2)
 
 ### Changed
 
@@ -652,7 +945,19 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NovelDex(Comics) (current: v1.0.1)
+## NovelDex(Comics) (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## NovelDex(Comics) (v1.0.1)
 
 ### Changed
 
@@ -672,7 +977,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## NovelFull (current: v1.0.1)
+## NovelFull (current: v1.0.2)
+
+### Changed
+
+- Moved onto the tile order every source now shares. Nothing about it looks different.
+
+## NovelFull (v1.0.1)
 
 ### Changed
 
@@ -686,7 +997,14 @@ counted up from `1.0.0`.
 - Featured, Hot Novel, Most Popular, Latest Release Novels, Latest Novels and Completed Novels on the home page.
 - Search by name or by genre, or browse any of the site's own lists.
 
-## NovelPing (current: v1.0.1)
+## NovelPing (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Novel Completed has each book's number of chapters on its pill.
+
+## NovelPing (v1.0.1)
 
 ### Changed
 
@@ -701,7 +1019,13 @@ counted up from `1.0.0`.
 - Search by genre and tag, each to include or leave out, status, language, author, chapter count and year, with the site's own sorts.
 - Readers Also Read under each title.
 
-## NyanuKafe (current: v1.0.2)
+## NyanuKafe (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## NyanuKafe (v1.0.2)
 
 ### Changed
 
@@ -722,7 +1046,15 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NyxScans (current: v1.0.1)
+## NyxScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+- The Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## NyxScans (v1.0.1)
 
 ### Changed
 
@@ -739,7 +1071,14 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## OrionScans (current: v1.0.1)
+## OrionScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## OrionScans (v1.0.1)
 
 ### Changed
 
@@ -756,7 +1095,14 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RageScans (current: v1.0.1)
+## RageScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## RageScans (v1.0.1)
 
 ### Changed
 
@@ -773,7 +1119,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RavenScans (current: v1.0.1)
+## RavenScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## RavenScans (v1.0.1)
 
 ### Changed
 
@@ -791,7 +1144,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RenaScans (current: v1.0.0)
+## RenaScans (current: v1.0.1)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## RenaScans (v1.0.0)
 
 ### Added
 
@@ -801,7 +1161,18 @@ counted up from `1.0.0`.
 - Page links are renewed once they expire, so a chapter left open keeps loading.
 - Locked chapters are hidden until you turn that off in settings.
 
-## RitharScans (current: v1.0.2)
+## RitharScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The Best and search results show the type.
+
+### Fixed
+
+- The home page takes less work to build, so it loads more smoothly.
+
+## RitharScans (v1.0.2)
 
 ### Changed
 
@@ -823,7 +1194,14 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RoliaScan (current: v1.0.0)
+## RoliaScan (current: v1.0.1)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Reads and follows are on the pill where a title has no rating.
+
+## RoliaScan (v1.0.0)
 
 ### Added
 
@@ -833,7 +1211,14 @@ counted up from `1.0.0`.
 - Types and tags can be hidden everywhere in settings, and left out of a search.
 - Chapters name the group that put them up.
 
-## SanaScans (current: v1.0.1)
+## SanaScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## SanaScans (v1.0.1)
 
 ### Changed
 
@@ -851,7 +1236,14 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ScytheScans (current: v1.0.1)
+## ScytheScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## ScytheScans (v1.0.1)
 
 ### Changed
 
@@ -867,7 +1259,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SirenScans (current: v1.0.2)
+## SirenScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The number of reviews carries its own mark and sits with the other counts.
+
+## SirenScans (v1.0.2)
 
 ### Changed
 
@@ -888,7 +1287,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SushiScan (current: v1.0.1)
+## SushiScan (current: v1.0.2)
+
+### Changed
+
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+
+## SushiScan (v1.0.1)
 
 ### Changed
 
@@ -907,7 +1312,18 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ThunderScans (current: v1.0.1)
+## ThunderScans (current: v1.0.2)
+
+### Added
+
+- Tiles and search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Popular Comics opens the page. Featured is a plain row further down, as its artwork is wide banners that the top row cut down to a square.
+
+## ThunderScans (v1.0.1)
 
 ### Changed
 
@@ -924,7 +1340,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## TimelessToons (current: v1.0.2)
+## TimelessToons (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The number of reviews carries its own mark and sits with the other counts.
+
+## TimelessToons (v1.0.2)
 
 ### Changed
 
@@ -945,7 +1368,18 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Toonily (current: v1.0.1)
+## Toonily (current: v1.0.2)
+
+### Added
+
+- Views are on every tile the site counts them for.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates show ratings too.
+
+## Toonily (v1.0.1)
 
 ### Changed
 
@@ -960,7 +1394,16 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Similar Manhwa under each title.
 
-## ToonTop (current: v1.0.1)
+## ToonTop (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- The latest updates list genres too.
+- The home rows are reordered, so that a detailed one is never right above the latest updates.
+- The Latest Collections row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## ToonTop (v1.0.1)
 
 ### Changed
 
@@ -977,7 +1420,15 @@ counted up from `1.0.0`.
 - Search by type, status, content rating, genre, uncensored, raw, chapter count and author, with the site's own sorts.
 - You May Also Like under each title.
 
-## TritiniaScans (current: v1.0.1)
+## TritiniaScans (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+- The latest updates show ratings too.
+
+## TritiniaScans (v1.0.1)
 
 ### Changed
 
@@ -991,7 +1442,19 @@ counted up from `1.0.0`.
 - Popular Manga Updates, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## VioletScans (current: v1.0.1)
+## VioletScans (current: v1.0.2)
+
+### Added
+
+- Tiles and search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Popular Today opens the page. Featured is a plain row further down, as its artwork is wide banners that the top row cut down to a square.
+- The Browse by Genre row is gone. Its tiles were genres, which the app cannot open as titles.
+
+## VioletScans (v1.0.1)
 
 ### Changed
 
@@ -1008,7 +1471,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## WritersScans (current: v1.0.2)
+## WritersScans (current: v1.0.3)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## WritersScans (v1.0.2)
 
 ### Changed
 
@@ -1029,7 +1498,17 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.2)
+## Yaoime (current: v1.0.3)
+
+### Added
+
+- Tiles say everything the site prints beside a cover: the rating, the number of chapters, the newest chapter, the type, the status and genres.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## Yaoime (v1.0.2)
 
 ### Fixed
 
@@ -1051,7 +1530,14 @@ counted up from `1.0.0`.
 - Settings for content rating, types, title language, excluded genres and tags, official chapters, duplicate chapters and home sections.
 - Title pages with staff, genres and tags, and each upload's own source named in the chapter list.
 
-## OniSaga (current: v1.0.4)
+## OniSaga (current: v1.0.5)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Newly Published opens with the newest chapter, then the day a title began.
+
+## OniSaga (v1.0.4)
 
 ### Fixed
 
@@ -1093,7 +1579,15 @@ counted up from `1.0.0`.
 - Settings for content rating, types, excluded genres, languages, duplicate chapters and home sections.
 - Title pages with staff, publishers, related titles, links and tracker ids.
 
-## Webnex (current: v1.0.7)
+## Webnex (current: v1.0.8)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- New In 2026 sits under Finished.
+- The Reader Shelves row is gone. Its tiles were lists of titles, which the app cannot open.
+
+## Webnex (v1.0.7)
 
 ### Changed
 
@@ -1146,7 +1640,15 @@ counted up from `1.0.0`.
 
 - Webnex, with the site's own home rows, reader shelves, every filter and sort, tracker links, and settings for ratings, types, hidden genres, home sections and groups.
 
-## FlameComics (current: v1.2.4)
+## FlameComics (current: v1.2.5)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Like counts are shortened, such as 2.1K.
+- Latest Updates shows the type, and when each chapter came out.
+
+## FlameComics (v1.2.4)
 
 ### Added
 
@@ -1176,7 +1678,18 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaDex (current: v1.2.6)
+## MangaDex (current: v1.2.7)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Seasonal shows each title's type, and Recommended shows genres.
+
+### Fixed
+
+- Popular New Titles no longer says the rating twice.
+
+## MangaDex (v1.2.6)
 
 ### Fixed
 
@@ -1188,7 +1701,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaFire (current: v1.2.7)
+## MangaFire (current: v1.2.8)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## MangaFire (v1.2.7)
 
 ### Changed
 
@@ -1234,7 +1753,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaUpdates (current: v1.2.4)
+## MangaUpdates (current: v1.2.5)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## MangaUpdates (v1.2.4)
 
 ### Fixed
 
@@ -1259,7 +1784,24 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Mangago (current: v1.2.8)
+## Mangago (current: v1.2.9)
+
+### Added
+
+- Search results show the newest chapter and genres.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Latest Update shows how long ago each title was updated on its pill.
+- The Supernatural and Mystery Top 10 rows are gone, as the site has neither.
+
+### Fixed
+
+- The Top 10 rows have the site's own titles in the site's own order. They used to list each genre's most commented titles. With genres or ratings hidden they still do, as the site's lists cannot leave those out.
+- The home page asks the site for one page in place of eleven to fill those rows and Featured Manga.
+
+## Mangago (v1.2.8)
 
 ### Fixed
 
@@ -1284,7 +1826,14 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## RokariComics (current: v1.2.6)
+## RokariComics (current: v1.2.7)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Latest Updates opens each title with its newest chapter.
+
+## RokariComics (v1.2.6)
 
 ### Fixed
 
@@ -1320,7 +1869,19 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## StoneScape (current: v1.2.5)
+## StoneScape (current: v1.2.6)
+
+### Added
+
+- A search reads comics and novels together unless you pick a type.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Popular rows show the type and status.
+- Latest Releases shows the status and the chapters before the newest.
+
+## StoneScape (v1.2.5)
 
 ### Changed
 
@@ -1350,7 +1911,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.8)
+## Toonkotsu (current: v1.3.9)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+
+## Toonkotsu (v1.3.8)
 
 ### Fixed
 
@@ -1537,7 +2104,19 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ValirScans (current: v1.2.6)
+## ValirScans (current: v1.2.7)
+
+### Added
+
+- A search reads comics and novels together unless you pick a type.
+- Tiles and search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Latest Comic Updates opens each title with its newest chapter and shows the type.
+
+## ValirScans (v1.2.6)
 
 ### Fixed
 
@@ -1567,7 +2146,14 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## XCOMIC (current: v1.4.13)
+## XCOMIC (current: v1.4.14)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Rows of covers show the number of follows beside the number of chapters.
+
+## XCOMIC (v1.4.13)
 
 ### Fixed
 
@@ -2663,7 +3249,23 @@ counted up from `1.0.0`.
   for the same reason, and a novel chapter reached by a link says what it is instead of
   showing a blank reader.
 
-## RinkoComics (current: v1.2.6)
+## RinkoComics (current: v1.2.7)
+
+### Added
+
+- A search reads comics and novels together unless you pick a type.
+- Search results show the newest chapter.
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- Editor's Choice says so on its pill, with two genres beneath each title.
+
+### Fixed
+
+- Descriptions are no longer on any tile, nor fetched for one.
+
+## RinkoComics (v1.2.6)
 
 ### Fixed
 
@@ -4313,7 +4915,14 @@ Manga, manhwa and doujinshi from mangago.me:
 - The AES-decrypted, tile-descrambled reader, including the mirror hosts.
 - A rating policy from the app is applied through the site's own genre exclusions, so pages
   stay whole.
-## ZazaManga (current: v1.0.1)
+## ZazaManga (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+
+## ZazaManga (v1.0.1)
 
 ### Changed
 
@@ -4328,7 +4937,15 @@ Manga, manhwa and doujinshi from mangago.me:
 - New Volumes, Top Day, Trending, Latest Manga Releases, Most Views and New on the home page.
 - Search by name or by genre, with the site's own sorts.
 
-## ZinManga (current: v1.0.1)
+## ZinManga (current: v1.0.2)
+
+### Changed
+
+- The pill over a cover and the line under its title follow one order in every source: rating, views, likes and other counts, then type, status and genre. The newest chapter always opens the line, written Ch. 12.
+- A title without a rating shows how long ago it was updated.
+- The latest updates show ratings too.
+
+## ZinManga (v1.0.1)
 
 ### Changed
 
