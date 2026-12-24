@@ -97,6 +97,17 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
+## Comix (current: v1.0.0)
+
+### Added
+
+- Manga, manhwa and manhua in English from comix.li, with its other addresses tried when one is down.
+- The site's home rows, with a row for each period of Most Recent Popular and Most Follows New Comics. The longer periods start switched off in settings.
+- Search with the site's own sorts and filters: genres, themes, formats, type, status, demographic, content rating, year, chapters, author and artist.
+- Chapter lists are remembered, so opening a title again only asks for what is new, and a long list that was interrupted carries on from where it stopped.
+- One upload per chapter by default, the official release first, with settings for preferred and hidden groups and for whole volumes. An upload that no longer opens is swapped for another of the same chapter.
+- Settings for content rating, types, hidden genres, themes and formats, cover size and home sections.
+
 ## DankeFursLesen (current: v1.0.0)
 
 ### Added
