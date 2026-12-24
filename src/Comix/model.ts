@@ -290,7 +290,7 @@ export const PREFERENCE_DEFAULTS: Record<string, PreferenceValue> = {
   [PreferenceID.HiddenThemes]: [],
   [PreferenceID.HiddenFormats]: [],
   [PreferenceID.LargeCovers]: false,
-  [PreferenceID.OneUpload]: true,
+  [PreferenceID.OneUpload]: false,
   [PreferenceID.Volumes]: false,
   [PreferenceID.PreferredGroups]: "",
   [PreferenceID.HiddenGroups]: "",

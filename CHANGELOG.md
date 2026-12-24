@@ -97,7 +97,13 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.0)
+## Comix (current: v1.0.1)
+
+### Changed
+
+- Every group's upload of a chapter is listed. One Upload per Chapter is still in settings, now off to start with.
+
+## Comix (v1.0.0)
 
 ### Added
 
