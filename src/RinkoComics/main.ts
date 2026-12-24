@@ -92,7 +92,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "rinkocomics",
   name: "RinkoComics",
-  version: "1.2.5",
+  version: "1.2.6",
   description: "Comics and novels from rinkocomics.com.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -251,11 +251,13 @@ class RinkoComicsSource
   async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
     if (!sectionById(DISCOVER_SECTIONS, sectionID)) return { items: [] };
 
-    const cards =
+    const [cards, hideLocked] = await Promise.all([
       sectionID === SectionID.NovelLatest
-        ? await this.novelReleases()
-        : ((await this.homeSections())[sectionID] ?? []);
-    return { items: cards.map((card) => toHighlight(card, sectionID)) };
+        ? this.novelReleases()
+        : this.homeSections().then((sections) => sections[sectionID] ?? []),
+      this.preferences.flag(PreferenceID.HideLockedChapters),
+    ]);
+    return { items: cards.map((card) => toHighlight(card, sectionID, hideLocked)) };
   }
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {

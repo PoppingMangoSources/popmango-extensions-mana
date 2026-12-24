@@ -10,7 +10,7 @@ const BASE_URL = "https://violetmanga.com";
 const info = {
   id: "violetscans",
   name: "VioletScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics and novels from violetmanga.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

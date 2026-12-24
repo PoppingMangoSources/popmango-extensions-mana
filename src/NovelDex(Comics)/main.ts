@@ -17,7 +17,7 @@ const BASE_URL = "https://noveldex.io";
 const info = {
   id: "noveldex-comics",
   name: "NovelDex(Comics)",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "The comics from noveldex.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -36,17 +36,20 @@ export class Target extends VineSource {
   // The site's own switch, without which its front page is all novels.
   protected override readonly headers = { rsc: "1", cookie: "content-mode=comics" };
 
+  protected override readonly marksAdult = true;
+
   private readonly images = pageClient(BASE_URL);
 
   constructor() {
     super(info, config, {
       comicsOnly: true,
       sections: [
+        ROWS.featured,
         ROWS.popular,
-        ROWS.sale,
         topTen("Top 10 Comics"),
         ROWS.latestComics,
         newestOfAll("New Comics"),
+        ROWS.sale,
       ],
     });
   }

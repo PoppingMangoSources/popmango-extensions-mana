@@ -10,10 +10,10 @@ const BASE_URL = "https://lunatoons.net";
 const info = {
   id: "lunatoons",
   name: "LunaToons",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from lunatoons.net.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "LunaToons.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

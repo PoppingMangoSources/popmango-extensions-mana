@@ -2,7 +2,7 @@
 
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { SeriesSection } from "../../common/series-source.ts";
+import { asChart, asHero, type SeriesSection } from "../../common/series-source.ts";
 
 export type SiteChapter = {
   number: number;
@@ -26,6 +26,9 @@ export type SiteTitle = {
   salePercent?: number | null;
   genres?: { genre?: { slug?: string; name?: string } | null }[] | null;
   genreSlugs?: string[] | null;
+  /** One or both, depending on the list. */
+  nsfw?: boolean;
+  isMature?: boolean;
   chapters?: SiteChapter[] | null;
 };
 
@@ -91,7 +94,15 @@ export type ReaderChapter = {
 };
 
 /** The front page's lists, which its data tells apart by what is kept beside them. */
-export type HomeList = "popular" | "picks" | "top" | "latest" | "new" | "sale" | "collections";
+export type HomeList =
+  | "slides"
+  | "popular"
+  | "picks"
+  | "top"
+  | "latest"
+  | "new"
+  | "sale"
+  | "collections";
 
 /** Where a row is: on the front page, or in the catalogue under a query. */
 type From = { home: HomeList; novels?: boolean } | { query: string };
@@ -126,8 +137,7 @@ export const COLLECTIONS = "collections";
 /** What the id of a collection starts with, where a home row's id would be. */
 export const COLLECTION = "collection/";
 
-const { DetailedVerticalListGrouped, SimpleDoubleRow, SimpleHeroPaged, SimpleSingleRow } =
-  SectionStyle;
+const { DetailedVerticalListGrouped, SimpleDoubleRow, SimpleSingleRow } = SectionStyle;
 
 const row = (
   id: string,
@@ -147,7 +157,12 @@ const row = (
 const NEWEST = "sort=newest";
 
 /** The list some sites head "in All" and those with nothing but comics "Comics". */
-export const topTen = (title: string) => row("top", title, { home: "top" }, SimpleDoubleRow);
+export const topTen = (title: string) =>
+  asChart(row("top", title, { home: "top" }, SimpleDoubleRow));
+
+/** The band some sites put over their front page in place of the software's slides. */
+export const band = (title: string) =>
+  asHero(row("featured", title, { home: "picks" }, SimpleSingleRow));
 
 export const newest = (title: string) =>
   row("new", title, { home: "new" }, SimpleSingleRow, NEWEST);
@@ -156,7 +171,8 @@ export const newest = (title: string) =>
 export const newestOfAll = (title: string) => row("new", title, { query: NEWEST }, SimpleSingleRow);
 
 export const ROWS = {
-  popular: row("popular", "Popular Today", { home: "popular" }, SimpleHeroPaged, "sort=popular"),
+  featured: asHero(row("featured", "Featured", { home: "slides" }, SimpleSingleRow)),
+  popular: row("popular", "Popular Today", { home: "popular" }, SimpleDoubleRow, "sort=popular"),
   picks: row("picks", "Editor's Pick", { home: "picks" }, SimpleSingleRow),
   sale: row("sale", "On Sale Now", { home: "sale" }, SimpleSingleRow, "sale=true"),
   latestComics: row(

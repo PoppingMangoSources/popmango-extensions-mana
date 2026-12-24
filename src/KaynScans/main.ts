@@ -3,14 +3,14 @@
 import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
 
 import { VineSource } from "../templates/vinetheme/base.ts";
-import { ROWS, newest, topTen } from "../templates/vinetheme/model.ts";
+import { ROWS, band, newest, topTen } from "../templates/vinetheme/model.ts";
 
 const BASE_URL = "https://kaynscans.com";
 
 const info = {
   id: "kaynscans",
   name: "KaynScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa, manhua and novels from kaynscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -29,8 +29,8 @@ export class Target extends VineSource {
   constructor() {
     super(info, config, {
       sections: [
+        band("Editor's Pick"),
         ROWS.popular,
-        ROWS.picks,
         topTen("Top 10 In All"),
         ROWS.latestComics,
         ROWS.latestNovels,

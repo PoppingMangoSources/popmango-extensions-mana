@@ -10,10 +10,10 @@ const BASE_URL = "https://www.zazamanga.com";
 const info = {
   id: "zazamanga",
   name: "ZazaManga",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa and manhua from zazamanga.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "ZazaManga.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

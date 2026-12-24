@@ -25,6 +25,7 @@ export type Browse = { path?: string; sort?: string };
 type From =
   | { heading: string; lane?: number }
   | { slider: true }
+  | { tiles: string }
   | { latest: true }
   | { list: Browse };
 
@@ -76,8 +77,7 @@ export const SORTS: SortOption[] = [
   { id: "new-manga", title: "New" },
 ];
 
-const { DetailedVerticalListGrouped, SimpleDoubleRow, SimpleHeroPaged, SimpleSingleRow } =
-  SectionStyle;
+const { DetailedVerticalListGrouped, SimpleHeroPaged, SimpleSingleRow } = SectionStyle;
 
 export const row = (
   id: string,
@@ -98,7 +98,11 @@ export const row = (
 export const slider = (title: string) =>
   row("featured", title, { heading: title }, SimpleHeroPaged);
 
-export const chart = (title: string) => row("chart", title, { heading: title }, SimpleDoubleRow);
+/** Its tiles name a title and a chapter at most, too little for the detailed tiles of a chart. */
+export const chart = (title: string): MadaraSection => ({
+  ...row("chart", title, { heading: title }, SectionStyle.SimpleDoubleRow),
+  ranked: true,
+});
 
 /** The list down the middle of the front page, by the name the site gives it. */
 export const latest = (title: string) =>

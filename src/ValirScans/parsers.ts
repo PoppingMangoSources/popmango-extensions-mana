@@ -575,9 +575,15 @@ function buildSubtitle(
  * No pill is drawn over the thumbnail those tiles use, so the rows carry the whole read —
  * the rating included, which is otherwise only ever on the pill.
  */
-function buildInfoRows(series: ValirSeries, style: SubtitleStyle): Pair[] {
+function buildInfoRows(series: ValirSeries, style: SubtitleStyle, hideLocked: boolean): Pair[] {
   if (style === "chapters") {
-    return (series.chapters ?? []).slice(0, LATEST_CHAPTERS_SHOWN).map((chapter) => {
+    const chapters = series.chapters ?? [];
+    const shown = hideLocked ? chapters.filter(chapterIsAccessible) : chapters;
+    const newest = parseTimestamp(chapters[0]?.publishedAt) ?? parseTimestamp(series.lastChapterAt);
+    // With every chapter it lists locked, a title stays in the row and says when it moved.
+    // Leaving it out would empty the novels' row, whose newest chapters are nearly all paid.
+    if (shown.length === 0 && newest) return [{ key: "Updated", value: relativeTime(newest) }];
+    return shown.slice(0, LATEST_CHAPTERS_SHOWN).map((chapter) => {
       const locked = !chapterIsAccessible(chapter);
       const label = `Chapter ${formatChapterNumber(chapter.number) || "?"}`;
       const uploaded = parseTimestamp(chapter.publishedAt) ?? parseTimestamp(series.lastChapterAt);
@@ -600,7 +606,11 @@ function buildInfoRows(series: ValirSeries, style: SubtitleStyle): Pair[] {
   return rows;
 }
 
-export function toHighlight(series: ValirSeries, style: SubtitleStyle, rank = 0): Highlight {
+export function toHighlight(
+  series: ValirSeries,
+  style: SubtitleStyle,
+  { rank = 0, hideLocked = false } = {},
+): Highlight {
   // The pill falls through the house order: what the site grades the title, then what it
   // is, then where it has got to. Whatever it takes is left out of the lines below it.
   const views = compactCount(series.viewCount);
@@ -614,7 +624,7 @@ export function toHighlight(series: ValirSeries, style: SubtitleStyle, rank = 0)
   );
 
   const subtitle = buildSubtitle(series, style, rank, taken);
-  const info = buildInfoRows(series, style);
+  const info = buildInfoRows(series, style, hideLocked);
   const badge = toBadge(taken);
   const contentId = contentIdOf(series);
 

@@ -3,14 +3,14 @@
 import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
 
 import { MadaraSource } from "../templates/madara/base.ts";
-import { ROWS, chart, latest } from "../templates/madara/model.ts";
+import { ROWS, slider, latest } from "../templates/madara/model.ts";
 
 const BASE_URL = "https://ksgroupscans.com";
 
 const info = {
   id: "ksgroupscans",
   name: "KSGroupScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga from ksgroupscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -30,7 +30,7 @@ export class Target extends MadaraSource {
     super(info, config, {
       directory: "manga",
       sections: [
-        chart("Popular Manga"),
+        slider("Popular Manga"),
         ROWS.trending,
         ROWS.views,
         latest("Latest Manga Releases"),

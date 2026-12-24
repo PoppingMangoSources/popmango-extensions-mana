@@ -10,10 +10,10 @@ const BASE_URL = "https://artlapsa.com";
 const info = {
   id: "artlapsa",
   name: "ArtLapsa",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from artlapsa.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "ArtLapsa.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

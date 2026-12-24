@@ -10,7 +10,7 @@ const BASE_URL = "https://manhuanext.com";
 const info = {
   id: "manhuanext",
   name: "ManhuaNext",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manhua from manhuanext.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

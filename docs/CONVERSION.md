@@ -53,7 +53,9 @@ A MangaThemesia site has `.bixbox` around each row, `.bsx` tiles, and `ts_reader
 chapter page.
 
 A template extends `SeriesSource` (`src/common/series-source.ts`), which has the home page, its
-switches, locked chapters, search results and links. The template says how its software's pages
+switches, locked chapters, search results and links. Locked chapters are hidden until the reader
+turns that off, which leaves them out of a title and never a title out of a row. A site that marks
+adult titles in every list gets a switch to hide them by setting `marksAdult`. The template says how its software's pages
 or answers become the `Card`, `Details` and `ChapterRow` of `src/common/series.ts`.
 
 ## The Mana side, once

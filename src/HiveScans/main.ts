@@ -12,7 +12,7 @@ const BASE_URL = "https://hivetoons.org";
 const info = {
   id: "hivescans",
   name: "HiveScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics and novels from hivetoons.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -53,7 +53,15 @@ function slides(html: string): Card[] {
 /** The software's own slider, which the site has turned off, stands in where its own fails. */
 export class Target extends IkenSource {
   constructor() {
-    super(info, config, [ROWS.featured, ROWS.popular, ROWS.latest, ROWS.new]);
+    super(info, config, [
+      ROWS.featured,
+      ROWS.today,
+      ROWS.popular,
+      ROWS.latest,
+      ROWS.new,
+      ROWS.novels,
+      ROWS.weekly,
+    ]);
   }
 
   protected override parseHome(

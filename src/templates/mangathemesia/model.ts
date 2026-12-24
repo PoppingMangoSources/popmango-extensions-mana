@@ -2,7 +2,7 @@
 
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { SeriesSection } from "../../common/series-source.ts";
+import { asChart, type SeriesSection } from "../../common/series-source.ts";
 
 /** What sets one site apart from the others on the same theme. */
 export type ThemesiaSite = {
@@ -65,9 +65,15 @@ export const charts = (
   heading: string,
   tabs: Record<Range, string>,
 ): Record<Range, ThemesiaSection> => {
-  const chart = (range: Range) =>
-    row(`chart-${range}`, `${heading} • ${tabs[range]}`, { chart: range });
-  return { weekly: chart("weekly"), monthly: chart("monthly"), alltime: chart("alltime") };
+  const chart = (range: Range): ThemesiaSection => ({
+    ...row(`chart-${range}`, `${heading} • ${tabs[range]}`, { chart: range }),
+    ranked: true,
+  });
+  return {
+    weekly: asChart(chart("weekly")),
+    monthly: chart("monthly"),
+    alltime: chart("alltime"),
+  };
 };
 
 const TABS = { weekly: "Weekly", monthly: "Monthly", alltime: "All" };
@@ -86,7 +92,7 @@ export const ROWS = {
   /** For a site whose own row links the chapters and not the titles they belong to. */
   newest: row("latest", "Latest Update", { list: NEWEST }, DetailedVerticalListGrouped, NEWEST),
   recommendation: row("recommendation", "Recommendation", { heading: "Recommendation" }),
-  popularSeries: row("chart", "Popular Series", { heading: "Popular Series" }),
+  popularSeries: asChart(row("chart", "Popular Series", { heading: "Popular Series" })),
   charts: charts("Popular Series", TABS),
   popular: charts("Popular", TABS),
   comics: row("popular-comics", "Popular Comics", { heading: "Popular Comics" }, SimpleDoubleRow, {
@@ -117,7 +123,15 @@ export const ROWS = {
     "latest-novels",
     "Latest Novels",
     { heading: "Latest Novels" },
-    SectionStyle.SimpleSingleRow,
+    DetailedVerticalListGrouped,
+    { type: "novel", ...NEWEST },
+  ),
+  /** For a site that has novels and no row for them. */
+  newestNovels: row(
+    "latest-novels",
+    "Latest Novels",
+    { list: { type: "novel", ...NEWEST } },
+    DetailedVerticalListGrouped,
     { type: "novel", ...NEWEST },
   ),
   new: row("new", "New Series", { heading: "New Series" }, SectionStyle.SimpleSingleRow, {

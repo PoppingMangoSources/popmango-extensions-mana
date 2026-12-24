@@ -3,17 +3,17 @@
 import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
 
 import { MadaraSource } from "../templates/madara/base.ts";
-import { ROWS, chart, latest } from "../templates/madara/model.ts";
+import { ROWS, slider, latest } from "../templates/madara/model.ts";
 
 const BASE_URL = "https://mangamaniacs.org";
 
 const info = {
   id: "mangamaniacs",
   name: "MangaManiacs",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Yaoi manga and manhwa from mangamaniacs.org.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "MangaManiacs.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],
@@ -29,7 +29,7 @@ export class Target extends MadaraSource {
   constructor() {
     super(info, config, {
       directory: "manga",
-      sections: [chart("Popular"), ROWS.trending, ROWS.views, latest("Latest"), ROWS.new],
+      sections: [slider("Popular"), ROWS.trending, ROWS.views, latest("Latest"), ROWS.new],
     });
   }
 

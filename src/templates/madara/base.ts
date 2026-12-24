@@ -190,8 +190,12 @@ export abstract class MadaraSource extends SeriesSource<MadaraSection> {
       .map((each) => $(each))
       .find((each) => this.titleIdFrom(each.attr("href")));
     const id = this.titleIdFrom(link?.attr("href"));
-    const title = text(tile.find(this.at.name).first()) || clean(link?.attr("title"));
-    const cover = this.imageUrl(tile.find("img").first());
+    const image = tile.find("img").first();
+    // A tile that is a link around a cover names its title nowhere else.
+    const title =
+      text(tile.find(this.at.name).first()) ||
+      clean(link?.attr("title") ?? (tile.is("a") ? image.attr("alt") : ""));
+    const cover = this.imageUrl(image);
     if (!id || !title || !cover) return undefined;
 
     const chapters = this.chapterLines($, tile);
@@ -228,6 +232,7 @@ export abstract class MadaraSource extends SeriesSource<MadaraSection> {
     for (const { id, from } of sections) {
       let cards: Card[] = [];
       if ("latest" in from) cards = this.cards($, $(main).find(tile));
+      if ("tiles" in from) cards = this.cards($, $<Element, string>(from.tiles));
       if ("slider" in from) {
         const slides = $(".manga-slider, .widget-manga-popular-slider").first();
         cards = this.cards($, slides.find(tile));

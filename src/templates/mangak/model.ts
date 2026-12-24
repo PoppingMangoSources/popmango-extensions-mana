@@ -2,7 +2,7 @@
 
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { SeriesSection } from "../../common/series-source.ts";
+import { asChart, type SeriesSection } from "../../common/series-source.ts";
 
 type Named = { name: string; slug: string };
 
@@ -61,8 +61,6 @@ type From = { home: HomeRow } | { list: string } | { collections: true };
 export type MangaKSection = SeriesSection<From> & {
   /** The list that has more of the same, where the site has one. */
   list?: string;
-  /** Its places are what the row is about. */
-  ranked?: boolean;
 };
 
 export type MangaKSite = {
@@ -128,7 +126,7 @@ export const trendingWeek = (tab: string) =>
   row("trending-week", `Trending \u2022 ${tab}`, { list: `${TRENDING}week` });
 
 export const topToday = (title: string) =>
-  row("top-day", title, { list: `${TOP}top_views=day` }, SimpleDoubleRow);
+  asChart(row("top-day", title, { list: `${TOP}top_views=day` }));
 
 export const ROWS = {
   trendingToday: row(
@@ -147,8 +145,8 @@ export const ROWS = {
   ),
   popularWeek: row("popular-week", "Popular Updates \u2022 This Week", { list: `${POPULAR}week` }),
   weekly: { ...row("weekly", "Weekly Rank", { home: "top_update" }), ranked: true },
-  topWeek: row("top-week", "Top Week", { list: `${TOP}top_views=week` }),
-  topMonth: row("top-month", "Top Month", { list: `${TOP}top_views=month` }),
+  topWeek: { ...row("top-week", "Top Week", { list: `${TOP}top_views=week` }), ranked: true },
+  topMonth: { ...row("top-month", "Top Month", { list: `${TOP}top_views=month` }), ranked: true },
   views: row("views", "Most Views", { list: `${TOP}sort=views` }),
   collections: row("collections", "Latest Collections", { collections: true }),
 } satisfies Record<string, MangaKSection>;

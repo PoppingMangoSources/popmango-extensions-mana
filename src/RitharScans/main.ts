@@ -10,10 +10,10 @@ const BASE_URL = "https://ritharscans.com";
 const info = {
   id: "ritharscans",
   name: "RitharScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from ritharscans.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.SAFE,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "RitharScans.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

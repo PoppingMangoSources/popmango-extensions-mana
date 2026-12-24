@@ -10,7 +10,7 @@ const BASE_URL = "https://manhwax.top";
 const info = {
   id: "manhwax",
   name: "ManhwaX",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Adult manhwa from manhwax.top.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

@@ -10,10 +10,10 @@ const BASE_URL = "https://sanascans.com";
 const info = {
   id: "sanascans",
   name: "SanaScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics and novels from sanascans.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.SAFE,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "SanaScans.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],
@@ -30,10 +30,10 @@ export class Target extends IkenSource {
     super(info, config, [
       ROWS.featured,
       ROWS.today,
-      ROWS.novels,
+      ROWS.popular,
       ROWS.latest,
       ROWS.new,
-      ROWS.popular,
+      ROWS.novels,
       ROWS.updates,
     ]);
   }

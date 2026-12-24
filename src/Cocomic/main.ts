@@ -4,18 +4,19 @@ import type { CheerioAPI } from "cheerio";
 import { CatalogRating, DefinedLanguages, SectionStyle, type SourceConfig } from "@mana-app/types";
 
 import { clean, text } from "../common/index.ts";
+import { asChart, asHero } from "../common/series-source.ts";
 import { MadaraSource, type Fact } from "../templates/madara/base.ts";
-import { latest, row } from "../templates/madara/model.ts";
+import { latest, row, type MadaraSection } from "../templates/madara/model.ts";
 
 const BASE_URL = "https://cocomic.co";
 
 const info = {
   id: "cocomic",
   name: "Cocomic",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa and manhua from cocomic.co.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "Cocomic.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],
@@ -28,8 +29,10 @@ const config: SourceConfig = {
 };
 
 /** The site keeps its popular titles in three lanes, behind a tab each. */
-const popular = (id: string, period: string, lane: number, style?: SectionStyle) =>
-  row(id, `Popular Manga • ${period}`, { heading: "Popular Manga", lane }, style);
+const popular = (id: string, period: string, lane: number): MadaraSection => ({
+  ...row(id, `Popular Manga • ${period}`, { heading: "Popular Manga", lane }),
+  ranked: true,
+});
 
 const genre = (title: string, slug: string) =>
   row(slug, title, { heading: title }, SectionStyle.SimpleSingleRow, {
@@ -38,10 +41,11 @@ const genre = (title: string, slug: string) =>
   });
 
 const SECTIONS = [
+  asHero(row("featured", "Trending", { tiles: ".cc-m-hero a.cc-m-thumb" })),
   row("trending", "Trending Now", { heading: "Trending Now" }, SectionStyle.SimpleDoubleRow, {
     sort: "trending",
   }),
-  popular("week", "Week", 0),
+  asChart(popular("week", "Week", 0)),
   row("new", "New Comics", { heading: "New Comics" }, SectionStyle.SimpleSingleRow, {
     sort: "new-manga",
   }),

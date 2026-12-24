@@ -10,10 +10,10 @@ const BASE_URL = "https://mangaowl.io";
 const info = {
   id: "mangaowl",
   name: "MangaOwl",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga and manhwa from mangaowl.io.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "MangaOwl.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

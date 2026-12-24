@@ -10,7 +10,7 @@ const BASE_URL = "https://en-thunderscans.com";
 const info = {
   id: "thunderscans",
   name: "ThunderScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Comics and novels from en-thunderscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -29,7 +29,7 @@ export class Target extends ThemesiaSource {
   constructor() {
     super(info, config, {
       directory: "comics",
-      sections: [ROWS.featured, ROWS.comics, ROWS.novels, ROWS.latestComics],
+      sections: [ROWS.featured, ROWS.comics, ROWS.novels, ROWS.latestComics, ROWS.newestNovels],
     });
   }
 }

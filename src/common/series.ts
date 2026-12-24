@@ -54,6 +54,10 @@ export type Card = {
   /** Something else worth a place under the title, such as how many reviews it has. */
   note?: string;
   chapters?: ChapterLine[];
+  /** How long ago it was updated, where no chapter of it is shown to say so. */
+  updated?: string;
+  /** The site marks it as adult. */
+  adult?: boolean;
   /** The list a tile opens instead of a title, for a collection of them. */
   opens?: string;
 };
@@ -88,6 +92,9 @@ export type Details = {
 
 /** A tile fits four rows under a heading, and a fifth pushes the title off it. */
 const TILE_ROWS = 4;
+
+/** A third genre wraps, which pushes the tile out of its row. */
+const TILE_GENRES = 2;
 
 /** A chapter's label, in the languages the sources are in and with the words sites cut short. */
 const CHAPTER =
@@ -153,10 +160,18 @@ function ratingOf(genres: readonly string[], adult: boolean): ContentRating {
     : ContentRating.SAFE;
 }
 
+/** A title without its locked chapters. */
+export function readable(card: Card): Card {
+  const chapters = card.chapters?.filter(({ locked }) => !locked);
+  if (!chapters || chapters.length === card.chapters?.length) return card;
+  const updated = card.chapters?.[0]?.age;
+  return { ...card, chapters, ...(updated ? { updated } : {}) };
+}
+
 /**
  * A title as a row draws it. A detailed row puts the newest chapter in its heading and the
- * rest in info rows; elsewhere the pill takes the best thing the site says about the title
- * and the line beneath takes what is left.
+ * rest in info rows, or for a chart what the site says of the title; elsewhere the pill takes
+ * the best of that and the line beneath takes what is left.
  */
 export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Highlight {
   const base = {
@@ -171,23 +186,32 @@ export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Hi
     line ? `${line.locked ? `${Mark.Locked} ` : ""}${readLabel(line.label).short}` : "";
 
   if (isDetailedStyle(style)) {
-    const info: Pair[] = [
-      { key: "Updated", value: newest?.age ?? "" },
+    const about: Pair[] = [
       { key: "Type", value: card.type ? `${Mark.Type} ${titleCase(card.type)}` : "" },
       { key: "Status", value: card.status ? `${Mark.Status} ${titleCase(card.status)}` : "" },
-      ...older.map((line) => ({ key: label(line), value: line.age })),
-    ].filter((pair) => pair.value);
-    return {
-      ...base,
-      ...(newest ? { subtitle: label(newest) } : {}),
-      info: info.slice(0, TILE_ROWS),
-    };
+    ];
+    const genres = (card.genres ?? []).slice(0, TILE_GENRES).map(genreName).join(", ");
+    const info = (
+      card.rank
+        ? [
+            { key: "Rating", value: card.score ? `${Mark.Rating} ${card.score}` : "" },
+            ...about,
+            { key: "Genres", value: genres },
+          ]
+        : [
+            { key: "Updated", value: newest?.age ?? card.updated ?? "" },
+            ...about,
+            ...older.map((line) => ({ key: label(line), value: line.age })),
+          ]
+    ).filter((pair) => pair.value);
+    const heading = subtitleOf(label(newest), card.rank);
+    return { ...base, ...(heading ? { subtitle: heading } : {}), info: info.slice(0, TILE_ROWS) };
   }
 
   const type = typePill(card.type);
   const pill = firstFilled(
-    card.score && `${Mark.Rating} ${card.score}`,
     card.rank,
+    card.score && `${Mark.Rating} ${card.score}`,
     card.discount,
     type,
     statusPill(card.status),

@@ -2,7 +2,7 @@
 
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { SeriesSection } from "../../common/series-source.ts";
+import { asChart, type SeriesSection } from "../../common/series-source.ts";
 
 /** A title as the site's answers have it. A row on the front page leaves out what it doesn't show. */
 export type Post = {
@@ -43,9 +43,8 @@ export type FullPost = Post & {
   _count?: { bookmarks?: number; chapters?: number };
 };
 
-/** An entry of Most Popular. Its `id` is its rank. */
+/** An entry of Most Popular, which says less of a title than the other lists do. */
 export type TopSeries = {
-  id: number;
   slug: string;
   title: string;
   coverImage?: string | null;
@@ -77,15 +76,15 @@ export type ReaderChapter = {
   mangaPost?: { postTitle?: string; isNovel?: boolean };
 };
 
-/** The two lists the site keeps by date, each apart for comics and novels. */
-export type Feed = { tag: "latestUpdate" | "new"; isNovel: boolean };
+/** A list the API answers with a page at a time, by its path and what it takes. */
+export type ListQuery = { path: "/posts" | "/query" } & Record<string, string | boolean>;
 
 /** Where a row is: a list in the front page's data, or a request of its own. */
-type From = { data: string } | { feed: Feed };
+type From = { data: string } | { list: ListQuery };
 
 export type IkenSection = SeriesSection<From> & {
   /** The list that has more of the same, where the site has one. */
-  more?: Feed;
+  more?: ListQuery;
 };
 
 export const FilterID = {
@@ -106,7 +105,7 @@ const row = (
   title: string,
   from: From,
   style = SectionStyle.SimpleSingleRow,
-  more?: Feed,
+  more = "list" in from ? from.list : undefined,
 ): IkenSection => ({
   id,
   title,
@@ -116,9 +115,15 @@ const row = (
   ...(more === undefined ? {} : { more }),
 });
 
-const COMICS: Feed = { tag: "latestUpdate", isNovel: false };
-const NEW: Feed = { tag: "new", isNovel: false };
-const NOVELS: Feed = { tag: "latestUpdate", isNovel: true };
+const COMICS: ListQuery = { path: "/posts", tag: "latestUpdate", isNovel: false };
+const NEWEST: ListQuery = {
+  path: "/query",
+  view: "archive",
+  orderBy: "createdAt",
+  orderDirection: "desc",
+};
+/** Asked of search, since the list the front page is made from has comics whatever it is asked. */
+const NOVELS: ListQuery = { ...NEWEST, orderBy: "lastChapterAddedAt", seriesType: "NOVEL" };
 
 /** Every row the software has, by the name the site gives it. */
 export const ROWS = {
@@ -129,13 +134,7 @@ export const ROWS = {
     SectionStyle.SimpleHeroPaged,
   ),
   today: row("today", "Popular Today", { data: "todayPosts" }, SectionStyle.SimpleDoubleRow),
-  novels: row(
-    "novels",
-    "Latest Novels",
-    { data: "latestNovelPosts" },
-    SectionStyle.SimpleSingleRow,
-    NOVELS,
-  ),
+  novels: row("novels", "Novels", { list: NOVELS }, SectionStyle.DetailedVerticalListGrouped),
   pinned: row("pinned", "Pinned Series", { data: "pinnedPosts" }),
   latest: row(
     "latest",
@@ -144,9 +143,10 @@ export const ROWS = {
     SectionStyle.DetailedVerticalListGrouped,
     COMICS,
   ),
-  new: row("new", "Latest Releases • New", { feed: NEW }, SectionStyle.SimpleSingleRow, NEW),
+  new: row("new", "New Releases", { list: NEWEST }),
   collections: row("collections", "Collections", { data: "publishedCollections" }),
-  popular: row("popular", "Most Popular", { data: "transformedTopSeries" }),
+  popular: asChart(row("popular", "Most Popular", { data: "transformedTopSeries" })),
+  weekly: { ...row("weekly", "Popular • Weekly", { data: "weeklyPosts" }), ranked: true },
   updates: row("updates", "Latest Updates", { data: "chapterUpdates" }),
 } as const;
 

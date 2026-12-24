@@ -70,6 +70,9 @@ const FACETS_LIFETIME_MS = 24 * 60 * 60_000;
 
 const PAGE_SIZE = 24;
 
+/** The genre the site files everything under that it marks as adult. */
+const ADULT = "adult";
+
 const NOVELS = new Set(NOVEL_TYPES.map(({ title }) => title.toUpperCase().replace(/ /g, "_")));
 
 const isNovel = ({ type }: { type: string }): boolean => NOVELS.has(type.toUpperCase());
@@ -104,6 +107,7 @@ function nodesOf(body: string): FlightNode[] {
 
 /** Which of the front page's lists this is. Most are called `series` and nothing else. */
 function listName(key: string, owner: FlightNode, first: object): HomeList | undefined {
+  if (key === "initialSlides") return "slides";
   if (key === "novels") return "popular";
   if (key === "rows") return "top";
   if (key === COLLECTIONS) return COLLECTIONS;
@@ -211,13 +215,8 @@ export abstract class VineSource extends SeriesSource<VineSection> {
     const cards = this.cards(
       list === "latest" ? entries.filter((entry) => isNovel(entry) === novels) : entries,
     );
-    if (list !== "top" && list !== "sale") return cards;
     // The pill goes to what the row is about, which a rating would be shown before.
-    return cards.map((card, index) => ({
-      ...card,
-      score: "",
-      ...(list === "top" ? { rank: `#${index + 1}` } : {}),
-    }));
+    return list === "sale" ? cards.map((card) => ({ ...card, score: "" })) : cards;
   }
 
   private toCard(entry: SiteTitle): Card {
@@ -241,6 +240,7 @@ export abstract class VineSource extends SeriesSource<VineSection> {
         name.replace(/-/g, " "),
       ),
       ...(score ? { score } : {}),
+      ...(entry.nsfw || entry.isMature ? { adult: true } : {}),
       ...(salePercent ? { discount: `${salePercent}% Off` } : {}),
       ...(chapters.length > 0 ? { chapters } : {}),
     };
@@ -272,9 +272,11 @@ export abstract class VineSource extends SeriesSource<VineSection> {
 
   private async titles(
     page: number,
-    parameters: Parameters<typeof withQuery>[1],
+    { exgenre, ...parameters }: Record<string, string | number | undefined>,
     query = "",
   ): Promise<Listing> {
+    // Asked of the site too, so that a page of results is a full one.
+    const unwanted = (await this.hidesAdult()) ? ADULT : "";
     const { data, meta } = await this.data<Titles>(
       withQuery(`${this.siteUrl}/api/series${query && `?${query}`}`, {
         limit: PAGE_SIZE,
@@ -283,6 +285,7 @@ export abstract class VineSource extends SeriesSource<VineSection> {
           ? {}
           : { contentMode: this.site.comicsOnly ? "comics" : "all" }),
         ...parameters,
+        exgenre: [exgenre, unwanted].filter(Boolean).join(","),
       }),
     );
     return { cards: this.cards(data), isLastPage: !meta.hasMore };

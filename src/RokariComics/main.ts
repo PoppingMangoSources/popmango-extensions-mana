@@ -82,10 +82,10 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "rokaricomics",
   name: "RokariComics",
-  version: "1.2.5",
+  version: "1.2.6",
   description: "Comics from rokaricomics.com.",
   website: BASE_URL,
-  rating: CatalogRating.SAFE,
+  rating: CatalogRating.MIXED,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "RokariComics.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

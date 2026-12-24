@@ -104,7 +104,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "valirscans",
   name: "ValirScans",
-  version: "1.2.5",
+  version: "1.2.6",
   description: "Comics and novels from valirscans.org.",
   website: BASE_URL,
   // The catalogue runs from all-ages to adult, and the site grades each title itself.
@@ -347,7 +347,10 @@ class ValirScansSource
       return { items: results };
     }
 
-    const home = await this.homeSections();
+    const [home, hideLocked] = await Promise.all([
+      this.homeSections(),
+      this.preferences.flag(PreferenceID.HideLockedChapters),
+    ]);
     const rows: Record<string, ValirSeries[]> = {
       [SectionID.MostPopular]: home.mostPopular,
       [SectionID.LatestComics]: home.latestUpdates,
@@ -361,7 +364,10 @@ class ValirScansSource
       // Only a ranked row numbers its tiles, and it is the site's own order that ranks
       // them — the cards arrive one per rank rather than carrying a rank of their own.
       items: series.map((entry, position) =>
-        toHighlight(entry, style, sectionID === SectionID.MostPopular ? position + 1 : 0),
+        toHighlight(entry, style, {
+          rank: sectionID === SectionID.MostPopular ? position + 1 : 0,
+          hideLocked,
+        }),
       ),
     };
   }

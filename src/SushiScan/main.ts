@@ -9,6 +9,7 @@ import {
 } from "@mana-app/types";
 
 import { IMAGE_ACCEPT, imageClient } from "../common/index.ts";
+import { asHero } from "../common/series-source.ts";
 import { ThemesiaSource } from "../templates/mangathemesia/base.ts";
 import { charts, row } from "../templates/mangathemesia/model.ts";
 
@@ -17,7 +18,7 @@ const BASE_URL = "https://sushiscan.net";
 const info = {
   id: "sushiscan",
   name: "SushiScan",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "French manga from sushiscan.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -39,12 +40,8 @@ const HOT = charts("Tendances", {
 });
 
 const SECTIONS = [
-  row(
-    "today",
-    "Populaire Aujourd’hui",
-    { heading: "Populaire aujourd’hui" },
-    SectionStyle.SimpleDoubleRow,
-  ),
+  // The site has no slider.
+  asHero(row("today", "Populaire Aujourd’hui", { heading: "Populaire aujourd’hui" })),
   HOT.weekly,
   row(
     "latest",

@@ -34,6 +34,7 @@ import { buildClient, type ClientOptions } from "./network.ts";
 import { PreferenceStore, buildPreferenceMenu } from "./preferences.ts";
 import { pageOf, sectionById, toPageSections, type PageSectionSpec } from "./sections.ts";
 import {
+  readable,
   toChapters,
   toContent,
   toHighlight,
@@ -47,11 +48,33 @@ import {
 const PAGE_CACHE_MS = 30_000;
 
 const HIDE_LOCKED = "hide-locked-chapters";
+const HIDE_ADULT = "hide-adult-titles";
 
 const sectionKey = (id: string) => `section-${id}`;
 
 /** A home row, with where a template finds what is in it. */
-export type SeriesSection<From> = PageSectionSpec & { style: SectionStyle; from: From };
+export type SeriesSection<From> = PageSectionSpec & {
+  style: SectionStyle;
+  from: From;
+  /** Its places are what the row is about. */
+  ranked?: boolean;
+};
+
+/** A row as the carousel at the top of the page. */
+export const asHero = <Section extends SeriesSection<unknown>>(section: Section): Section => ({
+  ...section,
+  style: SectionStyle.SimpleHeroPaged,
+});
+
+/** A row as a chart, each title beside its place in it. */
+export const asChart = <Section extends SeriesSection<unknown>>(section: Section): Section => ({
+  ...section,
+  style: SectionStyle.DetailedDoubleRowPaged,
+  ranked: true,
+});
+
+/** What the reader has asked not to be shown. */
+type Hidden = { locked: boolean; adult: boolean };
 
 /** A novel chapter's text as HTML, or a chapter's pages. */
 export type Reader = { title: string; pages: string[]; prose: string };
@@ -77,6 +100,9 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     interval: 1,
   };
 
+  /** Offers to hide adult titles, for a site that marks them in every list it has. */
+  protected readonly marksAdult: boolean = false;
+
   private readonly preferences: PreferenceStore<Record<string, boolean>>;
   // Asked when no row is on the front page, which meets a challenge as well as this would.
   private readonly ensureClearance: () => Promise<void>;
@@ -93,7 +119,8 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   ) {
     this.siteUrl = info.website;
     this.preferences = new PreferenceStore(info.id, {
-      [HIDE_LOCKED]: false,
+      [HIDE_LOCKED]: true,
+      [HIDE_ADULT]: false,
       ...Object.fromEntries(sections.map(({ id }) => [sectionKey(id), true])),
     });
     this.ensureClearance = createClearanceProbe(`${info.website}/`);
@@ -172,15 +199,29 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     return this.preferences.flag(HIDE_LOCKED);
   }
 
-  private highlight(card: Card, style: SectionStyle): Highlight {
-    return toHighlight(card, style, this.titleUrl(card.id));
+  protected hidesAdult(): Promise<boolean> {
+    return this.preferences.flag(HIDE_ADULT);
   }
 
-  private highlights(cards: readonly Card[], section: Section, hideLocked: boolean): Highlight[] {
-    return cards.flatMap((card) => {
-      if (!hideLocked || !card.chapters) return this.highlight(card, section.style);
-      const chapters = card.chapters.filter((chapter) => !chapter.locked);
-      return chapters.length > 0 ? this.highlight({ ...card, chapters }, section.style) : [];
+  private async hidden(): Promise<Hidden> {
+    const [locked, adult] = await Promise.all([this.hidesLocked(), this.hidesAdult()]);
+    return { locked, adult };
+  }
+
+  /**
+   * Hiding locked chapters hides no title. Where a site's newest chapters are all locked, as
+   * novels' usually are, leaving out the titles they belong to would take the row with them.
+   */
+  private highlights(
+    cards: readonly Card[],
+    { style, ranked }: { style: SectionStyle; ranked?: boolean },
+    hidden: Hidden,
+  ): Highlight[] {
+    return cards.flatMap((card, index) => {
+      if (hidden.adult && card.adult) return [];
+      const shown = hidden.locked ? readable(card) : card;
+      const rank = ranked ? { rank: `#${index + 1}` } : {};
+      return [toHighlight({ ...shown, ...rank }, style, this.titleUrl(card.id))];
     });
   }
 
@@ -191,8 +232,8 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
    */
   async getSectionsForPage(link: PageLink): Promise<PageSection[]> {
     if (link.id !== "home") return [];
-    const [hideLocked, ...switches] = await Promise.all([
-      this.hidesLocked(),
+    const [hidden, ...switches] = await Promise.all([
+      this.hidden(),
       ...this.sections.map(({ id }) => this.preferences.flag(sectionKey(id))),
     ]);
     const sections = this.sections.filter((_, index) => switches[index]);
@@ -213,24 +254,26 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     }
     if (rows.size === 0) return toPageSections(sections);
     const shown = sections.filter(({ id }) => rows.has(id) || !here.some((row) => row.id === id));
-    return toPageSections(shown).map((drawn, index) => {
+    return toPageSections(shown).flatMap((drawn, index) => {
       const cards = rows.get(drawn.id);
-      return cards ? { ...drawn, items: this.highlights(cards, shown[index]!, hideLocked) } : drawn;
+      if (!cards) return [drawn];
+      const items = this.highlights(cards, shown[index]!, hidden);
+      return items.length > 0 ? [{ ...drawn, items }] : [];
     });
   }
 
   async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
     const section = sectionById(this.sections, sectionID);
     if (!section) return { items: [] };
-    const [hideLocked, cards] = await Promise.all([
-      this.hidesLocked(),
+    const [hidden, cards] = await Promise.all([
+      this.hidden(),
       this.onFrontPage(section)
         ? this.recentPage(this.homeUrl).then(
             (html) => this.parseHome(html, [section]).get(section.id) ?? [],
           )
         : this.readRow(section),
     ]);
-    return { items: this.highlights(cards, section, hideLocked) };
+    return { items: this.highlights(cards, section, hidden) };
   }
 
   async getPreferenceMenu(): Promise<Form> {
@@ -238,10 +281,21 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
       {
         header: "Chapters",
         footer:
-          "Locked chapters unlock on the website. Listed here they carry a padlock and cannot " +
-          "be opened, but they show what is ahead. Turn this on to leave them out.",
+          "Locked chapters unlock on the website and cannot be opened here. Turn this off to " +
+          "list them with a padlock, which shows what is ahead.",
         fields: [{ type: "toggle", key: HIDE_LOCKED, title: "Hide Locked Chapters" }],
       },
+      ...(this.marksAdult
+        ? [
+            {
+              header: "Adult Titles",
+              footer:
+                "Leaves out what the site marks as adult, on the home page, in search and " +
+                "among related titles.",
+              fields: [{ type: "toggle" as const, key: HIDE_ADULT, title: "Hide Adult Titles" }],
+            },
+          ]
+        : []),
       {
         header: "Home Sections",
         footer: "A section is left out while the site has nothing in it.",
@@ -267,13 +321,24 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
       if (linked) return { results: [linked], isLastPage: true };
       listing = this.find({ ...request, query }, page);
     }
-    const { cards, isLastPage } = await listing;
-    return { results: cards.map((card) => this.highlight(card, SectionStyle.Grid)), isLastPage };
+    const [{ cards, isLastPage }, hidden] = await Promise.all([listing, this.hidden()]);
+    const results = this.highlights(cards, { style: SectionStyle.Grid }, hidden);
+    return { results, isLastPage };
   }
 
   async getContent(contentId: string, context?: SourceContext): Promise<Content> {
+    const [details, hideAdult] = await Promise.all([
+      this.readDetails(contentId, isMigration(context)),
+      this.hidesAdult(),
+    ]);
+    const { related } = details;
     return toContent(
-      await this.readDetails(contentId, isMigration(context)),
+      hideAdult && related
+        ? {
+            ...details,
+            related: { ...related, cards: related.cards.filter(({ adult }) => !adult) },
+          }
+        : details,
       (id) => this.titleUrl(id),
       contentId,
       this.adult,

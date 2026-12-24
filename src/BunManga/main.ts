@@ -16,10 +16,10 @@ const BASE_URL = "https://bunmanga.com";
 const info = {
   id: "bunmanga",
   name: "BunManga",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga and manhwa from bunmanga.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "BunManga.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

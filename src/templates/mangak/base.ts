@@ -156,14 +156,10 @@ export abstract class MangaKSource extends SeriesSource<MangaKSection> {
   protected parseHome(body: string, sections: readonly MangaKSection[]): Map<string, Card[]> {
     const { data } = JSON.parse(body) as { data: Home };
     const rows = new Map<string, Card[]>();
-    for (const { id, from, ranked } of sections) {
+    for (const { id, from } of sections) {
       const found = "home" in from ? data[from.home] : undefined;
       const cards = toCards(Array.isArray(found) ? found : (found?.items ?? []));
-      if (cards.length === 0) continue;
-      rows.set(
-        id,
-        ranked ? cards.map((card, index) => ({ ...card, rank: `#${index + 1}` })) : cards,
-      );
+      if (cards.length > 0) rows.set(id, cards);
     }
     return rows;
   }

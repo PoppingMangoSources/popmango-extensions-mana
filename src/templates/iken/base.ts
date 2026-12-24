@@ -50,10 +50,10 @@ import {
   TYPES,
   type ChapterUpdate,
   type Collection,
-  type Feed,
   type FullPost,
   type Genre,
   type IkenSection,
+  type ListQuery,
   type Post,
   type PostChapter,
   type ReaderChapter,
@@ -109,12 +109,11 @@ function toCard(post: Post): Card {
   };
 }
 
-function toRanked({ id, slug, title, coverImage, tags }: TopSeries): Card {
+function toRanked({ slug, title, coverImage, tags }: TopSeries): Card {
   return {
     id: slug,
     title: clean(title),
     cover: imageUrl(coverImage),
-    rank: `#${id}`,
     genres: genreNames(tags),
   };
 }
@@ -149,9 +148,14 @@ function toUpdated(updates: readonly ChapterUpdate[]): Card[] {
   return [...cards.values()];
 }
 
+const TOP = "transformedTopSeries";
+
+/** The lists that between them have the titles in Most Popular, with their type and rating. */
+const FULLER = ["monthlyPosts", "weeklyPosts", "todayPosts", "latestMangaPosts"];
+
 /** The lists whose entries are not titles as every other list has them. */
 const READERS: Record<string, (entries: never[]) => Card[]> = {
-  transformedTopSeries: (entries: TopSeries[]) => entries.map(toRanked),
+  [TOP]: (entries: TopSeries[]) => entries.map(toRanked),
   publishedCollections: (entries: Collection[]) => entries.map(toCollection),
   chapterUpdates: toUpdated,
 };
@@ -207,7 +211,15 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
       if (!("data" in from)) continue;
       const entries = listed(payload, from.data);
       const read = READERS[from.data];
-      const cards = read ? read(entries as never[]) : this.cards(entries as Post[]);
+      let cards = read ? read(entries as never[]) : this.cards(entries as Post[]);
+      if (from.data === TOP) {
+        const known = new Map(
+          FULLER.flatMap((name) => this.cards(listed(payload, name) as Post[]))
+            .reverse()
+            .map((card) => [card.id, card]),
+        );
+        cards = cards.map((card) => ({ ...known.get(card.id), ...card }));
+      }
       const drawn = cards.filter((card) => card.id && card.title && card.cover);
       if (drawn.length > 0) rows.set(id, drawn);
     }
@@ -225,7 +237,7 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
   }
 
   protected async readRow({ from }: IkenSection): Promise<Card[]> {
-    return "feed" in from ? (await this.feed(from.feed, 1)).cards : [];
+    return "list" in from ? (await this.list(from.list, 1)).cards : [];
   }
 
   private async listing(
@@ -239,8 +251,8 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
     return { cards: this.cards(posts), isLastPage: page * PAGE_SIZE >= totalCount };
   }
 
-  private feed({ tag, isNovel: novels }: Feed, page: number): Promise<Listing> {
-    return this.listing("/posts", page, { tag, isNovel: novels });
+  private list({ path, ...parameters }: ListQuery, page: number): Promise<Listing> {
+    return this.listing(path, page, parameters);
   }
 
   private async collection(slug: string): Promise<Listing> {
@@ -252,8 +264,8 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
 
   protected more(listId: string, page: number): Promise<Listing> | undefined {
     if (listId.startsWith(COLLECTION)) return this.collection(listId.slice(COLLECTION.length));
-    const feed = sectionById(this.rows, listId)?.more;
-    return feed && this.feed(feed, page);
+    const list = sectionById(this.rows, listId)?.more;
+    return list && this.list(list, page);
   }
 
   protected find(request: SearchRequest, page: number): Promise<Listing> {

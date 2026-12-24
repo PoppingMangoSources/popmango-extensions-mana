@@ -22,14 +22,19 @@ import {
   titleCase,
   withQuery,
 } from "../common/index.ts";
-import type { ChapterRow, Listing } from "../common/series.ts";
+import { asHero } from "../common/series-source.ts";
+import type { Card, ChapterRow, Listing } from "../common/series.ts";
 import { ReadNovelFullClassicSource } from "../templates/readnovelfull/classic.ts";
-import { latest, listed, shelf } from "../templates/readnovelfull/model.ts";
+import { latest, listed, shelf, type NovelSection } from "../templates/readnovelfull/model.ts";
 
 const BASE_URL = "https://novelping.com";
 
 /** How long the site's genres and tags are kept. New ones are rare. */
 const OPTIONS_LIFETIME_MS = 24 * 60 * 60_000;
+
+const HOT = "hot";
+
+const FULL_COVERS = "https://images.novelping.com/novel/";
 
 /** More chapters than any title has. */
 const EVERY_LENGTH = 100_000;
@@ -82,7 +87,7 @@ const INITIALS: Record<string, string> = { "LGBT+": "LGBT+", LITRPG: "LitRPG" };
 const info = {
   id: "novelping",
   name: "NovelPing",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Web novels and light novels from novelping.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -113,7 +118,7 @@ export class Target extends ReadNovelFullClassicSource {
         folder: "/book/",
         related: "Readers Also Read",
         sections: [
-          shelf("hot", "Hot Novel", "sort/hot"),
+          asHero(shelf(HOT, "Hot Novel", "sort/hot")),
           listed("popular", "Most Popular", "sort/popular"),
           shelf("completed", "Novel Completed", "sort/complete"),
           latest("Latest Release", "sort/updates"),
@@ -121,6 +126,21 @@ export class Target extends ReadNovelFullClassicSource {
       },
       "https://images.novelping.com/novel_164_245/",
     );
+  }
+
+  /** The covers in every other row are too small for a carousel. */
+  protected override parseHome(
+    html: string,
+    sections: readonly NovelSection[],
+  ): Map<string, Card[]> {
+    const rows = super.parseHome(html, sections);
+    const hot = rows.get(HOT);
+    if (hot)
+      rows.set(
+        HOT,
+        hot.map((card) => ({ ...card, cover: `${FULL_COVERS}${card.id}.jpg` })),
+      );
+    return rows;
   }
 
   /** Search knows genres and tags by their names in capitals. */

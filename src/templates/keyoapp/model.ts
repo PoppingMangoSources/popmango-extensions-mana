@@ -2,7 +2,7 @@
 
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
-import type { SeriesSection } from "../../common/series-source.ts";
+import { asHero, type SeriesSection } from "../../common/series-source.ts";
 
 /** What sets one site apart from the others on the same software. */
 export type KeyoappSite = {
@@ -77,21 +77,12 @@ const v2Period = (kind: "trending" | "reviewed", chip: string, range: string): H
 /** The rows of the newer software. Not every site publishes novels or sells at a discount. */
 export function v2Sections({ novels = false } = {}): HomeSection[] {
   return [
-    styled(
-      SectionStyle.SimpleHeroPaged,
-      strip("featured", "Featured Series", { heading: "Featured Series" }),
-    ),
+    asHero(strip("featured", "Featured Series", { heading: "Featured Series" })),
     styled(SectionStyle.SimpleDoubleRow, v2Period("trending", "Today", "today")),
     v2Period("reviewed", "Month", "monthly"),
     latest(
       strip("latest", "Recently Updated", { selector: "article.ru-card" }, { sort: "latest" }),
     ),
-    v2Period("trending", "Week", "weekly"),
-    v2Period("trending", "Month", "monthly"),
-    v2Period("trending", "All", "all"),
-    v2Period("reviewed", "Today", "today"),
-    v2Period("reviewed", "Week", "weekly"),
-    v2Period("reviewed", "All", "all"),
     strip("editors", "Editor's Choice", { heading: "Editor's Choice" }),
     strip("added", "Newly Added Series", { selector: "#home-newly-added + #series-grid a.group" }),
     ...(novels
@@ -104,6 +95,12 @@ export function v2Sections({ novels = false } = {}): HomeSection[] {
           ),
         ]
       : []),
+    v2Period("trending", "Week", "weekly"),
+    v2Period("trending", "Month", "monthly"),
+    v2Period("trending", "All", "all"),
+    v2Period("reviewed", "Today", "today"),
+    v2Period("reviewed", "Week", "weekly"),
+    v2Period("reviewed", "All", "all"),
     strip("discounted", "Discounted Series", { heading: "Discounted Series" }),
   ];
 }
@@ -124,24 +121,18 @@ export function livewireSections({
   tabs: readonly (keyof typeof LIVEWIRE_TABS)[];
   trendingFree?: boolean;
 }): HomeSection[] {
-  const best = (chip: string) =>
-    strip(`best-${chip.toLowerCase()}`, `The Best • ${chip}`, {
+  const best = (chip: string): HomeSection => ({
+    ...strip(`best-${chip.toLowerCase()}`, `The Best • ${chip}`, {
       selector: `[x-show="activeTab === '${chip.toLowerCase()}'"]`,
-    });
+    }),
+    ranked: true,
+  });
+  const popular = strip("popular", "Popular", { heading: "Popular" }, { sort: "popular" });
   return [
-    styled(
-      SectionStyle.SimpleHeroPaged,
-      strip("featured", "Featured", { selector: "section[data-home-section=slider]" }),
-    ),
-    styled(
-      SectionStyle.SimpleDoubleRow,
-      strip("popular", "Popular", { heading: "Popular" }, { sort: "popular" }),
-    ),
-    best("Today"),
+    asHero(strip("featured", "Featured", { selector: "section[data-home-section=slider]" })),
+    { ...styled(SectionStyle.SimpleDoubleRow, popular), ranked: true },
+    trendingFree ? strip("trending", "Trending Free", { heading: "Trending free" }) : best("Today"),
     latest(strip("latest", "Latest Chapters", { selector: ".latest-poster" }, { sort: "latest" })),
-    best("Weekly"),
-    best("Monthly"),
-    ...(trendingFree ? [strip("trending", "Trending Free", { heading: "Trending free" })] : []),
     ...tabs.map((tab) =>
       strip(
         `latest-${tab.replace("_", "-")}`,
@@ -150,6 +141,9 @@ export function livewireSections({
         tab === "complete" ? { status: "completed", sort: "latest" } : undefined,
       ),
     ),
+    ...(trendingFree ? [best("Today")] : []),
+    best("Weekly"),
+    best("Monthly"),
   ];
 }
 
@@ -161,7 +155,10 @@ const CLASSIC_ROWS = {
   "Completed Series": SectionStyle.SimpleSingleRow,
 } as const;
 
-/** The rows of the older software, by the headings the site has. */
+/**
+ * The rows of the older software, by the headings the site has. Where a site has no slider of
+ * its own, what is trending there is shown as one.
+ */
 export function classicSections({
   featured = false,
   headings,
@@ -172,8 +169,7 @@ export function classicSections({
   return [
     ...(featured
       ? [
-          styled(
-            SectionStyle.SimpleHeroPaged,
+          asHero(
             strip("featured", "Featured", {
               selector: "a.splide__slide[href*='/series/']:not(.splide__slide--clone)",
             }),
@@ -182,7 +178,7 @@ export function classicSections({
       : []),
     ...headings.map((heading) =>
       styled(
-        CLASSIC_ROWS[heading],
+        heading === "Trending" && !featured ? SectionStyle.SimpleHeroPaged : CLASSIC_ROWS[heading],
         strip(
           heading.toLowerCase().replace(/ .*/, ""),
           heading,

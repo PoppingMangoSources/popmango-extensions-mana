@@ -10,10 +10,10 @@ const BASE_URL = "https://kaizenscan.com";
 const info = {
   id: "kaizenscan",
   name: "KaizenScan",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from kaizenscan.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "KaizenScan.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

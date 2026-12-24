@@ -150,8 +150,6 @@ function latestChapters($: CheerioAPI, card: Cheerio<AnyNode>, into: Card): void
   if (badge) into.chapterCount = badge;
 
   for (const node of card.find("a.chapter-item").toArray()) {
-    if (into.chapters.length >= LATEST_CHAPTERS_SHOWN) break;
-
     const row = $(node);
     const href = row.attr("href") ?? "";
     const locked = isLockedRow($, row, href);
@@ -327,17 +325,22 @@ function buildSubtitle(card: Card, sectionId: string): string {
  * The rows a vertical list draws beneath a title — the site's own recent releases, each
  * against the time it landed, with a padlock on the ones it has held back.
  */
-function buildInfoRows(card: Card): Pair[] {
-  return card.chapters.map((chapter) => ({
+function buildInfoRows({ chapters }: Card, hideLocked: boolean): Pair[] {
+  const shown = hideLocked ? chapters.filter((chapter) => !chapter.locked) : chapters;
+  const newest = chapters[0]?.uploaded;
+  // With every chapter it lists locked, a title stays in the row and says when it moved.
+  // Leaving it out would empty the row whenever the newest releases are all paid ones.
+  if (shown.length === 0 && newest) return [{ key: "Updated", value: relativeTime(newest) }];
+  return shown.slice(0, LATEST_CHAPTERS_SHOWN).map((chapter) => ({
     key: chapter.locked ? `${LOCK_MARK} ${chapter.label}` : chapter.label,
     value: chapter.uploaded ? relativeTime(chapter.uploaded) : "",
   }));
 }
 
-export function toHighlight(card: Card, sectionId: string): Highlight {
+export function toHighlight(card: Card, sectionId: string, hideLocked = false): Highlight {
   const releases = sectionId === SectionID.Latest || sectionId === SectionID.NovelLatest;
   const subtitle = buildSubtitle(card, sectionId);
-  const info = releases ? buildInfoRows(card) : [];
+  const info = releases ? buildInfoRows(card, hideLocked) : [];
   // The hero draws its artwork full-bleed under the blurb; a pill there covers the art.
   const badge = releases || sectionId === SectionID.Hot ? undefined : toBadge(buildBadge(card));
 

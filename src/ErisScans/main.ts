@@ -10,10 +10,10 @@ const BASE_URL = "https://erisscans.com";
 const info = {
   id: "erisscans",
   name: "ErisScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from erisscans.com.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "ErisScans.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

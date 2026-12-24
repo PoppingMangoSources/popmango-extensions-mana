@@ -10,10 +10,10 @@ const BASE_URL = "https://toontop.io";
 const info = {
   id: "toontop",
   name: "ToonTop",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Webtoons from toontop.io.",
   website: BASE_URL,
-  rating: CatalogRating.MIXED,
+  rating: CatalogRating.EXPLICIT,
   supportedLanguages: [DefinedLanguages.ENGLISH],
   thumbnail: "ToonTop.png",
   developers: [{ name: "PoppingMango", github: "https://github.com/PoppingMangoSources" }],

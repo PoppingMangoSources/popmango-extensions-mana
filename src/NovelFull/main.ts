@@ -94,7 +94,7 @@ const GENRES: Option[] = [
 const info = {
   id: "novelfull",
   name: "NovelFull",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Web novels and light novels from novelfull.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
