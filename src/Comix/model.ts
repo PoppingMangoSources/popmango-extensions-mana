@@ -135,32 +135,6 @@ export const FORMAT_OPTIONS = numbered({
   "Web Comic": 93171,
 });
 
-/**
- * Loli and Shota, as themes and as tags. Listed and hidden like any other term, but never
- * asked for together with Erotica or Pornographic.
- */
-export const MINOR_TERMS = [
-  // The themes, then the tags.
-  "42",
-  "58",
-  "101462",
-  "113446",
-  "102407",
-  "105051",
-  "102568",
-  "104264",
-  "107660",
-  "101600",
-  "100753",
-  "113898",
-  "102228",
-  "102229",
-  "103278",
-  "108794",
-];
-
-export const ADULT_RATINGS = ["erotica", "pornographic"];
-
 export const DEMOGRAPHIC_OPTIONS = numbered({ Josei: 3, Seinen: 4, Shoujo: 1, Shounen: 2 });
 
 export const MODE_OPTIONS: Option[] = [

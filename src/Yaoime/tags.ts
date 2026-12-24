@@ -18,16 +18,6 @@ export const TAG_GROUPS: Option[] = [
   { id: "other", title: "Other" },
 ];
 
-/**
- * Listed and hidden like any other tag, but never asked for together with Erotica or
- * Pornographic. The site takes tag names in lower case.
- */
-export const MINOR_TAGS = ["shota", "shotacon", "loli", "lolicon", "underage"];
-
-export const ADULT_RATINGS = ["erotica", "pornographic"];
-
-const MINOR = /\b(shota\w*|loli\w*|underage\w*)\b/;
-
 /** Tags the site files by hand, ahead of its rules. */
 const NAMED: [group: string, names: string][] = [
   [
@@ -164,8 +154,6 @@ const plain = (name: string) => clean(name).toLowerCase().normalize("NFD").repla
 const GROUP_OF = new Map(
   NAMED.flatMap(([group, names]) => names.split("|").map((name) => [name, group] as const)),
 );
-
-export const isMinorTag = (tag: string): boolean => MINOR.test(plain(tag));
 
 /** The group the site's panel files a tag under. */
 export function tagGroup(tag: string): string {

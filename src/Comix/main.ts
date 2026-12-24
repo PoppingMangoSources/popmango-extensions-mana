@@ -64,14 +64,14 @@ import {
   type RequestMode,
 } from "./model.ts";
 import { hidFromUrl, parseContent, parsePages, parseTile, parseTiles } from "./parsers.ts";
-import { buildForm, guarded, readSearch, shownBy } from "./search.ts";
+import { buildForm, readSearch, shownBy } from "./search.ts";
 import { buildSettingsSections } from "./settings.ts";
 import type { SiteParams } from "./signing.ts";
 
 const info: SourceInfo = {
   id: "comix",
   name: "Comix",
-  version: "1.0.4",
+  version: "1.0.5",
   description: "Manga, manhwa and manhua in English from comix.li.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -224,8 +224,7 @@ class ComixSource
     const types = kinds ? settings.types.filter((type) => kinds.includes(type)) : settings.types;
     if (settings.ratings.length === 0 || types.length === 0) return NOTHING;
 
-    const params = guarded({ ...section.params, ...shownBy({ ...settings, types }) });
-    if (!params) return NOTHING;
+    const params = { ...section.params, ...shownBy({ ...settings, types }) };
     if (section.path === "/manga/top") {
       if (page > 1) return NOTHING;
       const items = await this.api.ranking(params, limit);

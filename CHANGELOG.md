@@ -97,7 +97,13 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.4)
+## Comix (current: v1.0.5)
+
+### Fixed
+
+- Selecting Erotica or Pornographic no longer hides extra tags or genres. Searching by tag keeps your selected ratings.
+
+## Comix (v1.0.4)
 
 ### Fixed
 
@@ -1023,7 +1029,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.1)
+## Yaoime (current: v1.0.2)
+
+### Fixed
+
+- Selecting Erotica or Pornographic no longer hides extra tags or genres. Searching by tag keeps your selected ratings. You can now hide up to 40 tags and genres in total.
+
+## Yaoime (v1.0.1)
 
 ### Changed
 
