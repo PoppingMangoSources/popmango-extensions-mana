@@ -5,7 +5,15 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## ArtLapsa (current: v1.0.1)
+## ArtLapsa (current: v1.0.2)
+
+### Changed
+
+- Popular and The Best number their titles, and Trending Free sits above Latest Chapters.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## ArtLapsa (v1.0.1)
 
 ### Changed
 
@@ -19,7 +27,14 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AsmodeusScans (current: v1.0.1)
+## AsmodeusScans (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## AsmodeusScans (v1.0.1)
 
 ### Fixed
 
@@ -33,7 +48,14 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AthreaScans (current: v1.0.0)
+## AthreaScans (current: v1.0.1)
+
+### Changed
+
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## AthreaScans (v1.0.0)
 
 ### Added
 
@@ -42,7 +64,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## BunManga (current: v1.0.0)
+## BunManga (current: v1.0.1)
+
+### Changed
+
+- Top Daily numbers its titles.
+- Rated as an adult source, which is most of what the site has.
+
+## BunManga (v1.0.0)
 
 ### Added
 
@@ -51,7 +80,15 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Says so when the site has put a password on a chapter, as it does with its newest.
 
-## Cocomic (current: v1.0.0)
+## Cocomic (current: v1.0.1)
+
+### Changed
+
+- The home page opens with the site's Trending titles as a carousel.
+- Popular Manga numbers its titles, and the week's shows their ratings.
+- Rated as an adult source, which is most of what the site has.
+
+## Cocomic (v1.0.0)
 
 ### Added
 
@@ -60,7 +97,16 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## DesireScans (current: v1.0.0)
+## DesireScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with the site's own slides as a carousel.
+- Popular Today is a row of covers, and Editor's Pick sits below the latest updates.
+- Top 10 Comics shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## DesireScans (v1.0.0)
 
 ### Added
 
@@ -70,7 +116,16 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DivaScans (current: v1.0.0)
+## DivaScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with the site's Featured band as a carousel.
+- Popular Today is a row of covers.
+- Top 10 In All shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## DivaScans (v1.0.0)
 
 ### Added
 
@@ -80,7 +135,16 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DrakeScans (current: v1.0.0)
+## DrakeScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with the site's own slides as a carousel.
+- Popular Today is a row of covers.
+- Top 10 In All shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## DrakeScans (v1.0.0)
 
 ### Added
 
@@ -91,7 +155,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## Eggplants (current: v1.0.0)
+## Eggplants (current: v1.0.1)
+
+### Changed
+
+- Most Viewed Today numbers its titles.
+
+## Eggplants (v1.0.0)
 
 ### Added
 
@@ -99,7 +169,16 @@ counted up from `1.0.0`.
 - New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ElfToon (current: v1.0.0)
+## ElfToon (current: v1.0.1)
+
+### Changed
+
+- The home page opens with the site's own slides as a carousel.
+- Popular Today is a row of covers.
+- Top 10 Comics shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## ElfToon (v1.0.0)
 
 ### Added
 
@@ -108,7 +187,15 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## ErisScans (current: v1.0.1)
+## ErisScans (current: v1.0.2)
+
+### Changed
+
+- The home page opens with Trending as a carousel.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## ErisScans (v1.0.1)
 
 ### Changed
 
@@ -122,7 +209,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## EvaScans (current: v1.0.0)
+## EvaScans (current: v1.0.1)
+
+### Changed
+
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## EvaScans (v1.0.0)
 
 ### Added
 
@@ -131,7 +224,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## FreeWebNovel (current: v1.0.0)
+## FreeWebNovel (current: v1.0.1)
+
+### Changed
+
+- Rebuilt on the shared code's new home rows. Nothing about it looks or works differently.
+
+## FreeWebNovel (v1.0.0)
 
 ### Added
 
@@ -140,7 +239,14 @@ counted up from `1.0.0`.
 - Search by name, or by genre, status, language, content rating, last update, chapter count and rating, with the site's own sorts.
 - Related Novels under each title.
 
-## GenzToon (current: v1.0.1)
+## GenzToon (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## GenzToon (v1.0.1)
 
 ### Changed
 
@@ -154,7 +260,15 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## HiveScans (current: v1.0.0)
+## HiveScans (current: v1.0.1)
+
+### Changed
+
+- Most Popular shows each title's place, rating and type, and New Releases has the site's newest titles with a page of more.
+- Popular Today, Novels and Popular of the week are new on the home page.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## HiveScans (v1.0.0)
 
 ### Added
 
@@ -163,7 +277,15 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaizenScan (current: v1.0.1)
+## KaizenScan (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## KaizenScan (v1.0.1)
 
 ### Changed
 
@@ -177,7 +299,16 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaynScans (current: v1.0.0)
+## KaynScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Editor's Pick as a carousel.
+- Popular Today is a row of covers.
+- Top 10 In All shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## KaynScans (v1.0.0)
 
 ### Added
 
@@ -188,7 +319,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## KewnScans (current: v1.0.1)
+## KewnScans (current: v1.0.2)
+
+### Changed
+
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## KewnScans (v1.0.1)
 
 ### Changed
 
@@ -202,7 +339,15 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KingOfShojo (current: v1.0.0)
+## KingOfShojo (current: v1.0.1)
+
+### Changed
+
+- Popular Series of the week shows each title's place, rating, type and genres.
+- The month's and all-time lists number their titles.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## KingOfShojo (v1.0.0)
 
 ### Added
 
@@ -212,7 +357,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KitsuneDawn (current: v1.0.1)
+## KitsuneDawn (current: v1.0.2)
+
+### Changed
+
+- Popular and The Best number their titles, and the tabs of Latest Chapters follow it.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## KitsuneDawn (v1.0.1)
 
 ### Changed
 
@@ -226,7 +378,13 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KSGroupScans (current: v1.0.0)
+## KSGroupScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Popular Manga as a carousel.
+
+## KSGroupScans (v1.0.0)
 
 ### Added
 
@@ -234,7 +392,16 @@ counted up from `1.0.0`.
 - Popular Manga, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## LagoonScans (current: v1.0.0)
+## LagoonScans (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Popular Today as a carousel.
+- Popular of the week shows each title's place, rating, type and genres.
+- The month's and all-time lists number their titles.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## LagoonScans (v1.0.0)
 
 ### Added
 
@@ -244,7 +411,15 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## LunaToons (current: v1.0.1)
+## LunaToons (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## LunaToons (v1.0.1)
 
 ### Changed
 
@@ -258,7 +433,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MadaraScans (current: v1.0.0)
+## MadaraScans (current: v1.0.1)
+
+### Changed
+
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## MadaraScans (v1.0.0)
 
 ### Added
 
@@ -267,7 +448,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MangaK (current: v1.0.0)
+## MangaK (current: v1.0.1)
+
+### Changed
+
+- Top Day shows each title's place, rating, status and genres, and Top Week and Top Month number theirs.
+- Rated as an adult source, which is most of what the site has.
+
+## MangaK (v1.0.0)
 
 ### Added
 
@@ -276,7 +464,14 @@ counted up from `1.0.0`.
 - Search by type, status, content rating, genre, demographic, format, chapter count and author, with the site's own sorts.
 - You May Also Like under each title.
 
-## MangaManiacs (current: v1.0.0)
+## MangaManiacs (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Popular as a carousel.
+- Rated as an adult source, which is most of what the site has.
+
+## MangaManiacs (v1.0.0)
 
 ### Added
 
@@ -284,7 +479,13 @@ counted up from `1.0.0`.
 - Popular, Trending, Most Views, Latest and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## MangaOwl (current: v1.0.0)
+## MangaOwl (current: v1.0.1)
+
+### Changed
+
+- Rated as an adult source, which is most of what the site has.
+
+## MangaOwl (v1.0.0)
 
 ### Added
 
@@ -292,7 +493,13 @@ counted up from `1.0.0`.
 - Popular Now, Trending, Most Views and What's New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## MangaRead (current: v1.0.0)
+## MangaRead (current: v1.0.1)
+
+### Changed
+
+- Popular Manga numbers its titles.
+
+## MangaRead (v1.0.0)
 
 ### Added
 
@@ -300,7 +507,13 @@ counted up from `1.0.0`.
 - Featured, Popular Manga, Most Views, Latest Manga Updates and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ManhuaNext (current: v1.0.0)
+## ManhuaNext (current: v1.0.1)
+
+### Changed
+
+- Popular Series numbers its titles.
+
+## ManhuaNext (v1.0.0)
 
 ### Added
 
@@ -309,7 +522,15 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ManhwaX (current: v1.0.0)
+## ManhwaX (current: v1.0.1)
+
+### Changed
+
+- Popular of the week shows each title's place, rating, type and genres.
+- The month's and all-time lists number their titles.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## ManhwaX (v1.0.0)
 
 ### Added
 
@@ -319,7 +540,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MistScans (current: v1.0.1)
+## MistScans (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## MistScans (v1.0.1)
 
 ### Changed
 
@@ -333,7 +561,17 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NovelDex(Comics) (current: v1.0.0)
+## NovelDex(Comics) (current: v1.0.1)
+
+### Changed
+
+- A setting to hide adult titles on the home page, in search and among related titles.
+- The home page opens with the site's own slides as a carousel.
+- Popular Today is a row of covers.
+- Top 10 Comics shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## NovelDex(Comics) (v1.0.0)
 
 ### Added
 
@@ -343,7 +581,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## NovelFull (current: v1.0.0)
+## NovelFull (current: v1.0.1)
+
+### Changed
+
+- Rebuilt on the shared code's new home rows. Nothing about it looks or works differently.
+
+## NovelFull (v1.0.0)
 
 ### Added
 
@@ -351,7 +595,13 @@ counted up from `1.0.0`.
 - Featured, Hot Novel, Most Popular, Latest Release Novels, Latest Novels and Completed Novels on the home page.
 - Search by name or by genre, or browse any of the site's own lists.
 
-## NovelPing (current: v1.0.0)
+## NovelPing (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Hot Novel, in full-size covers, as a carousel.
+
+## NovelPing (v1.0.0)
 
 ### Added
 
@@ -360,7 +610,14 @@ counted up from `1.0.0`.
 - Search by genre and tag, each to include or leave out, status, language, author, chapter count and year, with the site's own sorts.
 - Readers Also Read under each title.
 
-## NyanuKafe (current: v1.0.1)
+## NyanuKafe (current: v1.0.2)
+
+### Changed
+
+- The home page opens with Trending as a carousel.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## NyanuKafe (v1.0.1)
 
 ### Changed
 
@@ -374,7 +631,15 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NyxScans (current: v1.0.0)
+## NyxScans (current: v1.0.1)
+
+### Changed
+
+- Most Popular shows each title's place, rating and type, and New Releases has the site's newest titles with a page of more.
+- Novels lists each title's latest chapters, and has a page of more.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## NyxScans (v1.0.0)
 
 ### Added
 
@@ -383,7 +648,15 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## OrionScans (current: v1.0.0)
+## OrionScans (current: v1.0.1)
+
+### Changed
+
+- Most Popular shows each title's place, rating and type, and New Releases has the site's newest titles with a page of more.
+- Popular of the week is new on the home page.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## OrionScans (v1.0.0)
 
 ### Added
 
@@ -392,7 +665,14 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RageScans (current: v1.0.0)
+## RageScans (current: v1.0.1)
+
+### Changed
+
+- The popular list shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## RageScans (v1.0.0)
 
 ### Added
 
@@ -402,7 +682,15 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RavenScans (current: v1.0.0)
+## RavenScans (current: v1.0.1)
+
+### Changed
+
+- The popular list shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated as an adult source, which is most of what the site has.
+
+## RavenScans (v1.0.0)
 
 ### Added
 
@@ -412,7 +700,15 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RitharScans (current: v1.0.1)
+## RitharScans (current: v1.0.2)
+
+### Changed
+
+- Popular and The Best number their titles, and the Free tab of Latest Chapters follows it.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated safe, as the site has no adult titles.
+
+## RitharScans (v1.0.1)
 
 ### Changed
 
@@ -426,7 +722,16 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SanaScans (current: v1.0.0)
+## SanaScans (current: v1.0.1)
+
+### Changed
+
+- Most Popular shows each title's place, rating and type, and New Releases has the site's newest titles with a page of more.
+- Novels lists each title's latest chapters, and has a page of more.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+- Rated safe, as the site has no adult titles.
+
+## SanaScans (v1.0.0)
 
 ### Added
 
@@ -435,7 +740,14 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ScytheScans (current: v1.0.0)
+## ScytheScans (current: v1.0.1)
+
+### Changed
+
+- Popular Series shows each title's place, rating, type and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## ScytheScans (v1.0.0)
 
 ### Added
 
@@ -444,7 +756,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SirenScans (current: v1.0.1)
+## SirenScans (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## SirenScans (v1.0.1)
 
 ### Fixed
 
@@ -458,7 +777,15 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SushiScan (current: v1.0.0)
+## SushiScan (current: v1.0.1)
+
+### Changed
+
+- The home page opens with Populaire Aujourd’hui as a carousel.
+- Tendances numbers its titles, and the week's shows their rating and genres.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## SushiScan (v1.0.0)
 
 ### Added
 
@@ -469,7 +796,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ThunderScans (current: v1.0.0)
+## ThunderScans (current: v1.0.1)
+
+### Changed
+
+- Latest Novels is new on the home page.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## ThunderScans (v1.0.0)
 
 ### Added
 
@@ -479,7 +813,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## TimelessToons (current: v1.0.1)
+## TimelessToons (current: v1.0.2)
+
+### Changed
+
+- The home page is in the site's order, with the longer periods of Trending Now and Most Reviewed Series below the latest updates.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## TimelessToons (v1.0.1)
 
 ### Changed
 
@@ -493,7 +834,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Toonily (current: v1.0.0)
+## Toonily (current: v1.0.1)
+
+### Changed
+
+- Rated as an adult source, which is most of what the site has.
+
+## Toonily (v1.0.0)
 
 ### Added
 
@@ -502,7 +849,14 @@ counted up from `1.0.0`.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 - Similar Manhwa under each title.
 
-## ToonTop (current: v1.0.0)
+## ToonTop (current: v1.0.1)
+
+### Changed
+
+- Top Today shows each title's place, status and genres, and Top Week and Top Month number theirs.
+- Rated as an adult source, which is most of what the site has.
+
+## ToonTop (v1.0.0)
 
 ### Added
 
@@ -512,7 +866,13 @@ counted up from `1.0.0`.
 - Search by type, status, content rating, genre, uncensored, raw, chapter count and author, with the site's own sorts.
 - You May Also Like under each title.
 
-## TritiniaScans (current: v1.0.0)
+## TritiniaScans (current: v1.0.1)
+
+### Changed
+
+- Rebuilt on the shared code's new home rows. Nothing about it looks or works differently.
+
+## TritiniaScans (v1.0.0)
 
 ### Added
 
@@ -520,7 +880,14 @@ counted up from `1.0.0`.
 - Popular Manga Updates, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## VioletScans (current: v1.0.0)
+## VioletScans (current: v1.0.1)
+
+### Changed
+
+- Latest Novels lists each title's latest chapters.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## VioletScans (v1.0.0)
 
 ### Added
 
@@ -530,7 +897,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## WritersScans (current: v1.0.1)
+## WritersScans (current: v1.0.2)
+
+### Changed
+
+- The home page opens with Trending as a carousel.
+- Locked chapters are hidden until you turn that off in settings. A title whose newest chapters are all locked now stays in its row instead of dropping out of it, which could empty the row.
+
+## WritersScans (v1.0.1)
 
 ### Changed
 
@@ -771,7 +1145,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## RokariComics (current: v1.2.5)
+## RokariComics (current: v1.2.6)
+
+### Fixed
+
+- Rated as having some adult titles, which the site files under Adult and Mature.
+
+## RokariComics (v1.2.5)
 
 ### Changed
 
@@ -1012,7 +1392,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ValirScans (current: v1.2.5)
+## ValirScans (current: v1.2.6)
+
+### Fixed
+
+- Hide Locked Chapters now covers the home page too. A title whose newest chapters are all locked stays in its row and says when it was updated.
+
+## ValirScans (v1.2.5)
 
 ### Fixed
 
@@ -2132,7 +2518,13 @@ counted up from `1.0.0`.
   for the same reason, and a novel chapter reached by a link says what it is instead of
   showing a blank reader.
 
-## RinkoComics (current: v1.2.5)
+## RinkoComics (current: v1.2.6)
+
+### Fixed
+
+- Hide Locked Chapters now covers the home page too. A title whose newest chapters are all locked stays in its row and says when it was updated.
+
+## RinkoComics (v1.2.5)
 
 ### Fixed
 
@@ -3776,7 +4168,14 @@ Manga, manhwa and doujinshi from mangago.me:
 - The AES-decrypted, tile-descrambled reader, including the mirror hosts.
 - A rating policy from the app is applied through the site's own genre exclusions, so pages
   stay whole.
-## ZazaManga (current: v1.0.0)
+## ZazaManga (current: v1.0.1)
+
+### Changed
+
+- Top Day numbers its titles.
+- Rated as an adult source, which is most of what the site has.
+
+## ZazaManga (v1.0.0)
 
 ### Added
 
@@ -3784,7 +4183,14 @@ Manga, manhwa and doujinshi from mangago.me:
 - New Volumes, Top Day, Trending, Latest Manga Releases, Most Views and New on the home page.
 - Search by name or by genre, with the site's own sorts.
 
-## ZinManga (current: v1.0.0)
+## ZinManga (current: v1.0.1)
+
+### Changed
+
+- Top Day numbers its titles.
+- Rated as an adult source, which is most of what the site has.
+
+## ZinManga (v1.0.0)
 
 ### Added
 
