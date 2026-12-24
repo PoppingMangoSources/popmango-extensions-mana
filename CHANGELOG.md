@@ -974,6 +974,16 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
+## Yaoime (current: v1.0.0)
+
+### Added
+
+- Boys' love manga, manhwa, manhua and doujinshi from yaoi.me, in the languages you choose.
+- The site's home rows, from Popular Updates and Latest Releases to Hidden Gems and Binge-Worthy.
+- Search with the site's own sorts and filters: genres, tags by group, type, status, rating, year, chapters and authors.
+- Settings for content rating, types, title language, excluded genres and tags, official chapters, duplicate chapters and home sections.
+- Title pages with staff, genres and tags, and each upload's own source named in the chapter list.
+
 ## OniSaga (current: v1.0.4)
 
 ### Fixed
