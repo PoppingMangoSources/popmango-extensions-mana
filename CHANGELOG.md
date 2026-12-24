@@ -97,7 +97,13 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.3)
+## Comix (current: v1.0.4)
+
+### Fixed
+
+- Passing Comix's check works again. Since 1.0.2 the requests after it were still sent the way that had just been refused, so the check came straight back.
+
+## Comix (v1.0.3)
 
 ### Changed
 

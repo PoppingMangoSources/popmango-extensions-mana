@@ -47,6 +47,17 @@ export class KeptPage {
     return drawn;
   }
 
+  /** Closes the page after whatever is running in it; the next action opens a new one. */
+  close(): Promise<void> {
+    const closed = this.turn.then(async () => {
+      const { opened } = this;
+      this.opened = undefined;
+      await opened?.then((page) => page.close()).catch(() => undefined);
+    });
+    this.turn = closed;
+    return closed;
+  }
+
   private async open(): Promise<Page> {
     const page = await WebViewPage.create({ timeout: 60 });
     await page.goto(this.url, { waitUntil: "domcontentloaded" });

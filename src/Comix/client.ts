@@ -232,7 +232,11 @@ export class ComixApi {
 
       const { status, text } = answer;
       if (text.includes("captcha_required")) {
-        // The site's own check, which its reader's page also stops at. The person passes it there.
+        // The site's own check, which its reader's page also stops at. The person passes it there,
+        // and the pass lands in the app's cookies: the retry has to go out as the app's own
+        // request, and a page opened before the pass is not asked again.
+        this.pageUntil = 0;
+        await this.pages.get(this.base)?.close();
         throw new CloudflareError(`${this.base}/@waf/challenge?return=%2F`);
       }
       if (attempt === 2 || !/key_retired|invalid_token|missing_token/.test(text)) {
