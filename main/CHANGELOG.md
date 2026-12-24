@@ -1234,7 +1234,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## MangaUpdates (current: v1.2.3)
+## MangaUpdates (current: v1.2.4)
+
+### Fixed
+
+- Discover no longer excludes Adult, Hentai, Smut or Ecchi when Mana allows their ratings.
+
+## MangaUpdates (v1.2.3)
 
 ### Changed
 
@@ -1344,7 +1350,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## Toonkotsu (current: v1.3.7)
+## Toonkotsu (current: v1.3.8)
+
+### Fixed
+
+- Content ratings no longer hide detailed tags in search, settings or title details. The spoiler setting still applies to title details.
+
+## Toonkotsu (v1.3.7)
 
 ### Changed
 
