@@ -71,6 +71,8 @@ export type ChapterRow = {
   date: Date | undefined;
   locked: boolean;
   thumbnail?: string;
+  /** Who put the chapter up, where a title has them from several groups. */
+  group?: string;
 };
 
 export type Details = {
@@ -374,6 +376,7 @@ export function toChapters(
       language,
       webUrl: webUrl(row.id),
       ...(row.thumbnail ? { thumbnail: row.thumbnail } : {}),
+      ...(row.group ? { provider: { id: row.group, name: row.group } } : {}),
     }))
     .reverse();
 }

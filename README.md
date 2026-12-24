@@ -45,7 +45,7 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**66 sources available for Mana.**
+**70 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
@@ -54,6 +54,7 @@ becomes available to install.
 | <img src="media/sources/athreascans.png" width="22" align="top"/> **AthreaScans** | [athreascans.com](https://athreascans.com) | 18+ | v1.0.1 |
 | <img src="media/sources/bunmanga.png" width="22" align="top"/> **BunManga** | [bunmanga.com](https://bunmanga.com) | 18+ | v1.0.1 |
 | <img src="media/sources/cocomic.png" width="22" align="top"/> **Cocomic** | [cocomic.co](https://cocomic.co) | 18+ | v1.0.1 |
+| <img src="media/sources/dankefurslesen.png" width="22" align="top"/> **DankeFursLesen** | [danke.moe](https://danke.moe) | Mixed | v1.0.0 |
 | <img src="media/sources/desirescans.png" width="22" align="top"/> **DesireScans** | [desirescans.com](https://desirescans.com) | 18+ | v1.0.1 |
 | <img src="media/sources/divascans.png" width="22" align="top"/> **DivaScans** | [divascans.org](https://divascans.org) | 18+ | v1.0.1 |
 | <img src="media/sources/drakescans.png" width="22" align="top"/> **DrakeScans** | [drakecomic.net](https://drakecomic.net) | Mixed | v1.0.1 |
@@ -61,9 +62,11 @@ becomes available to install.
 | <img src="media/sources/elftoon.png" width="22" align="top"/> **ElfToon** | [elftoon.net](https://elftoon.net) | Mixed | v1.0.1 |
 | <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | 18+ | v1.0.2 |
 | <img src="media/sources/evascans.png" width="22" align="top"/> **EvaScans** | [evascans.net](https://evascans.net) | Mixed | v1.0.1 |
+| <img src="media/sources/ezmanga.png" width="22" align="top"/> **EzManga** | [ezmanga.org](https://ezmanga.org) | Mixed | v1.0.0 |
 | <img src="media/sources/flamecomics.png" width="22" align="top"/> **FlameComics** | [flamecomics.xyz](https://flamecomics.xyz) | Safe | v1.2.4 |
 | <img src="media/sources/freewebnovel.png" width="22" align="top"/> **FreeWebNovel** | [freewebnovel.com](https://freewebnovel.com) | Mixed | v1.0.1 |
 | <img src="media/sources/genztoon.png" width="22" align="top"/> **GenzToon** | [genztoons.net](https://genztoons.net) | Mixed | v1.0.2 |
+| <img src="media/sources/guya.png" width="22" align="top"/> **Guya** | [guya.cubari.moe](https://guya.cubari.moe) | Safe | v1.0.0 |
 | <img src="media/sources/hivescans.png" width="22" align="top"/> **HiveScans** | [hivetoons.org](https://hivetoons.org) | Mixed | v1.0.1 |
 | <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | 18+ | v1.0.2 |
 | <img src="media/sources/kaynscans.png" width="22" align="top"/> **KaynScans** | [kaynscans.com](https://kaynscans.com) | Mixed | v1.0.1 |
@@ -97,6 +100,7 @@ becomes available to install.
 | <img src="media/sources/rinkocomics.png" width="22" align="top"/> **RinkoComics** | [rinkocomics.com](https://rinkocomics.com) | Safe | v1.2.6 |
 | <img src="media/sources/ritharscans.png" width="22" align="top"/> **RitharScans** | [ritharscans.com](https://ritharscans.com) | Safe | v1.0.2 |
 | <img src="media/sources/rokaricomics.png" width="22" align="top"/> **RokariComics** | [rokaricomics.com](https://rokaricomics.com) | Mixed | v1.2.6 |
+| <img src="media/sources/roliascan.png" width="22" align="top"/> **RoliaScan** | [roliascan.com](https://roliascan.com) | Mixed | v1.0.0 |
 | <img src="media/sources/sanascans.png" width="22" align="top"/> **SanaScans** | [sanascans.com](https://sanascans.com) | Safe | v1.0.1 |
 | <img src="media/sources/scythescans.png" width="22" align="top"/> **ScytheScans** | [scythescans.com](https://scythescans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/sirenscans.png" width="22" align="top"/> **SirenScans** | [sirenscans.net](https://sirenscans.net) | Mixed | v1.0.2 |

@@ -242,16 +242,18 @@ const PROBED = fs
   .readdirSync(new URL("../dist/sources/", import.meta.url))
   .filter((entry) => entry.endsWith(".mana") && !NOT_CLOUDFLARE.has(entry))
   .map((entry) => entry.slice(0, -".mana".length));
+/** Templates for sites whose front page has no rows in it, so their sources probe it instead. */
+const EMPTY_FRONT_PAGES = ["guya", "mangataro"];
 /** Fill rows from the site's home page as well, on every open. */
 const READS_HOME = new Set([
   "FlameComics",
   "OniSaga",
   "Webnex",
-  ...PROBED.filter((name) =>
-    fs
-      .readFileSync(new URL(`../src/${name}/main.ts`, import.meta.url), "utf8")
-      .includes('from "../templates/'),
-  ),
+  ...PROBED.filter((name) => {
+    const source = fs.readFileSync(new URL(`../src/${name}/main.ts`, import.meta.url), "utf8");
+    const template = /from "\.\.\/templates\/([^/"]+)\//.exec(source)?.[1];
+    return template !== undefined && !EMPTY_FRONT_PAGES.includes(template);
+  }),
 ]);
 /** That read meets a challenge itself, so they probe only when no row makes it. */
 const PROBES_ALONE = READS_HOME;
