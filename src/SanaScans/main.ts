@@ -10,7 +10,7 @@ const BASE_URL = "https://sanascans.com";
 const info = {
   id: "sanascans",
   name: "SanaScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics and novels from sanascans.com.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -29,8 +29,8 @@ export class Target extends IkenSource {
   constructor() {
     super(info, config, [
       ROWS.featured,
-      ROWS.today,
       ROWS.popular,
+      ROWS.today,
       ROWS.latest,
       ROWS.new,
       ROWS.novels,

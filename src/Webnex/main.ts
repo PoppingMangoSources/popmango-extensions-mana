@@ -5,6 +5,7 @@ import {
   CloudflareError,
   ContentRating,
   DefinedLanguages,
+  SectionStyle,
   type Chapter,
   type ChapterData,
   type ChapterSource,
@@ -42,6 +43,7 @@ import {
   toPageSections,
   type QueryParams,
 } from "../common/index.ts";
+import { toHighlight } from "../common/series.ts";
 import { parseChapterPage, toChapters, type GroupRules } from "./chapters.ts";
 import { WebnexApi } from "./client.ts";
 import {
@@ -51,14 +53,12 @@ import {
   PREFERENCE_DEFAULTS,
   PreferenceID,
   RATING_OPTIONS,
-  SHELF_PREFIX,
   SORT_OPTIONS,
-  SectionID,
   TYPE_OPTIONS,
   sectionPreferenceKey,
+  titleUrl,
   type Catalogue,
   type HomeSection,
-  type TileStyle,
 } from "./model.ts";
 import {
   chapterIdFrom,
@@ -67,9 +67,7 @@ import {
   parseHome,
   parseListing,
   parseReader,
-  shelfHighlight,
   titleIdFrom,
-  toHighlight,
 } from "./parsers.ts";
 import { buildForm, readSearch } from "./search.ts";
 import { buildSettingsSections } from "./settings.ts";
@@ -77,7 +75,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.7",
+  version: "1.0.8",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -192,7 +190,7 @@ class WebnexSource
       return { items: rows.get(section.id)?.items ?? [] };
     }
     if (!section.browse) return { items: [] };
-    const { results } = await this.browse(catalogue, section.browse(), 1, section.tile);
+    const { results } = await this.browse(catalogue, section.browse(), 1, section.style);
     return { items: results };
   }
 
@@ -200,11 +198,11 @@ class WebnexSource
     catalogue: Catalogue,
     params: QueryParams,
     page: number,
-    tile: TileStyle = "simple",
+    style = SectionStyle.Grid,
   ): Promise<PagedSearchResult> {
     const { cards, isLastPage } = parseListing(await this.api.browse(catalogue, params, page));
     return {
-      results: cards.map((card) => toHighlight(card, tile)),
+      results: cards.map((card) => toHighlight(card, style, titleUrl(card.id))),
       isLastPage,
     };
   }
@@ -214,18 +212,6 @@ class WebnexSource
     const listId = request.listId ?? "";
     const catalogue = await this.catalogue(request.context);
 
-    if (listId === SectionID.Shelves) {
-      const { shelves, isLastPage } = parseListing(await this.api.shelves(catalogue, "", page));
-      return { results: shelves.map(shelfHighlight), isLastPage };
-    }
-    if (listId.startsWith(SHELF_PREFIX)) {
-      const slug = listId.slice(SHELF_PREFIX.length);
-      const { cards, isLastPage } = parseListing(await this.api.shelves(catalogue, slug, page));
-      return {
-        results: cards.map((card) => toHighlight(card, "simple")),
-        isLastPage,
-      };
-    }
     const list = sectionById(HOME_SECTIONS, listId)?.browse;
     if (list) return this.browse(catalogue, list(), page);
 

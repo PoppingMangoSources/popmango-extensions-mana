@@ -11,6 +11,7 @@ import {
   SearchPicker,
   type BasicURL,
   type BooleanState,
+  SectionStyle,
   type Chapter,
   type ChapterData,
   type ChapterSource,
@@ -70,7 +71,6 @@ import {
   ORIGIN_OPTIONS,
   PREFERENCE_DEFAULTS,
   PreferenceID,
-  SECTION_SUBTITLES,
   SESSION_COOKIE,
   SORT_OPTIONS,
   STATUS_OPTIONS,
@@ -104,7 +104,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "valirscans",
   name: "ValirScans",
-  version: "1.2.6",
+  version: "1.2.7",
   description: "Comics and novels from valirscans.org.",
   website: BASE_URL,
   // The catalogue runs from all-ages to adult, and the site grades each title itself.
@@ -252,7 +252,7 @@ class ValirScansSource
     const { genres, tags } = await this.filterTaxonomy();
 
     const fields: SearchListItem[] = [
-      // The site browses its comics and its novels apart, so a search reads one of them.
+      // Left alone, a search reads both.
       SearchPicker({ id: FilterID.Mode, title: "Comics or Novels", options: MODE_OPTIONS }),
       // The site's own filter panel includes and excludes each facet, so each field here
       // does too. Genres and tags come off the site and are long, which takes a sheet —
@@ -337,11 +337,15 @@ class ValirScansSource
     if (!sectionById(DISCOVER_SECTIONS, sectionID)) return { items: [] };
 
     const allowed = link.context?.allowedContentRatings;
-    const style = SECTION_SUBTITLES[sectionID] ?? "stats";
+    const style = sectionById(DISCOVER_SECTIONS, sectionID)?.style ?? SectionStyle.Grid;
 
     if (sectionID === SectionID.NewSeries || sectionID === SectionID.Featured) {
       const { results } = await this.browse(
-        { page: 1, sort: sectionID === SectionID.Featured ? SortID.Rating : SortID.Newest },
+        {
+          mode: "comics",
+          page: 1,
+          sort: sectionID === SectionID.Featured ? SortID.Rating : SortID.Newest,
+        },
         allowed,
       );
       return { items: results };
@@ -359,7 +363,11 @@ class ValirScansSource
       [SectionID.EditorsPicks]: home.editorsPicks,
     };
 
-    const series = permitted(rows[sectionID] ?? [], allowed, sectionID === SectionID.LatestNovels);
+    const series = permitted(
+      rows[sectionID] ?? [],
+      allowed,
+      sectionID === SectionID.LatestNovels ? "novels" : "comics",
+    );
     return {
       // Only a ranked row numbers its tiles, and it is the site's own order that ranks
       // them — the cards arrive one per rank rather than carrying a rank of their own.
@@ -376,10 +384,13 @@ class ValirScansSource
     query: BrowseQuery,
     allowed: readonly ContentRating[] | undefined,
   ): Promise<PagedSearchResult> {
-    const { series, hasMore } = parseBrowse(await this.api.fetchBrowse(query));
+    const [{ series, hasMore }, hideLocked] = await Promise.all([
+      this.api.fetchBrowse(query).then(parseBrowse),
+      this.preferences.flag(PreferenceID.HideLockedChapters),
+    ]);
     return {
-      results: permitted(series, allowed, query.mode === "novels").map((entry) =>
-        toHighlight(entry, "stats"),
+      results: permitted(series, allowed, query.mode).map((entry) =>
+        toHighlight(entry, SectionStyle.Grid, { hideLocked }),
       ),
       // The site's own count decides where the list ends, so a page that lost a row to
       // the rating policy still runs on to the end rather than stopping short.
@@ -419,6 +430,7 @@ class ValirScansSource
     if (request.listId === SectionID.NewSeries || request.listId === SectionID.Featured) {
       return this.browse(
         {
+          mode: "comics",
           page: pageOf(request),
           sort: request.listId === SectionID.Featured ? SortID.Rating : SortID.Newest,
         },
@@ -434,9 +446,11 @@ class ValirScansSource
     if (min && max && Number(min) > Number(max))
       throw new Error("The chapter minimum must not exceed the maximum.");
 
+    const mode = filters.option(FilterID.Mode);
+
     return this.browse(
       {
-        mode: filters.option(FilterID.Mode) === "novels" ? "novels" : "comics",
+        ...(mode === "comics" || mode === "novels" ? { mode } : {}),
         page: pageOf(request),
         ...(query ? { search: query } : {}),
         sort: resolveSortId(SORT_OPTIONS, request, SortID.Updated),

@@ -10,7 +10,7 @@ const BASE_URL = "https://ravenscans.org";
 const info = {
   id: "ravenscans",
   name: "RavenScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from ravenscans.org.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -31,8 +31,8 @@ export class Target extends ThemesiaSource {
       directory: "manga",
       sections: [
         ROWS.featured,
-        ROWS.today,
         ROWS.charts.weekly,
+        ROWS.today,
         ROWS.newest,
         ROWS.recommendation,
         ROWS.charts.monthly,

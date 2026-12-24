@@ -2,6 +2,7 @@
 
 import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
 
+import { asHero } from "../common/series-source.ts";
 import { ThemesiaSource } from "../templates/mangathemesia/base.ts";
 import { ROWS } from "../templates/mangathemesia/model.ts";
 
@@ -10,7 +11,7 @@ const BASE_URL = "https://madarascans.net";
 const info = {
   id: "madarascans",
   name: "MadaraScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from madarascans.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -30,12 +31,11 @@ export class Target extends ThemesiaSource {
     super(info, config, {
       directory: "series",
       sections: [
-        ROWS.featured,
-        ROWS.today,
+        asHero(ROWS.today),
         ROWS.new,
         ROWS.latestComics,
         ROWS.latestManga,
-        ROWS.collections,
+        ROWS.banners,
         ROWS.picks,
         ROWS.completed,
       ],

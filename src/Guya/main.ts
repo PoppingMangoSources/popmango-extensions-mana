@@ -10,7 +10,7 @@ const BASE_URL = "https://guya.cubari.moe";
 const info = {
   id: "guya",
   name: "Guya",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Kaguya-sama, Oshi no Ko and more by Aka Akasaka, from guya.cubari.moe.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,

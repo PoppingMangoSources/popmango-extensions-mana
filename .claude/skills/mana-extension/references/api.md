@@ -469,9 +469,9 @@ a novel's `text` and every `document` are in `platform.md`. Prefer `url`: `raw` 
 whole image in memory as text a third larger than the image.
 
 `Highlight` needs `id`, `title`, `cover`, and optionally `subtitle`, `badge`, `info`,
-`link`, `noninteractive`. A `link` carrying a `SearchRequest` makes the tile open a filtered
-list instead of a title — that is how a genre or character tile can open a pre-filtered
-list. `noninteractive` draws a tile that cannot be tapped, for a row that is showing rather
+`link`, `noninteractive`. A `link` carrying a `SearchRequest` is meant to open a filtered
+list instead of a title. No source here uses one: readers could not open such tiles, so no row is
+made of genres, shelves or collections. `noninteractive` draws a tile that cannot be tapped, for a row that is showing rather
 than offering.
 
 **`badge` is a frosted pill drawn over the cover**, on every shape of tile — plain strips
@@ -485,49 +485,28 @@ The text is the whole of a source's say in it: the app owns the tint, the blur a
 shape, and hides a pill whose text is empty or blank. That makes it the right home for the
 single number a site grades a title by.
 
-Take the best thing the site says about *that* title, falling through the house order:
+Which fact goes there is not a source's to weigh. `tileText` in `src/common/highlights.ts` takes
+what the site says of a title and returns the pill and the subtitle, in this order:
 
-1. **what the site grades it** — a rating, else what it has been read, else the likes,
-   follows or comments it counts;
-2. **what the title is** — its type;
-3. **where it has got to** — its status;
+1. what readers make of it: a rating, else views, likes, follows, reads, comments;
+2. its type, then its status;
+3. how many chapters it has, a genre, how long ago it was updated;
 4. nothing, which is a bare cover rather than an empty pill.
 
-`firstFilled` in `src/common/highlights.ts` picks the first one the site filled in and
-`toBadge` wraps it; `Mark` there holds the glyphs so every source spells them alike:
-
 ```ts
-const taken = firstFilled(
-  formatScore(series.rating),
-  views ? `${Mark.Views} ${views}` : "",
-  typePill(kind),
-  statusPill(state),
-);
-const badge = toBadge(taken);
+return { id, title, cover, ...tileText({ chapter, rating, views, type, status, genres }) };
 ```
 
-**The pill words the last two itself.** `typePill` gives a type as the bare word, since a
-type is a noun the reader knows on sight and a mark in front of it only crowds the artwork;
-`statusPill` puts the filled `🔗` in front of a status, which needs one. The outline marks a
-`Pair` uses — `♤` and `◌` — read against a key in a column; over artwork at pill size they
-all but disappear. Use those two helpers rather than composing the marks by hand.
-
-Both run their word through `titleCase`, and so should every type or status a source puts in
-a row: sites write these as `ONGOING`, `manhwa`, `ON_HIATUS` and `Hiatus`, and one site's
-shouting beside another's whisper reads as a bug. It retypes a phrase the site wrote in a
-single case, reads a column's underscores as the spaces they stand for, and leaves alone both
-a phrase the site capitalised itself and a short all-capitals word, which is an initialism —
-MangaUpdates files western comics under `OEL`, and "Oel" is not a word.
-
-Then **take whatever the pill got out of that card's subtitle** — the two sit a thumb's
-width apart on a plain strip, and the pill falls through, so compare against `taken` rather
-than assuming which one it was.
-
 **A subtitle says two things at most, the chapter first** wherever the site gives one:
-`Chapter 12 • Ongoing`, never `Ongoing • Chapter 12`. `subtitleOf(chapter, other)` in
-`src/common/highlights.ts` builds it, skipping blanks and dropping a third. On a `Detailed*`
-tile that line is the heading, so the chapter it names is the one thing left out of the rows
-below.
+`Ch. 12 • Ongoing`, never `Ongoing • Ch. 12` and never `Chapter 12`. After it comes the same
+order again without what the pill took. On a `Detailed*` tile that line is the heading, so the
+chapter it names is the one thing left out of the rows below.
+
+A status over artwork takes the filled `🔗`, since the outline `◌` a `Pair` uses all but
+disappears there, and a type takes no mark. Types and statuses run through `titleCase`, and so
+should any a source puts in a row of its own: sites write `ONGOING`, `manhwa` and `ON_HIATUS`. It
+leaves alone a phrase the site capitalised itself and a short all-capitals word, which is an
+initialism such as `OEL`.
 
 **Its info rows keep everything else.** `Highlight.info` only renders on the `Detailed*` styles,
 and no pill is drawn over the small thumbnails those use — so a row dropped because a pill

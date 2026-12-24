@@ -239,9 +239,8 @@ export type ReaderChapter = {
   sources?: Record<string, string> | null;
 };
 
-export type TileStyle = "simple" | "ranked" | "latest";
-
-export type HomeSection = PageSectionSpec & { tile: TileStyle };
+/** `ranked` puts each title's place in the row beside it. */
+export type HomeSection = PageSectionSpec & { style: SectionStyle; ranked?: true };
 
 /**
  * The site's rows, under its own names, with its newest chapters after the first three. An id
@@ -254,46 +253,40 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.SimpleHeroPaged,
     // The one row the site has no full list for.
     viewMore: false,
-    tile: "simple",
   },
   {
     id: "bookmarked",
     title: "Most Bookmarked",
     style: SectionStyle.SimpleDoubleRow,
-    tile: "simple",
   },
   {
     id: "trending",
     title: "Trending Now",
     style: SectionStyle.SimpleSingleRow,
-    tile: "simple",
   },
   {
     id: "latest",
     title: "Latest Releases",
     style: SectionStyle.DetailedVerticalListGrouped,
-    tile: "latest",
   },
   {
     id: "top-rated",
     title: "Top Rated",
     style: SectionStyle.SimpleSingleRow,
-    tile: "simple",
   },
-  { id: "rising", title: "Rising", style: SectionStyle.SimpleSingleRow, tile: "simple" },
+  { id: "rising", title: "Rising", style: SectionStyle.SimpleSingleRow },
   {
     id: "talked",
     title: "Most Talked About",
     style: SectionStyle.DetailedDoubleRowPaged,
-    tile: "ranked",
+    ranked: true,
   },
   {
     id: "hidden-gems",
     title: "Hidden Gems",
     style: SectionStyle.SimpleSingleRow,
-    tile: "simple",
   },
-  { id: "binge", title: "Binge-Worthy", style: SectionStyle.SimpleSingleRow, tile: "simple" },
+  { id: "binge", title: "Binge-Worthy", style: SectionStyle.SimpleSingleRow },
 ];
 
 /** Rows the site's home page shows unless told not to, which have nothing for the app. */

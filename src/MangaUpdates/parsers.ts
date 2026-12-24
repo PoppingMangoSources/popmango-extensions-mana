@@ -15,12 +15,9 @@ import {
   panelMode,
   clean,
   decodeEntities,
-  firstFilled,
-  statusPill,
   titleCase,
   summaryFromHtml,
-  toBadge,
-  typePill,
+  tileText,
 } from "../common/index.ts";
 import { ADULT_GENRES, BASE_URL, MATURE_GENRES, type Series } from "./model.ts";
 
@@ -107,13 +104,8 @@ export function parseHighlight(series: Series, hitTitle?: string): Highlight {
   const { title } = titlesOf(series);
   const score = ratingOf(series);
 
-  // The pill falls through the house order: what the site grades a title, then what it is,
-  // then where it has got to. Whatever it takes comes out of the line under the title, but
-  // not out of the rows — no pill is drawn over the thumbnail those belong to.
   const kind = titleCase(clean(series.type ?? ""));
   const state = titleCase(clean(series.status ?? "").split("\n")[0] ?? "");
-  const taken = firstFilled(score, typePill(kind), statusPill(state));
-  const badge = toBadge(taken);
 
   const info: Pair[] = [];
   if (score) info.push({ key: "Rating", value: score });
@@ -121,16 +113,16 @@ export function parseHighlight(series: Series, hitTitle?: string): Highlight {
   if (state) info.push({ key: "Status", value: `${Mark.Status} ${state}` });
   if (series.year) info.push({ key: "Year", value: series.year });
 
-  const subtitle = [taken.endsWith(kind) && kind ? "" : kind, series.year]
-    .filter(Boolean)
-    .join(" • ");
-
   return {
     id: String(series.series_id ?? ""),
     title: decodeEntities(clean(hitTitle ?? "")) || title,
     cover: series.image?.url?.original ?? series.image?.url?.thumb ?? "",
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
+    ...tileText({
+      rating: score,
+      type: kind,
+      status: state,
+      genres: series.year ? [series.year] : [],
+    }),
     ...(info.length > 0 ? { info } : {}),
     contentRating: parseRating(series),
     webUrl: seriesUrl(series),

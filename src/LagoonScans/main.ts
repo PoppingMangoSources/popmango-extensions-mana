@@ -11,7 +11,7 @@ const BASE_URL = "https://lagoonscans.net";
 const info = {
   id: "lagoonscans",
   name: "LagoonScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from lagoonscans.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

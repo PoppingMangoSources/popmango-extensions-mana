@@ -13,7 +13,7 @@ const BASE_URL = "https://cocomic.co";
 const info = {
   id: "cocomic",
   name: "Cocomic",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from cocomic.co.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -42,10 +42,10 @@ const genre = (title: string, slug: string) =>
 
 const SECTIONS = [
   asHero(row("featured", "Trending", { tiles: ".cc-m-hero a.cc-m-thumb" })),
+  asChart(popular("week", "Week", 0)),
   row("trending", "Trending Now", { heading: "Trending Now" }, SectionStyle.SimpleDoubleRow, {
     sort: "trending",
   }),
-  asChart(popular("week", "Week", 0)),
   row("new", "New Comics", { heading: "New Comics" }, SectionStyle.SimpleSingleRow, {
     sort: "new-manga",
   }),

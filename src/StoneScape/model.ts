@@ -198,33 +198,11 @@ export function sectionKind(sectionId: string): ContentKindId {
     : ContentKind.Comic;
 }
 
-/** Which rows are drawn as a wide hero card, and so want the banner rather than the cover. */
-export function isHeroSection(sectionId: string): boolean {
-  const style = DISCOVER_SECTIONS.find((section) => section.id === sectionId)?.style;
-  return style === SectionStyle.SimpleHero || style === SectionStyle.SimpleHeroPaged;
-}
-
 export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean | number> = {
   [PreferenceID.ShowLockedChapters]: false,
   ...Object.fromEntries(
     DISCOVER_SECTIONS.map((section) => [`${PreferenceID.SectionPrefix}-${section.id}`, true]),
   ),
-};
-
-/**
- * What each row says under a title. A row that draws no info rows has this line and
- * nothing else, so each says the thing its own ranking is about rather than repeating
- * the chapter number four times down the page.
- */
-export const SECTION_SUBTITLES: Record<string, "chapter" | "kind" | "views" | "hero"> = {
-  [SectionID.PopularYear]: "hero",
-  [SectionID.PopularWeek]: "kind",
-  [SectionID.PopularMonth]: "views",
-  [SectionID.Latest]: "chapter",
-  [SectionID.Featured]: "chapter",
-  [SectionID.Novels]: "chapter",
-  [SectionID.PopularNovels]: "views",
-  [SectionID.LatestNovels]: "chapter",
 };
 
 /** The periods `/api/series/popular` accepts, keyed by the section that asks for one. */
@@ -248,6 +226,7 @@ export type SeriesChapter = {
   chapterNumber: string;
   title?: string | null;
   createdAt?: string | null;
+  locked?: boolean | null;
 };
 
 export type Series = {
@@ -268,6 +247,8 @@ export type Series = {
   genres?: string[] | null;
   chapterCount?: number | null;
   latestChapter?: SeriesChapter | null;
+  /** The newest few, newest first. */
+  recentChapters?: SeriesChapter[] | null;
   bookmarkCount?: number | null;
   averageRating?: number | null;
   ratingCount?: number | null;

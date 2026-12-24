@@ -81,6 +81,8 @@ const TABS = { weekly: "Weekly", monthly: "Monthly", alltime: "All" };
 /** The rows of the theme as it comes and of its child theme, by the names the sites give them. */
 export const ROWS = {
   featured: row("featured", "Featured", { slider: true }, SimpleHeroPaged),
+  /** For a site whose slides are wide banners, which the app would cut down to a cover. */
+  banners: row("featured", "Featured", { slider: true }),
   today: row("today", "Popular Today", { heading: "Popular Today" }, SimpleDoubleRow),
   update: row(
     "latest",
@@ -145,15 +147,13 @@ export const ROWS = {
     SectionStyle.SimpleSingleRow,
     { status: "completed" },
   ),
-  collections: row("collections", "Collections", { heading: "Collections" }),
-  genres: row("genres", "Browse by Genre", { heading: "Browse by Genre" }),
 } as const;
 
 /** The front page of the theme as it comes, for a site that has changed nothing on it. */
 export const STOCK: readonly ThemesiaSection[] = [
   ROWS.featured,
-  ROWS.today,
   ROWS.charts.weekly,
+  ROWS.today,
   ROWS.update,
   ROWS.recommendation,
   ROWS.charts.monthly,

@@ -10,7 +10,7 @@ const BASE_URL = "https://kaynscans.com";
 const info = {
   id: "kaynscans",
   name: "KaynScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa, manhua and novels from kaynscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -30,13 +30,12 @@ export class Target extends VineSource {
     super(info, config, {
       sections: [
         band("Editor's Pick"),
-        ROWS.popular,
         topTen("Top 10 In All"),
+        ROWS.popular,
         ROWS.latestComics,
         ROWS.latestNovels,
         newest("New Series"),
         ROWS.sale,
-        ROWS.collections,
       ],
     });
   }

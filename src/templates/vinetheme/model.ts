@@ -26,6 +26,11 @@ export type SiteTitle = {
   salePercent?: number | null;
   genres?: { genre?: { slug?: string; name?: string } | null }[] | null;
   genreSlugs?: string[] | null;
+  /** Only the lists of the front page have these, and some only the first. */
+  viewCount?: number | null;
+  likeCount?: number | null;
+  followerCount?: number | null;
+  commentCount?: number | null;
   /** One or both, depending on the list. */
   nsfw?: boolean;
   isMature?: boolean;
@@ -65,15 +70,6 @@ export type FullTitle = {
   chapters?: FullChapter[] | null;
 };
 
-export type Collection = {
-  slug: string;
-  name: string;
-  seriesCount?: number;
-  covers?: { coverImage?: string | null }[] | null;
-};
-
-export type Pagination = { currentPage: number; totalPages: number };
-
 export type ReaderPage = {
   id: string;
   pageNumber: number;
@@ -94,21 +90,13 @@ export type ReaderChapter = {
 };
 
 /** The front page's lists, which its data tells apart by what is kept beside them. */
-export type HomeList =
-  | "slides"
-  | "popular"
-  | "picks"
-  | "top"
-  | "latest"
-  | "new"
-  | "sale"
-  | "collections";
+export type HomeList = "slides" | "popular" | "picks" | "top" | "latest" | "new" | "sale";
 
 /** Where a row is: on the front page, or in the catalogue under a query. */
 type From = { home: HomeList; novels?: boolean } | { query: string };
 
 export type VineSection = SeriesSection<From> & {
-  /** The catalogue query, or the list of collections, that has more of the same. */
+  /** The catalogue query that has more of the same. */
   list?: string;
 };
 
@@ -131,11 +119,6 @@ export const FilterID = {
   MinChapters: "ch_min",
   MaxChapters: "ch_max",
 } as const;
-
-export const COLLECTIONS = "collections";
-
-/** What the id of a collection starts with, where a home row's id would be. */
-export const COLLECTION = "collection/";
 
 const { DetailedVerticalListGrouped, SimpleDoubleRow, SimpleSingleRow } = SectionStyle;
 
@@ -188,13 +171,6 @@ export const ROWS = {
     { home: "latest", novels: true },
     DetailedVerticalListGrouped,
     "sort=updated&contentMode=novels",
-  ),
-  collections: row(
-    COLLECTIONS,
-    "Collections",
-    { home: "collections" },
-    SimpleSingleRow,
-    COLLECTIONS,
   ),
 } satisfies Record<string, VineSection>;
 

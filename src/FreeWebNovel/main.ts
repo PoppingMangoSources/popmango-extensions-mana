@@ -39,7 +39,7 @@ const CHAPTER_LINKS = "div.m-newest2 > ul.ul-list5 a[href]";
 const info = {
   id: "freewebnovel",
   name: "FreeWebNovel",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Web novels from freewebnovel.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -13,7 +13,8 @@ import {
 } from "./model.ts";
 
 export type BrowseQuery = {
-  mode?: "comics" | "novels";
+  /** Left out, the site searches its comics and its novels together. */
+  mode?: "comics" | "novels" | undefined;
   page: number;
   search?: string | undefined;
   sort?: string | undefined;
@@ -133,7 +134,7 @@ export class ValirScansApi {
     const params: Record<string, string | number | undefined> = {
       page: query.page,
       limit: 24,
-      mode: query.mode ?? "comics",
+      mode: query.mode,
       q: query.search?.trim() || undefined,
       ch_min: query.minChapters,
       ch_max: query.maxChapters,

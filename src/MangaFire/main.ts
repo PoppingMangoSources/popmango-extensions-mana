@@ -11,6 +11,7 @@ import {
   SearchPicker,
   SearchStepper,
   SearchTextField,
+  SectionStyle,
   type Chapter,
   type ChapterData,
   type ChapterSource,
@@ -64,14 +65,12 @@ import {
   PREFERENCE_DEFAULTS,
   PreferenceID,
   SECTION_ORDERS,
-  SECTION_SUBTITLES,
   SORT_OPTIONS,
   STATUS_OPTIONS,
   SortID,
   THEME_OPTIONS,
   TYPE_OPTIONS,
   type ApiList,
-  type SubtitleStyle,
 } from "./model.ts";
 import {
   chapterIsVolume,
@@ -91,7 +90,7 @@ import type { QueryParam } from "./vrf.ts";
 const info: SourceInfo = {
   id: "mangafire",
   name: "MangaFire",
-  version: "1.2.7",
+  version: "1.2.8",
   description: "Manga, manhwa and manhua from mangafire.to.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -230,7 +229,7 @@ class MangaFireSource
     page: number,
     context?: SourceContext,
   ): Promise<PagedSearchResult> {
-    const subtitle: SubtitleStyle = SECTION_SUBTITLES[sectionID] ?? "kind";
+    const style = sectionById(DISCOVER_SECTIONS, sectionID)?.style ?? SectionStyle.Grid;
 
     const response = await this.api.fetchTitles({
       page,
@@ -239,7 +238,7 @@ class MangaFireSource
     });
 
     return {
-      results: parseHighlights(response.data, subtitle),
+      results: parseHighlights(response.data, style),
       isLastPage: response.meta?.has_more !== true,
     };
   }
@@ -290,7 +289,7 @@ class MangaFireSource
         .catch((error: unknown) => fallbackUnlessCloudflare(error, undefined));
       const title = details?.data;
       return {
-        results: title ? parseHighlights([title], "kind") : [],
+        results: title ? parseHighlights([title], SectionStyle.Grid) : [],
         isLastPage: true,
       };
     }
@@ -345,7 +344,7 @@ class MangaFireSource
     });
 
     return {
-      results: parseHighlights(response.data, "kind"),
+      results: parseHighlights(response.data, SectionStyle.Grid),
       isLastPage: response.meta?.has_more !== true,
     };
   }

@@ -128,10 +128,11 @@ test("the live check knows a moved site and a tile that fights its layout", () =
   assert.equal(tileNotes(detailed, [pill]).length, 1);
   assert.equal(tileNotes(covers, [pill]).length, 0);
   assert.equal(tileNotes(covers, [{ subtitle: "A \u2022 B \u2022 C" }]).length, 1);
-  assert.equal(tileNotes(covers, [{ subtitle: "Chapter 1 \u2022 2h ago" }]).length, 0);
-  assert.equal(tileNotes(covers, [{ subtitle: "Ongoing \u2022 Chapter 1" }]).length, 1);
+  assert.equal(tileNotes(covers, [{ subtitle: "Ch. 1 \u2022 2h ago" }]).length, 0);
+  assert.equal(tileNotes(covers, [{ subtitle: "Chapter 1 \u2022 2h ago" }]).length, 1);
+  assert.equal(tileNotes(covers, [{ subtitle: "Ongoing \u2022 Ch. 1" }]).length, 1);
   assert.equal(tileNotes(covers, [{ subtitle: "12 Chapters \u2022 Ongoing" }]).length, 0);
-  const said = { subtitle: "Chapter 1", info: [{ key: "Latest", value: "Chapter 1" }] };
+  const said = { subtitle: "Ch. 1", info: [{ key: "Latest", value: "Ch. 1" }] };
   assert.equal(tileNotes(detailed, [said]).length, 1);
 });
 

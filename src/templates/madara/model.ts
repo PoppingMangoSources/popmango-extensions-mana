@@ -40,6 +40,7 @@ export const SELECTORS = {
   tile: ".page-item-detail, .c-tabs-item__content, .slider__item, .popular-item-wrap",
   name: ".post-title a, .widget-title a",
   score: ".total_votes, #averagerate",
+  views: ".item:has(> .ion-md-eye), .rank-stats > :last-child",
   type: ".mg_type .summary-content",
   chapter: ".chapter a",
   chapterRow: ".chapter-item",

@@ -10,7 +10,7 @@ const BASE_URL = "https://mangamaniacs.org";
 const info = {
   id: "mangamaniacs",
   name: "MangaManiacs",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Yaoi manga and manhwa from mangamaniacs.org.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

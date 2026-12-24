@@ -10,7 +10,7 @@ const BASE_URL = "https://artlapsa.com";
 const info = {
   id: "artlapsa",
   name: "ArtLapsa",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics from artlapsa.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

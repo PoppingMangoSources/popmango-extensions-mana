@@ -29,7 +29,7 @@ import {
 
 import { chapterDocument, escapeHtml, htmlChapter } from "./books.ts";
 import { challengeAtRoot, createClearanceProbe, fallbackUnlessCloudflare } from "./cloudflare.ts";
-import { isMigration } from "./highlights.ts";
+import { isMigration, type TileFact } from "./highlights.ts";
 import { buildClient, type ClientOptions } from "./network.ts";
 import { PreferenceStore, buildPreferenceMenu } from "./preferences.ts";
 import { pageOf, sectionById, toPageSections, type PageSectionSpec } from "./sections.ts";
@@ -58,6 +58,8 @@ export type SeriesSection<From> = PageSectionSpec & {
   from: From;
   /** Its places are what the row is about. */
   ranked?: boolean;
+  /** What a tile says right after the chapter, before the rest of the house order. */
+  lead?: TileFact;
 };
 
 /** A row as the carousel at the top of the page. */
@@ -139,7 +141,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   /** A row the front page does not carry. */
   protected abstract readRow(section: Section): Promise<Card[]>;
   protected abstract find(request: SearchRequest, page: number): Promise<Listing>;
-  /** More of a home row, or whatever else a tile opens. */
+  /** More of a home row. */
   protected abstract more(listId: string, page: number): Promise<Listing> | undefined;
   /** `bare` asks for no more than says which title it is. */
   protected abstract readDetails(id: string, bare: boolean): Promise<Details>;
@@ -214,14 +216,14 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
    */
   private highlights(
     cards: readonly Card[],
-    { style, ranked }: { style: SectionStyle; ranked?: boolean },
+    { style, ranked, lead }: Pick<SeriesSection<unknown>, "style" | "ranked" | "lead">,
     hidden: Hidden,
   ): Highlight[] {
     return cards.flatMap((card, index) => {
       if (hidden.adult && card.adult) return [];
       const shown = hidden.locked ? readable(card) : card;
       const rank = ranked ? { rank: `#${index + 1}` } : {};
-      return [toHighlight({ ...shown, ...rank }, style, this.titleUrl(card.id))];
+      return [toHighlight({ ...shown, ...rank }, style, this.titleUrl(card.id), lead)];
     });
   }
 
@@ -322,7 +324,12 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
       listing = this.find({ ...request, query }, page);
     }
     const [{ cards, isLastPage }, hidden] = await Promise.all([listing, this.hidden()]);
-    const results = this.highlights(cards, { style: SectionStyle.Grid }, hidden);
+    const lead = sectionById(this.sections, request.listId)?.lead;
+    const results = this.highlights(
+      cards,
+      { style: SectionStyle.Grid, ...(lead ? { lead } : {}) },
+      hidden,
+    );
     return { results, isLastPage };
   }
 

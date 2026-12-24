@@ -27,7 +27,6 @@ import {
   type PageLinkResolver,
   type PageSection,
   type PagedSearchResult,
-  type Pair,
   type RedrawInstruction,
   type RedrawWithSizeCommand,
   type ResolvedPageSection,
@@ -55,6 +54,7 @@ import {
   type PreferenceValue,
   createClearanceProbe,
 } from "../common/index.ts";
+import { newestOnly, toHighlight } from "../common/series.ts";
 import { buildMangagoClient } from "./client.ts";
 import {
   CONTENT_TYPE_OPTIONS,
@@ -73,6 +73,7 @@ import {
   sortValue,
   type MangagoListing,
   type DiscoverSection,
+  topGenre,
 } from "./model.ts";
 import {
   absoluteUrl,
@@ -81,11 +82,11 @@ import {
   buildSearchUrl,
   genresAboveRatingPolicy,
   ratingForGenres,
-  FEATURED_CONTAINER,
   hasNextPage,
   parseChapters,
   parseContent,
   parseGenrePanel,
+  parseFrontPage,
   parseLatestUpdates,
   parseListings,
   parseRelated,
@@ -116,7 +117,7 @@ import { decodeHex } from "../common/bytes.ts";
 const info: SourceInfo = {
   id: "mangago",
   name: "Mangago",
-  version: "1.2.8",
+  version: "1.2.9",
   description: "Manga, manhwa and doujinshi from mangago.me.",
   website: DOMAIN,
   rating: CatalogRating.MIXED,
@@ -127,11 +128,11 @@ const info: SourceInfo = {
 
 const DETAIL_CACHE_MS = 60_000;
 
-/** The front page's carousel changes by the day, so a quarter of an hour is nothing. */
 /** Keyed by the script's own versioned URL, so a reader bump misses rather than goes stale. */
 const CHAPTER_JS_STORE_PREFIX = "mangago.chapter-js:";
 
-const FEATURED_CACHE_MS = 15 * 60 * 1000;
+/** The front page's carousel and Top 10s change by the day, so a quarter of an hour is nothing. */
+const FRONT_PAGE_CACHE_MS = 15 * 60 * 1000;
 
 const REDRAW_GATE_TIMEOUT_MS = 3_000;
 
@@ -165,9 +166,9 @@ class MangagoSource
   private readonly descrambleKeys = new Map<string, DescrambleKey>();
   private genreOptions: Option[] | undefined;
   private detailCache: { contentId: string; html: string; at: number } | undefined;
-  private readonly featuredCache = new TimedCache<Highlight[]>(
-    "mangago.featured",
-    FEATURED_CACHE_MS,
+  private readonly frontPageCache = new TimedCache<Record<string, Highlight[]>>(
+    "mangago.front-page",
+    FRONT_PAGE_CACHE_MS,
   );
   private pendingRedraw: DescrambleKey | undefined;
   // The app calls the redraw pair concurrently per image and only the first call
@@ -456,14 +457,25 @@ class MangagoSource
     return { size, commands };
   }
 
-  private sectionUrl(sectionId: string, page: number, sort: string, excluded: string[]): string {
-    if (sectionId === "new_chapters") return buildLatestUrl(page);
-
-    const included = sectionId.startsWith("top_")
-      ? [genreTitle(sectionId.slice("top_".length))]
-      : [];
-
-    return buildGenreBrowseUrl({ included, excluded, page, sort });
+  private frontPage(): Promise<Record<string, Highlight[]>> {
+    // By far the heaviest thing this source reads, for a hundred or so tiles across every row
+    // but one, so the tiles are kept and the page is fetched again only once they are stale.
+    return this.frontPageCache.get(async () => {
+      const listings = parseFrontPage(await this.fetchHtml(`${DOMAIN}/`));
+      // A page that arrived but did not parse must not be remembered: empty rows would then
+      // stand for the whole lifetime rather than being retried.
+      if (!listings["featured_manga"]?.length) throw new Error("the front page carried no rows");
+      const rows = await Promise.all(
+        Object.entries(listings).map(async ([id, items]) => {
+          const genre = topGenre(id);
+          return [
+            id,
+            await this.toHighlights(items, genre ? ratingForGenres([genre]) : undefined),
+          ] as const;
+        }),
+      );
+      return Object.fromEntries(rows);
+    });
   }
 
   private async loadSection(
@@ -476,49 +488,39 @@ class MangagoSource
     const limit = capped ? spec?.limit : undefined;
 
     if (sectionId === "featured_manga") {
-      // The carousel is cut out of the site's front page, which is by far the heaviest
-      // thing this source reads. What it yields is a few dozen tiles, so those are kept
-      // and the page is fetched again only once they have gone stale.
-      const featured = await this.featuredCache
-        .get(async () => {
-          const html = await this.fetchHtml(`${DOMAIN}/`);
-          const tiles = await this.toHighlights(parseListings(html, FEATURED_CONTAINER));
-          // A page that arrived but did not parse must not be remembered: an empty
-          // carousel would then stand for the whole lifetime rather than being retried.
-          if (tiles.length === 0) throw new Error("the front page carried no carousel");
-          return tiles;
-        })
-        // Featured has never failed on its own. Passing a Cloudflare challenge on from here
-        // is what put one in front of the reader and broke the home page in 1.2.2, so a
-        // failure stays an empty row.
+      // Featured has never failed on its own. Passing a Cloudflare challenge on from here is
+      // what put one in front of the reader and broke the home page in 1.2.2, so a failure
+      // stays an empty row.
+      const featured = await this.frontPage()
+        .then((rows) => rows[sectionId] ?? [])
         .catch(() => []);
+      return { results: featured.slice(0, limit), isLastPage: true };
+    }
+
+    if (sectionId === "new_chapters") {
+      const html = await this.fetchHtml(buildLatestUrl(page));
+      const listings = await this.filterNewChapters(parseLatestUpdates(html), context);
       return {
-        results: limit === undefined ? featured : featured.slice(0, limit),
-        isLastPage: true,
+        results: await this.toHighlights(listings, undefined, spec?.style),
+        isLastPage: !hasNextPage(html),
       };
     }
 
+    const genre = topGenre(sectionId);
     const excluded = await this.settingsExcludedGenres(context);
-    const isTop = sectionId.startsWith("top_");
-    const sort = sectionId === "popular_manga" || isTop ? "comment_count" : "view";
+    if (genre && excluded.length === 0) {
+      return { results: (await this.frontPage())[sectionId] ?? [], isLastPage: true };
+    }
 
-    const html = await this.fetchHtml(this.sectionUrl(sectionId, page, sort, excluded));
-
-    const listings =
-      sectionId === "new_chapters"
-        ? await this.filterNewChapters(parseLatestUpdates(html), context)
-        : parseListings(html);
-
-    const limited = limit === undefined ? listings : listings.slice(0, limit);
-
-    const sectionRating = isTop
-      ? ratingForGenres([genreTitle(sectionId.slice("top_".length))])
-      : undefined;
-
-    const results = await this.toHighlights(limited, sectionRating, spec?.style);
-
+    // The front page names no genres on its Top 10s, so nothing can be hidden from them. The
+    // genre's own list can leave genres out, which matters more here than the site's order.
+    const included = genre ? [genre] : [];
+    const html = await this.fetchHtml(
+      buildGenreBrowseUrl({ included, excluded, page, sort: "comment_count" }),
+    );
+    const listings = parseListings(html).slice(0, limit);
     return {
-      results,
+      results: await this.toHighlights(listings, ratingForGenres(included), spec?.style),
       isLastPage: limit !== undefined || !hasNextPage(html),
     };
   }
@@ -544,32 +546,26 @@ class MangagoSource
   private async toHighlights(
     items: MangagoListing[],
     fallbackRating?: ContentRating,
-    style?: SectionStyle,
+    style = SectionStyle.Grid,
   ): Promise<Highlight[]> {
-    const grouped =
-      style === SectionStyle.DetailedVerticalListGrouped ||
-      style === SectionStyle.DetailedVerticalList;
-
-    return items.map((item) => {
-      const rating = item.genres?.length
-        ? ratingForGenres(item.genres)
-        : (fallbackRating ?? ContentRating.SAFE);
-
-      const info: Pair[] = [];
-      if (grouped && item.subtitle) {
-        info.push({ key: item.subtitle, value: relativeTime(item.publishDate) });
-      }
-
-      return {
-        id: item.id,
-        title: item.title,
-        cover: item.cover,
-        ...(item.subtitle === undefined ? {} : { subtitle: item.subtitle }),
-        ...(info.length > 0 ? { info } : {}),
-        contentRating: rating,
-        webUrl: absoluteUrl(item.id),
-      };
-    });
+    return items.map(({ id, title, cover, subtitle, publishDate, genres = [] }) =>
+      toHighlight(
+        {
+          id,
+          title,
+          cover,
+          genres,
+          chapters: newestOnly(subtitle),
+          // Only the latest list says when, and when is what that row is about.
+          ...(publishDate ? { rank: relativeTime(publishDate) } : {}),
+          contentRating: genres.length
+            ? ratingForGenres(genres)
+            : (fallbackRating ?? ContentRating.SAFE),
+        },
+        style,
+        absoluteUrl(id),
+      ),
+    );
   }
 
   private async resolveReaderPage(

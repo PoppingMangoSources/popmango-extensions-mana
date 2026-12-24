@@ -211,8 +211,6 @@ export function currentYear(): number {
   return new Date().getFullYear();
 }
 
-export type TileStyle = "hero" | "ranked" | "simple" | "detailed" | "finished";
-
 /** The site's Popular row over a day, a week (its own choice) or a month. */
 export type PopularPeriod = "day" | "week" | "month";
 
@@ -221,7 +219,11 @@ export type HomeSection = PageSectionSpec & {
   selector: string;
   /** Two rows can carry one heading id, so those are told apart by how the heading starts. */
   heading?: RegExp;
-  tile: TileStyle;
+  style: SectionStyle;
+  /** Puts each title's place in the row beside it. */
+  ranked?: true;
+  /** A status no card names, where every title in the row has the same one. */
+  status?: string;
   /** Set on the Popular rows, which the site keeps behind tabs under one heading. */
   period?: PopularPeriod;
   /** The browse the site's own "View all" opens, or that stands in for the row. */
@@ -230,7 +232,6 @@ export type HomeSection = PageSectionSpec & {
 
 export const SectionID = {
   Popular: "popular",
-  Shelves: "shelves",
 } as const;
 
 const POPULAR_SELECTOR = "section[aria-labelledby=popular-heading]";
@@ -241,7 +242,6 @@ const updatedType = (id: string, title: string): HomeSection => ({
   subtitle: `The latest ${id} chapters`,
   style: SectionStyle.SimpleSingleRow,
   selector: `section[aria-labelledby=${id}-heading]`,
-  tile: "simple",
   browse: () => ({ kind: id, sort: SortID.Updated }),
 });
 
@@ -257,7 +257,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.SimpleHeroPaged,
     viewMore: false,
     selector: POPULAR_SELECTOR,
-    tile: "hero",
     period: "month",
     browse: () => ({ sort: SortID.Popular }),
   },
@@ -268,7 +267,7 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.DetailedDoubleRowPaged,
     viewMore: false,
     selector: POPULAR_SELECTOR,
-    tile: "ranked",
+    ranked: true,
     period: "week",
   },
   {
@@ -278,7 +277,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     viewMore: false,
     selector: "section[aria-labelledby$=-heading]",
     heading: /^your/i,
-    tile: "simple",
   },
   {
     id: "taste",
@@ -288,7 +286,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     viewMore: false,
     selector: "section[aria-labelledby$=-heading]",
     heading: /^readers/i,
-    tile: "simple",
   },
   {
     id: "popular-today",
@@ -297,7 +294,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.SimpleSingleRow,
     viewMore: false,
     selector: POPULAR_SELECTOR,
-    tile: "hero",
     period: "day",
   },
   {
@@ -306,7 +302,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     subtitle: "The newest chapters",
     style: SectionStyle.DetailedVerticalListGrouped,
     selector: "section[aria-labelledby=latest-heading]",
-    tile: "detailed",
     browse: () => ({ sort: SortID.Updated }),
   },
   {
@@ -315,7 +310,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     subtitle: "What readers have been opening lately",
     style: SectionStyle.SimpleDoubleRow,
     selector: "section[aria-labelledby=trending-heading]",
-    tile: "simple",
     browse: () => ({ sort: SortID.Popular }),
   },
   {
@@ -325,16 +319,6 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.DetailedTripleRowPaged,
     viewMore: false,
     selector: "[role=tabpanel][id$=-added]",
-    tile: "detailed",
-  },
-  {
-    id: "new",
-    title: `New In ${currentYear()}`,
-    subtitle: "Released this year",
-    style: SectionStyle.SimpleSingleRow,
-    selector: "section[aria-labelledby=new-heading]",
-    tile: "simple",
-    browse: () => ({ from: currentYear(), sort: SortID.Updated }),
   },
   ...TYPE_OPTIONS.map(({ id, title }) => updatedType(id, title)),
   {
@@ -344,15 +328,15 @@ export const HOME_SECTIONS: HomeSection[] = [
     style: SectionStyle.DetailedTripleRowPaged,
     viewMore: false,
     selector: "[role=tabpanel][id$=-finished]",
-    tile: "finished",
+    status: "Completed",
   },
   {
-    id: SectionID.Shelves,
-    title: "Reader Shelves",
-    subtitle: "Lists put together by readers",
+    id: "new",
+    title: `New In ${currentYear()}`,
+    subtitle: "Released this year",
     style: SectionStyle.SimpleSingleRow,
-    selector: "section[aria-labelledby=reader-shelves-heading]",
-    tile: "simple",
+    selector: "section[aria-labelledby=new-heading]",
+    browse: () => ({ from: currentYear(), sort: SortID.Updated }),
   },
 ];
 
@@ -368,9 +352,6 @@ export const EXACT_SECTIONS: HomeSection[] = HOME_SECTIONS.filter(
     ? { ...section, title: "Popular", subtitle: "The most read titles on the site" }
     : section,
 );
-
-/** A reader's shelf, opened as a list of its titles. */
-export const SHELF_PREFIX = "shelf:";
 
 export const CHAPTER_LIST_OPTIONS: Option[] = [
   { id: "group", title: "One per Group" },
@@ -403,23 +384,4 @@ export type Catalogue = {
   ratings: string[];
   types: string[];
   hiddenGenres: string[];
-};
-
-export type Card = {
-  id: string;
-  title: string;
-  cover: string;
-  kind: string;
-  rank: string;
-  readers: string;
-  /** Newest first, each with the site's own wording for its age. */
-  chapters: { label: string; age: string }[];
-};
-
-export type Shelf = {
-  slug: string;
-  title: string;
-  cover: string;
-  count: string;
-  owner: string;
 };

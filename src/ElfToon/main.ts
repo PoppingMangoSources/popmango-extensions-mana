@@ -10,7 +10,7 @@ const BASE_URL = "https://elftoon.net";
 const info = {
   id: "elftoon",
   name: "ElfToon",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from elftoon.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -31,8 +31,8 @@ export class Target extends VineSource {
       comicsOnly: true,
       sections: [
         ROWS.featured,
-        ROWS.popular,
         topTen("Top 10 Comics"),
+        ROWS.popular,
         ROWS.latestComics,
         ROWS.sale,
       ],

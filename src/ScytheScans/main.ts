@@ -10,7 +10,7 @@ const BASE_URL = "https://scythescans.com";
 const info = {
   id: "scythescans",
   name: "ScytheScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics from scythescans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -29,7 +29,7 @@ export class Target extends ThemesiaSource {
   constructor() {
     super(info, config, {
       directory: "manga",
-      sections: [ROWS.featured, ROWS.today, ROWS.popularSeries, ROWS.update, ROWS.recommendation],
+      sections: [ROWS.featured, ROWS.popularSeries, ROWS.today, ROWS.update, ROWS.recommendation],
     });
   }
 }

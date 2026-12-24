@@ -15,17 +15,15 @@ import {
   clean,
   contentTypeOf,
   decodeEntities,
-  firstFilled,
   panelMode,
   parseDate,
   parseStatus,
   relativeTime,
   resolveUrl,
-  statusPill,
+  shortChapter,
   subtitleOf,
+  tileText,
   titleCase,
-  toBadge,
-  typePill,
 } from "../common/index.ts";
 import {
   BASE_URL,
@@ -59,7 +57,7 @@ function nameIn(
 /** The site files a few kinds of comic apart, and calls them all comics. */
 function typeName(origin: string | null | undefined): string {
   if (!origin) return "";
-  return ["manga", "manhwa", "manhua"].includes(origin) ? typePill(origin) : "Comic";
+  return ["manga", "manhwa", "manhua"].includes(origin) ? titleCase(origin) : "Comic";
 }
 
 function ratingOf(rating: string | null | undefined): ContentRating | undefined {
@@ -108,9 +106,8 @@ function chapterCount(work: Work, languages: readonly string[]): string {
 }
 
 /**
- * A title as a row draws it, with at most two things in the subtitle. The pill takes the type,
- * or the status of a title without one, and stays out of the subtitle; the rows that draw info
- * pairs have no pill, and their subtitle is the chapter the title has got to.
+ * A title as a row draws it. The rows that draw info pairs have no pill, and their subtitle is
+ * the chapter the title has got to.
  */
 export function toHighlight(
   work: Work,
@@ -139,10 +136,11 @@ export function toHighlight(
 
   if (tile === "ranked" || tile === "latest" || tile === "added") {
     const [newest, ...older] = (extra.units ?? (latest ? [latest] : [])).map((unit) => ({
-      key: unit.label,
+      key: shortChapter(unit.label),
       value: relativeTime(parseDate(unit.at)),
     }));
-    const heading = tile === "latest" && newest ? subtitleOf(newest.key, newest.value) : progress;
+    const heading =
+      tile === "latest" && newest ? subtitleOf(newest.key, newest.value) : subtitleOf(progress);
     const info: Pair[] = [
       { key: "Rank", value: tile === "ranked" && extra.rank ? `#${extra.rank}` : "" },
       { key: "Type", value: type && `${Mark.Type} ${type}` },
@@ -161,20 +159,17 @@ export function toHighlight(
   }
 
   const began = publicationDate(work.startDate, work.startPrecision);
-  const state = type ? status : "";
-  const subtitles: Record<typeof tile, string[]> = {
-    spotlight: [progress, state],
-    simple: [progress, state],
-    // Every title in the row has the same status.
-    finished: [chapters],
-    began: [began && `Began ${began}`],
+  const facts = {
+    ...(latest?.label ? { chapter: latest.label } : {}),
+    chapters,
+    type,
+    // Every title in Finished Series has the same status.
+    status: tile === "finished" ? "" : status,
   };
-  const subtitle = subtitleOf(...subtitles[tile]);
-  return {
-    ...base,
-    ...(subtitle ? { subtitle } : {}),
-    badge: toBadge(firstFilled(type, statusPill(status))),
-  };
+  const said = tileText(facts);
+  // Newly Published is about the day a title came out, which no other row says.
+  if (tile !== "began" || !began) return { ...base, ...said };
+  return { ...base, ...said, subtitle: subtitleOf(progress, `Began ${began}`) };
 }
 
 /**

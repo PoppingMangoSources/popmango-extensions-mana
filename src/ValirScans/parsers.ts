@@ -10,36 +10,33 @@ import {
   type Highlight,
   type Option,
   type Pair,
+  type SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
 import {
+  Mark,
   clean,
+  compactCount,
   decodeEntities,
   relativeTime,
-  firstFilled,
   resolveUrl,
-  statusPill,
   titleCase,
   contentTypeOf,
   panelMode,
   summaryFromHtml,
-  toBadge,
-  typePill,
   escapeHtml,
 } from "../common/index.ts";
+import { readable, toHighlight as drawTile } from "../common/series.ts";
 import {
   BASE_URL,
-  LATEST_CHAPTERS_SHOWN,
   LOCK_MARK,
   LOCK_SUFFIX,
   NOVEL_TYPES,
-  VIEWS_MARK,
   type AccountStatus,
   type BrowsePage,
   type FilterTaxonomy,
   type HomeSections,
-  type SubtitleStyle,
   type ValirChapterItem,
   type ValirGenre,
   type ValirReaderData,
@@ -175,13 +172,6 @@ function parseStatus(series: ValirSeries): PublicationStatus | undefined {
 
 export function ratingOf(series: ValirSeries): ContentRating {
   return series.isMature ? ContentRating.MATURE : ContentRating.SAFE;
-}
-
-function compactCount(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value) || value <= 0) return "";
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-  return String(value);
 }
 
 function formatScore(rating: number | null | undefined): string {
@@ -342,7 +332,7 @@ export function parseContent(page: ValirSeriesPage, contentId: string): Content 
   const state = statusLabel(series);
   if (state) info.push({ key: "Status", value: `◌ ${state}` });
   const views = compactCount(series.viewCount);
-  if (views) info.push({ key: "Views", value: `${VIEWS_MARK} ${views}` });
+  if (views) info.push({ key: "Views", value: `${Mark.Views} ${views}` });
 
   // The site writes the format out — Manhwa, Manhua, Manga — and it decides which way the
   // reader opens, where the content type below is a blanket answer for the whole catalogue.
@@ -527,133 +517,48 @@ export function parseReader(html: string): ReaderContent {
 
 // ========================= Tiles =========================
 
-/**
- * What a tile writes under its title.
- *
- * Every plain strip of covers says the same two numbers the site grades a title by, in the
- * same order, so the line reads as one thing wherever it is met rather than as a different
- * measure per row. The hero says them too, leading with what it was read.
- *
- * The two rows that are not strips say something else: a chart leads with where the site
- * put it, and a grouped list says nothing at all, because its chapters are rows of their
- * own beneath the title and repeating the newest here would print it twice.
- *
- * Neither number the site grades a title by is on this line when the pill above has it:
- * the rating goes there by preference, the view count when the site graded the title
- * nothing, and this line then says the next thing down rather than repeating the pill.
- */
-function buildSubtitle(
-  series: ValirSeries,
-  style: SubtitleStyle,
-  rank: number,
-  taken: string,
-): string {
-  const kind = kindLabel(series);
-  const views = compactCount(series.viewCount);
-  const viewLabel = views ? `${VIEWS_MARK} ${views}` : "";
-
-  switch (style) {
-    case "rank":
-      return [rank > 0 ? `#${rank}` : "", kind].filter(Boolean).join(" • ");
-    // A title whose reading the pill is already showing, or that the site has counted none
-    // for, falls back to what it is rather than leaving the line empty.
-    case "hero":
-    case "stats": {
-      const counted = taken === viewLabel ? "" : viewLabel;
-      // The pill may already be showing the type, in which case the line says nothing
-      // rather than saying it twice.
-      return counted || (taken.endsWith(kind) && kind ? "" : kind);
-    }
-    default:
-      return "";
-  }
-}
-
-/**
- * The rows a detailed tile draws.
- *
- * No pill is drawn over the thumbnail those tiles use, so the rows carry the whole read —
- * the rating included, which is otherwise only ever on the pill.
- */
-function buildInfoRows(series: ValirSeries, style: SubtitleStyle, hideLocked: boolean): Pair[] {
-  if (style === "chapters") {
-    const chapters = series.chapters ?? [];
-    const shown = hideLocked ? chapters.filter(chapterIsAccessible) : chapters;
-    const newest = parseTimestamp(chapters[0]?.publishedAt) ?? parseTimestamp(series.lastChapterAt);
-    // With every chapter it lists locked, a title stays in the row and says when it moved.
-    // Leaving it out would empty the novels' row, whose newest chapters are nearly all paid.
-    if (shown.length === 0 && newest) return [{ key: "Updated", value: relativeTime(newest) }];
-    return shown.slice(0, LATEST_CHAPTERS_SHOWN).map((chapter) => {
-      const locked = !chapterIsAccessible(chapter);
-      const label = `Chapter ${formatChapterNumber(chapter.number) || "?"}`;
-      const uploaded = parseTimestamp(chapter.publishedAt) ?? parseTimestamp(series.lastChapterAt);
-      return {
-        key: locked ? `${LOCK_MARK} ${label}` : label,
-        value: uploaded ? relativeTime(uploaded) : "",
-      };
-    });
-  }
-
-  if (style !== "rank") return [];
-
-  const rows: Pair[] = [];
-  const score = formatScore(series.rating);
-  if (score) rows.push({ key: "Rating", value: score });
-  const views = compactCount(series.viewCount);
-  if (views) rows.push({ key: "Views", value: `${VIEWS_MARK} ${views}` });
-  const state = statusLabel(series);
-  if (state) rows.push({ key: "Status", value: `◌ ${state}` });
-  return rows;
-}
-
+/** A title as its row draws it. `rank` is its place in the site's chart. */
 export function toHighlight(
   series: ValirSeries,
-  style: SubtitleStyle,
+  style: SectionStyle,
   { rank = 0, hideLocked = false } = {},
 ): Highlight {
-  // The pill falls through the house order: what the site grades the title, then what it
-  // is, then where it has got to. Whatever it takes is left out of the lines below it.
-  const views = compactCount(series.viewCount);
-  const kind = kindLabel(series);
-  const state = statusLabel(series);
-  const taken = firstFilled(
-    formatScore(series.rating),
-    views ? `${VIEWS_MARK} ${views}` : "",
-    typePill(kind),
-    statusPill(state),
-  );
-
-  const subtitle = buildSubtitle(series, style, rank, taken);
-  const info = buildInfoRows(series, style, hideLocked);
-  const badge = toBadge(taken);
-  const contentId = contentIdOf(series);
-
-  return {
-    id: contentId,
+  const id = contentIdOf(series);
+  const count = series.chapterCount ?? 0;
+  const card = {
+    id,
     title: cleanText(series.title),
     cover: absolute(series.coverImage),
-    ...(subtitle ? { subtitle } : {}),
-    ...(style === "rank" || style === "chapters" || badge === undefined ? {} : { badge }),
-    ...(info.length === 0 ? {} : { info }),
+    type: kindLabel(series),
+    status: statusLabel(series),
+    score: formatScore(series.rating),
+    views: compactCount(series.viewCount),
+    genres: (series.genres ?? []).map((genre) => cleanText(genre.name)),
+    ...(count > 0 ? { count: `${count} ${count === 1 ? "Chapter" : "Chapters"}` } : {}),
+    ...(rank > 0 ? { rank: `#${rank}` } : {}),
+    chapters: (series.chapters ?? []).map((chapter) => ({
+      label: `Chapter ${formatChapterNumber(chapter.number) || "?"}`,
+      age: relativeTime(parseTimestamp(chapter.publishedAt ?? series.lastChapterAt)),
+      locked: !chapterIsAccessible(chapter),
+    })),
+    updated: relativeTime(parseTimestamp(series.lastChapterAt)),
     contentRating: ratingOf(series),
-    webUrl: contentUrl(contentId),
   };
+  return drawTile(hideLocked ? readable(card) : card, style, contentUrl(id));
 }
 
 /**
- * The comics among a list, with anything the host's rating policy disallows left out.
- *
- * The site publishes prose alongside comics and offers no rating facet of its own, so both
- * are settled here for the rows that come off the front page. Browsing pushes the same two
- * into the site's own filter instead, which keeps a page of results the length it says.
+ * What a list has of comics or of novels, or of both where neither is asked for, with anything
+ * the host's rating policy disallows left out. The site offers no rating facet of its own.
  */
 export function permitted(
   list: readonly ValirSeries[],
   allowed: readonly ContentRating[] | undefined,
-  novels = false,
+  mode?: "comics" | "novels",
 ): ValirSeries[] {
   return list.filter((series) => {
-    if (!series.slug || !series.title || isNovel(series) !== novels) return false;
+    if (!series.slug || !series.title) return false;
+    if (mode && isNovel(series) !== (mode === "novels")) return false;
     return !allowed || allowed.includes(ratingOf(series));
   });
 }

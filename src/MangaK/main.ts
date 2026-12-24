@@ -10,7 +10,7 @@ const BASE_URL = "https://mangak.io";
 const info = {
   id: "mangak",
   name: "MangaK",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from mangak.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

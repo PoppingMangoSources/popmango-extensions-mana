@@ -14,7 +14,7 @@ const NSFW: List = { id: "nsfw", title: "NSFW", adult: true };
 const info = {
   id: "dankefurslesen",
   name: "DankeFursLesen",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga series and oneshots from Danke f\u00fcrs Lesen (danke.moe).",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -10,7 +10,7 @@ const BASE_URL = "https://tritinia.org";
 const info = {
   id: "tritiniascans",
   name: "TritiniaScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga from tritinia.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

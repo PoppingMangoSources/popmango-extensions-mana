@@ -7,11 +7,11 @@ import {
   ContentType,
   DefinedLanguages,
   PublicationStatus,
+  SectionStyle,
   type Chapter,
   type Content,
   type Highlight,
   type Option,
-  type Pair,
   type SimpleHighlight,
   type Tag,
 } from "@mana-app/types";
@@ -20,14 +20,11 @@ import {
   panelMode,
   Mark,
   clean,
-  firstFilled,
+  compactCount,
   relativeTime,
-  statusPill,
-  titleCase,
   summaryFromHtml,
-  toBadge,
-  typePill,
 } from "../common/index.ts";
+import { toHighlight } from "../common/series.ts";
 import {
   BASE_URL,
   CDN_URL,
@@ -117,60 +114,31 @@ export function categoriesOf(item: SeriesListItem | SeriesDetail): string[] {
   return (source ?? []).map((entry) => entry.trim()).filter(Boolean);
 }
 
-/**
- * What a tile puts under the title. Rows about new chapters name the chapter; the poster
- * rows have no chapter to speak of, so they carry the type and the site's like count.
- * The carousel names nothing — its artwork already carries the title.
- */
-export type HighlightSubtitle = "chapter" | "stats" | "none";
-
 export function parseHighlight(
   item: SeriesListItem,
-  style: HighlightSubtitle = "chapter",
+  style: SectionStyle = SectionStyle.Grid,
 ): Highlight {
-  const categories = categoriesOf(item);
-  const latest = item.chapters?.[0];
-
-  // The pill falls through the house order. The site grades nothing, so what it counts —
-  // the likes it shows as a heart — comes first, then what the title is, then where it has
-  // got to. Whatever the pill takes is left out of the lines below it.
-  const likes = item.likes == null ? "" : `♥ ${item.likes}`;
-  const kind = titleCase(clean(item.type ?? ""));
-  const state = titleCase(clean(item.status ?? ""));
-  const taken = firstFilled(likes, typePill(kind), statusPill(state));
-  const badge = toBadge(taken);
-
-  const info: Pair[] = [];
-  if (latest) {
-    info.push({
-      key: `Chapter ${formatChapterNumber(latest.chapter)}`,
-      value: relativeTime(new Date(latest.release_date * 1000)),
-    });
-  }
-  // A detailed row draws no pill over its thumbnail, so its rows carry the whole read —
-  // including whatever the pill took, which is not repeated anywhere near them.
-  if (state) info.push({ key: "Status", value: `◌ ${state}` });
-  if (likes) info.push({ key: "Likes", value: likes });
-
-  const subtitle =
-    style === "stats"
-      ? kind && taken.endsWith(kind)
-        ? ""
-        : kind
-      : style === "chapter" && latest
-        ? `Chapter ${formatChapterNumber(latest.chapter)}`
-        : "";
-
-  return {
-    id: idOf(item),
-    title: clean(item.title),
-    cover: buildCoverUrl(item),
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    ...(info.length > 0 ? { info } : {}),
-    contentRating: parseRating(categories),
-    webUrl: titleUrl(idOf(item)),
-  };
+  const id = idOf(item);
+  const genres = categoriesOf(item);
+  return toHighlight(
+    {
+      id,
+      title: clean(item.title),
+      cover: buildCoverUrl(item),
+      type: clean(item.type ?? ""),
+      status: clean(item.status ?? ""),
+      likes: compactCount(item.likes),
+      genres,
+      chapters: (item.chapters ?? []).map((chapter) => ({
+        label: `Chapter ${formatChapterNumber(chapter.chapter)}`,
+        age: relativeTime(new Date(chapter.release_date * 1000)),
+        locked: false,
+      })),
+      contentRating: parseRating(genres),
+    },
+    style,
+    titleUrl(id),
+  );
 }
 
 /**

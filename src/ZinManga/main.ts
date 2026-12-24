@@ -10,7 +10,7 @@ const BASE_URL = "https://www.zinmanga.net";
 const info = {
   id: "zinmanga",
   name: "ZinManga",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from zinmanga.net.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

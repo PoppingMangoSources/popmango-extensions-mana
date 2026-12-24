@@ -17,7 +17,7 @@ const BASE_URL = "https://noveldex.io";
 const info = {
   id: "noveldex-comics",
   name: "NovelDex(Comics)",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "The comics from noveldex.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -45,8 +45,8 @@ export class Target extends VineSource {
       comicsOnly: true,
       sections: [
         ROWS.featured,
-        ROWS.popular,
         topTen("Top 10 Comics"),
+        ROWS.popular,
         ROWS.latestComics,
         newestOfAll("New Comics"),
         ROWS.sale,

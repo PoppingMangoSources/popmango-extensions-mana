@@ -44,6 +44,28 @@ function dateOf(age: string): Date | undefined {
   return parseDate(age.replace(/mos\b/, "mo"));
 }
 
+/** A page without what nothing here reads. Its icons, comments and indents are almost half of it. */
+const trimmed = (html: string): string =>
+  html.replace(/<(svg|script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "").replace(/\s+/g, " ");
+
+/**
+ * The posters of Latest Chapters, cut out of an answer that has the whole front page. Parsing all
+ * of it once for each tab kept the app's own thread busy long enough to be seen.
+ */
+function postersIn(html: string): string {
+  return [...html.matchAll(/<div [^>]*\blatest-poster\b/g)]
+    .map(({ index }) => {
+      let depth = 0;
+      for (const tag of html.slice(index).matchAll(/<(\/?)div\b/g)) {
+        depth += tag[1] ? -1 : 1;
+        if (depth === 0) return html.slice(index, index + tag.index);
+      }
+      return "";
+    })
+    .join("</div>")
+    .concat("</div>");
+}
+
 /** The third version of the software, built on Laravel Livewire. */
 export class KeyoappLivewireSource extends KeyoappSource {
   protected readonly sorts = LIVEWIRE_SORTS;
@@ -75,7 +97,13 @@ export class KeyoappLivewireSource extends KeyoappSource {
       $,
       link.find("span, div").filter((_, node) => $(node).children().length === 0),
     );
-    const type = said.flatMap((label) => /^[^ -~]\S*\s+([A-Z].*)$/.exec(label)?.[1] ?? [])[0] ?? "";
+    const type =
+      said.flatMap((label) => /^[^ -~]\S*\s+([A-Z].*)$/.exec(label)?.[1] ?? [])[0] ??
+      // A search result says it only in the address of its language, as `main_genres=manga`.
+      /[?&]main_genres=([\w-]+)/.exec(
+        link.parent().find("a[href*='main_genres=']").attr("href") ?? "",
+      )?.[1] ??
+      "";
     // A slide names its newest chapter on the sites that show one there.
     const slide = said.find((label) => /^chapter \d/i.test(label));
     const poster = link.closest(".latest-poster");
@@ -111,7 +139,7 @@ export class KeyoappLivewireSource extends KeyoappSource {
   }
 
   protected parseHome(html: string, sections: readonly HomeSection[]): Map<string, Card[]> {
-    const $ = load(html);
+    const $ = load(trimmed(html));
     const rows = new Map<string, Card[]>();
     for (const { id, from } of sections) {
       let around: Cheerio<Element> | undefined;
@@ -136,9 +164,15 @@ export class KeyoappLivewireSource extends KeyoappSource {
   /** A tab is a call on the front page's own component, answered only within its session. */
   protected async readRow({ from }: HomeSection): Promise<Card[]> {
     if (!("tab" in from)) return [];
-    const $ = load(await this.recentPage(`${this.siteUrl}/`));
-    const script = $("script[data-update-uri]").first();
-    const snapshot = $("main#main-content > div").first().attr("wire:snapshot");
+    const page = await this.recentPage(`${this.siteUrl}/`);
+    const main = page.slice(page.indexOf('id="main-content"'));
+    const $ = load(
+      (/<script[^>]*\bdata-update-uri[^>]*>/.exec(page)?.[0] ?? "") +
+        "</script>" +
+        (/<div[^>]*\bwire:snapshot="[^"]*"[^>]*>/.exec(main)?.[0] ?? ""),
+    );
+    const script = $("script[data-update-uri]");
+    const snapshot = $("div").attr("wire:snapshot");
     const address = script.attr("data-update-uri");
     if (!snapshot || !address) return [];
     let answer: { components?: { effects?: { html?: string } }[] };
@@ -161,7 +195,7 @@ export class KeyoappLivewireSource extends KeyoappSource {
     } catch (error) {
       throw challengeAtRoot(error, this.siteUrl);
     }
-    const tab = load(answer.components?.[0]?.effects?.html ?? "");
+    const tab = load(trimmed(postersIn(answer.components?.[0]?.effects?.html ?? "")));
     return this.cards(tab, tab<Element, string>(".latest-poster"));
   }
 

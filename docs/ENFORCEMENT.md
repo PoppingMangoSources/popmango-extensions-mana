@@ -23,6 +23,8 @@ behaviour is a review task, not something a filename comparison establishes. A t
 | No explicit `any`, unavailable globals or direct serialized POST bodies | Source AST checks, including shared code; literals/comments are not mistaken for code |
 | Clients are not constructed in host initialization/image methods, or on every call | Source AST checks and `source-rules.mjs` |
 | No hand-written user-agent, repeated option id, second default, stray space in a title, or `owningLinks` without the site's own host | `source-rules.mjs`; a source with a reason is listed there with it |
+| A tile's pill and subtitle follow the house order; detailed rows open a home page and none sits right above the latest row | `test-tiles.mjs`, over the shared code and every built bundle |
+| No source makes a pill of its own, or a tile that opens a list | `source-rules.mjs` |
 | Icons are square PNGs | `source-rules.mjs` |
 | Every rule in `source-rules.mjs` is seen to fail and to pass | `test-source-rules.mjs`, which fails for a rule without both examples |
 | Every source behind Cloudflare meets a challenge in `getSectionsForPage`, at an address that can be solved | `test-cloudflare.mjs`, over every built bundle |
@@ -65,8 +67,8 @@ from the site, a device, or a reviewer. A static checker cannot prove them from 
 | Endpoints, selectors, fields, filters, sorting and pagination reflect the current site | Live responses through `bun run verify <Name>`, plus filter and next-page cases |
 | Every section, language, option and useful capability survives a port | Inventory against the reference and live site; inspect omissions explicitly |
 | The site is still at the address the source names | `bun run verify <Name>` fails when it redirects to another host |
-| A subtitle says two things at most, the chapter first; a detailed tile has no pill and does not repeat its heading | `bun run verify <Name>` prints a note under the home page |
-| Home names/order, title pills, info rows, labels and content-rating policy are correct | Request/output assertions where known; visual device review |
+| A subtitle says two things at most, the chapter first and as `Ch. 12`; a detailed tile has no pill and does not repeat its heading | `bun run verify <Name>` prints a note under the home page |
+| Home names, info rows, labels and content-rating policy are correct; no hero row is made of banners; novels are in the rows and search of a site that has them | Request/output assertions where known; visual device review |
 | IDs and chapter order preserve library entries and reading progress | Stable fixtures and migration checks, including cross-edition duplicates and extras |
 | No N+1 work, unnecessary migration requests, bad cache invalidation or client races | Request traces with concurrent calls; dedicated regression tests for observed failures |
 | Locks, coin restrictions and challenge completion reflect real access | Live restricted/unrestricted records; challenge/device tests |

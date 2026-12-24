@@ -45,7 +45,6 @@ import {
   isMigration,
   pageOf,
   resolveSortId,
-  isDetailedStyle,
   sectionById,
   toPageSections,
   type PreferenceValue,
@@ -117,7 +116,7 @@ import {
 const info: SourceInfo = {
   id: "mangadex",
   name: "MangaDex",
-  version: "1.2.6",
+  version: "1.2.7",
   description: "Scanlations in every language, from mangadex.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -131,8 +130,9 @@ const config: SourceConfig = {
   cloudflareResolutionURL: BASE_URL,
 };
 
-function isDetailed(sectionId: string): boolean {
-  return isDetailedStyle(sectionById(DISCOVER_SECTIONS, sectionId)?.style);
+function styleOf(sectionId: string): SectionStyle {
+  const section = sectionById([...DISCOVER_SECTIONS, ...ACCOUNT_SECTIONS], sectionId);
+  return section?.style ?? SectionStyle.Grid;
 }
 
 /** Which of the site's four ratings a host policy leaves standing. */
@@ -442,7 +442,7 @@ class MangaDexSource
     if (sectionId === SectionID.Library) return this.library(page, context);
     if (sectionId.startsWith(LIST_SECTION_PREFIX)) {
       const ids = await this.listMangaIds(sectionId.slice(LIST_SECTION_PREFIX.length), true);
-      return this.mangaPage(ids, page, context, false);
+      return this.mangaPage(ids, page, context, styleOf(sectionId));
     }
     if (CURATED_SECTIONS[sectionId]) return this.curatedList(sectionId, page, context);
 
@@ -453,7 +453,7 @@ class MangaDexSource
       page,
       context,
       hero,
-      detailed: isDetailed(sectionId),
+      style: styleOf(sectionId),
       order: { key: spec?.sort ?? SortID.Follows, value: "desc" },
       // Popular New Titles is the site's own row: most followed of what appeared this month.
       ...(hero
@@ -520,8 +520,8 @@ class MangaDexSource
       parseHighlight(entity, {
         quality,
         titles,
-        detailed: true,
-        ...labels,
+        labels,
+        style: SectionStyle.DetailedVerticalListGrouped,
         ...(newest.get(entity.id.toLowerCase())
           ? { latest: newest.get(entity.id.toLowerCase()) as ChapterEntity }
           : {}),
@@ -552,7 +552,7 @@ class MangaDexSource
     ]);
 
     const listId = lists[CURATED_SECTIONS[sectionId] ?? "recommended"];
-    return this.mangaPage(await this.listMangaIds(listId), page, context, isDetailed(sectionId), {
+    return this.mangaPage(await this.listMangaIds(listId), page, context, styleOf(sectionId), {
       ratings,
       quality,
       titles,
@@ -567,7 +567,7 @@ class MangaDexSource
     ids: readonly string[],
     page: number,
     context: SourceContext | undefined,
-    detailed: boolean,
+    style: SectionStyle,
     known?: { ratings: string[]; quality: string; titles: string[] },
   ): Promise<PagedSearchResult> {
     const slice = chunk(ids, PAGE_SIZE)[page - 1] ?? [];
@@ -587,7 +587,7 @@ class MangaDexSource
 
     return {
       results: reorderById(manga.data ?? [], slice).map((entity) =>
-        parseHighlight(entity, { quality, titles, detailed }),
+        parseHighlight(entity, { quality, titles, style }),
       ),
       isLastPage: page * PAGE_SIZE >= ids.length,
     };
@@ -596,7 +596,12 @@ class MangaDexSource
   /** Every title with a reading status on the account. */
   private async library(page: number, context?: SourceContext): Promise<PagedSearchResult> {
     const response = await this.api.getSigned<StatusResponse>("/manga/status");
-    return this.mangaPage(Object.keys(response.statuses ?? {}), page, context, false);
+    return this.mangaPage(
+      Object.keys(response.statuses ?? {}),
+      page,
+      context,
+      styleOf(SectionID.Library),
+    );
   }
 
   /**
@@ -835,7 +840,7 @@ class MangaDexSource
     page: number;
     context?: SourceContext;
     hero?: boolean;
-    detailed?: boolean;
+    style?: SectionStyle;
     order: { key: string; value: "asc" | "desc" };
     title?: string;
     ratings?: string[];
@@ -851,7 +856,7 @@ class MangaDexSource
     createdAtSince?: string;
     withChapters?: boolean;
   }): Promise<PagedSearchResult> {
-    const { page, context, hero = false, detailed = false, order } = options;
+    const { page, context, hero = false, style = SectionStyle.Grid, order } = options;
 
     const [defaultRatings, languages, quality, titles, chosenOriginal] = await Promise.all([
       this.ratings(context),
@@ -899,8 +904,7 @@ class MangaDexSource
       parseHighlight(entity, {
         quality,
         titles,
-        hero,
-        detailed,
+        style,
         ...(stats?.get(entity.id) ? { stats: stats.get(entity.id) as MangaStats } : {}),
       }),
     );

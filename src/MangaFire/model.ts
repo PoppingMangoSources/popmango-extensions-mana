@@ -73,16 +73,6 @@ export const SECTION_ORDERS: Record<string, string> = {
   [SectionID.RecentlyAdded]: "created_at",
 };
 
-/** What a tile writes under its title. */
-export type SubtitleStyle = "kind" | "updated";
-
-export const SECTION_SUBTITLES: Record<string, SubtitleStyle> = {
-  [SectionID.MostViewed]: "kind",
-  [SectionID.Trending]: "kind",
-  [SectionID.LatestUpdates]: "updated",
-  [SectionID.RecentlyAdded]: "kind",
-};
-
 export const FilterID = {
   Genres: "genres",
   GenreMode: "genre_mode",

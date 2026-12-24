@@ -94,27 +94,26 @@ rows in a detailed list. Only the vertical list styles render it.
 ## `src/common/highlights.ts` — the tile's pill, and where a request came from
 
 ```ts
-// The best thing the site says about this title, in the house order.
-const taken = firstFilled(score, viewLabel, typePill(kind), statusPill(state));
-const badge = toBadge(taken);                       // undefined for an empty label
-return { id, title, cover, ...(badge === undefined ? {} : { badge }), … };
+const { badge, subtitle } = tileText({
+  chapter: "Chapter 12", rating: "8.4", views: compactCount(series.views), type, status, genres,
+});                                               // ★ 8.4 over the cover, Ch. 12 • ⏯︎ 1.2K under it
 ```
 
-`Highlight.badge` is a frosted pill the app draws **over the cover on every shape of tile**,
-heroes and plain strips alike, so it is the one place these belong. `firstFilled` falls
-through the candidates in order: what the site grades the title (a rating, else what it has
-been read, else its likes, follows or comments), then what the title is, then where it has
-got to, then `""` for a cover with no pill. `Mark` holds the glyphs, and `typePill` /
-`statusPill` word the last two the way a pill wants them — a type as the bare word, a filled
-`🔗` for a status, where a `Pair` uses the outline `♤` and `◌`. Both run the word through
-`titleCase`, which every type and status should pass through wherever it is shown.
+`tileText` picks both from whatever facts it is given, in the house order. The pill takes the
+first of rating, views, likes, follows, reads, comments, type, status, number of chapters, genre
+and time. The subtitle takes two: the newest chapter, written `Ch. 12`, else the number of
+chapters, then the same list without what the pill took. Marks, capitals and blanks are its work,
+so pass each fact as the site has it. Two options change a row:
 
-Whatever it took comes out of that card's **subtitle**, or the same thing is printed twice a
-thumb's width from itself; since which one it took varies per title, compare against `taken`
-rather than assuming. Build that line with `subtitleOf(chapter, other)`: the chapter first
-wherever the site gives one, two things at most. Its **info rows keep everything** — they only render on the `Detailed*`
-styles, whose small thumbnails carry no pill, so a row dropped for the pill's sake is a row
-nobody sees. The app owns the tint, blur and shape; the text is all a source supplies.
+- `pill` puts that text over the cover whatever else there is, for a row about one thing: a
+  place in a chart, an editor's choice.
+- `lead` puts one fact right after the chapter, as in `Ch. 12 • Ongoing`.
+
+`toHighlight` in `src/common/series.ts` goes further: give it a `Card` and the row's style and it
+draws the whole tile, info rows included. Most sources need nothing else. Those rows keep
+everything the site said, since the detailed tiles that show them draw no pill. `subtitleOf` joins
+two facts for a heading a row words itself, and `Mark` holds the glyphs. The app owns the tint,
+blur and shape of a pill; the text is all a source supplies.
 
 `isMigration(context)` answers whether the host asked as part of moving a library between
 sources. Use it to skip whatever `getContent` fetches on top of the details themselves:

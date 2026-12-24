@@ -10,7 +10,7 @@ const BASE_URL = "https://mangaowl.io";
 const info = {
   id: "mangaowl",
   name: "MangaOwl",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga and manhwa from mangaowl.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

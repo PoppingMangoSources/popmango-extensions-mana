@@ -10,7 +10,7 @@ const BASE_URL = "https://www.zazamanga.com";
 const info = {
   id: "zazamanga",
   name: "ZazaManga",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from zazamanga.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

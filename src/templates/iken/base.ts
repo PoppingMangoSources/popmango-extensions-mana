@@ -43,13 +43,11 @@ import {
   type Listing,
 } from "../../common/series.ts";
 import {
-  COLLECTION,
   FilterID,
   SORTS,
   STATUSES,
   TYPES,
   type ChapterUpdate,
-  type Collection,
   type FullPost,
   type Genre,
   type IkenSection,
@@ -118,17 +116,6 @@ function toRanked({ slug, title, coverImage, tags }: TopSeries): Card {
   };
 }
 
-function toCollection({ slug, title, coverImage, worksCount }: Collection): Card {
-  const id = COLLECTION + slug;
-  return {
-    id,
-    title: clean(title),
-    cover: imageUrl(coverImage),
-    opens: id,
-    ...(worksCount ? { note: `${worksCount} Series` } : {}),
-  };
-}
-
 /** The newest chapters, brought together by the title they belong to. */
 function toUpdated(updates: readonly ChapterUpdate[]): Card[] {
   const cards = new Map<string, Card & { chapters: NonNullable<Card["chapters"]> }>();
@@ -150,13 +137,19 @@ function toUpdated(updates: readonly ChapterUpdate[]): Card[] {
 
 const TOP = "transformedTopSeries";
 
-/** The lists that between them have the titles in Most Popular, with their type and rating. */
-const FULLER = ["monthlyPosts", "weeklyPosts", "todayPosts", "latestMangaPosts"];
+/** The lists that say most of a title, for a row that names titles and little else. */
+const FULLER = [
+  "monthlyPosts",
+  "weeklyPosts",
+  "todayPosts",
+  "latestMangaPosts",
+  "latestNovelPosts",
+  "combinedSliderPosts",
+];
 
 /** The lists whose entries are not titles as every other list has them. */
 const READERS: Record<string, (entries: never[]) => Card[]> = {
   [TOP]: (entries: TopSeries[]) => entries.map(toRanked),
-  publishedCollections: (entries: Collection[]) => entries.map(toCollection),
   chapterUpdates: toUpdated,
 };
 
@@ -169,6 +162,15 @@ function listed(payload: Payload, name: string): unknown[] {
   }
   return (value as { data?: { posts?: unknown[] } } | undefined)?.data?.posts ?? [];
 }
+
+/** When the newest chapter that can be read came out. */
+const releasedAt = ({ chapters }: Post): number =>
+  Math.max(
+    0,
+    ...(chapters ?? [])
+      .filter((chapter) => !isLocked(chapter))
+      .map(({ becameFreeAt, createdAt }) => parseDate(becameFreeAt ?? createdAt)?.getTime() ?? 0),
+  );
 
 /** Every site on Iken. A site's `main.ts` says which rows its front page has. */
 export abstract class IkenSource extends SeriesSource<IkenSection> {
@@ -209,21 +211,31 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
     const rows = new Map<string, Card[]>();
     for (const { id, from } of sections) {
       if (!("data" in from)) continue;
-      const entries = listed(payload, from.data);
+      let entries = listed(payload, from.data);
+      if (from.and) {
+        entries = [...entries, ...listed(payload, from.and)].sort(
+          (a, b) => releasedAt(b as Post) - releasedAt(a as Post),
+        );
+      }
       const read = READERS[from.data];
       let cards = read ? read(entries as never[]) : this.cards(entries as Post[]);
       if (from.data === TOP) {
-        const known = new Map(
-          FULLER.flatMap((name) => this.cards(listed(payload, name) as Post[]))
-            .reverse()
-            .map((card) => [card.id, card]),
-        );
+        const known = this.known(payload);
         cards = cards.map((card) => ({ ...known.get(card.id), ...card }));
       }
       const drawn = cards.filter((card) => card.id && card.title && card.cover);
       if (drawn.length > 0) rows.set(id, drawn);
     }
     return rows;
+  }
+
+  /** What the front page's lists say of the titles in them, by title. */
+  protected known(payload: Payload): Map<string, Card> {
+    return new Map(
+      FULLER.flatMap((name) => this.cards(listed(payload, name) as Post[]))
+        .reverse()
+        .map((card) => [card.id, card]),
+    );
   }
 
   private cards(posts: readonly Post[]): Card[] {
@@ -255,15 +267,7 @@ export abstract class IkenSource extends SeriesSource<IkenSection> {
     return this.listing(path, page, parameters);
   }
 
-  private async collection(slug: string): Promise<Listing> {
-    const { collection } = await this.data<{ collection: { works: { post: Post }[] } }>(
-      `${this.apiUrl}/collections/${encodeURIComponent(slug)}`,
-    );
-    return { cards: this.cards(collection.works.map(({ post }) => post)), isLastPage: true };
-  }
-
   protected more(listId: string, page: number): Promise<Listing> | undefined {
-    if (listId.startsWith(COLLECTION)) return this.collection(listId.slice(COLLECTION.length));
     const list = sectionById(this.rows, listId)?.more;
     return list && this.list(list, page);
   }

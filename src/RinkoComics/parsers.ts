@@ -7,6 +7,7 @@ import {
   ContentType,
   DefinedLanguages,
   PublicationStatus,
+  SectionStyle,
   type Chapter,
   type Content,
   type Highlight,
@@ -27,23 +28,30 @@ import {
   resolveUrl,
   panelMode,
   Mark,
-  statusPill,
   summaryFromHtml,
+  sectionById,
   text,
+  tileText,
   titleCase,
-  toBadge,
 } from "../common/index.ts";
+import {
+  newestOnly,
+  readable,
+  toHighlight as drawTile,
+  type Card,
+  type ChapterLine,
+  type Listing,
+} from "../common/series.ts";
 import {
   BASE_URL,
   CHAPTER_SELECTOR,
-  LATEST_CHAPTERS_SHOWN,
+  DISCOVER_SECTIONS,
   LOAD_MORE_SELECTOR,
   LOCK_MARK,
   LOCK_SUFFIX,
   NOVEL_TEXT_SELECTOR,
   SectionID,
   TypeID,
-  type Card,
   type ChapterRow,
   type TitleKind,
 } from "./model.ts";
@@ -107,7 +115,7 @@ type CardSelectors = {
 function parseCards(
   $: CheerioAPI,
   selectors: CardSelectors,
-  enrich?: (card: Cheerio<AnyNode>, into: Card) => void,
+  read?: (card: Cheerio<AnyNode>) => Partial<Card>,
 ): Card[] {
   const cards: Card[] = [];
   const seen = new Set<string>();
@@ -124,15 +132,7 @@ function parseCards(
     if (!cover) return;
     seen.add(id);
 
-    const entry: Card = {
-      id,
-      title,
-      cover,
-      genres: cardGenres($, card),
-      chapters: [],
-    };
-    enrich?.(card, entry);
-    cards.push(entry);
+    cards.push({ id, title, cover, genres: cardGenres($, card), ...read?.(card) });
   });
 
   return cards;
@@ -145,10 +145,8 @@ function parseCards(
  * kept rather than just the newest readable one — a locked chapter still says what has
  * landed and when the free run will reach it.
  */
-function latestChapters($: CheerioAPI, card: Cheerio<AnyNode>, into: Card): void {
-  const badge = firstText(card, ".chapter-badge");
-  if (badge) into.chapterCount = badge;
-
+function latestChapters($: CheerioAPI, card: Cheerio<AnyNode>): ChapterLine[] {
+  const chapters: ChapterLine[] = [];
   for (const node of card.find("a.chapter-item").toArray()) {
     const row = $(node);
     const href = row.attr("href") ?? "";
@@ -163,10 +161,9 @@ function latestChapters($: CheerioAPI, card: Cheerio<AnyNode>, into: Card): void
 
     // The stamp is written as a bare span beside the label, in the site's relative wording.
     const stamp = text(row.children("span").last());
-    const uploaded = stamp ? parseDate(stamp) : undefined;
-
-    into.chapters.push({ label, ...(uploaded ? { uploaded } : {}), locked });
+    chapters.push({ label, age: relativeTime(parseDate(stamp)), locked });
   }
+  return chapters;
 }
 
 /**
@@ -213,15 +210,12 @@ function sectionCards($: CheerioAPI, sectionId: string): Card[] {
           title: "h2",
           cover: "img",
         },
-        (card, into) => {
-          into.summary = firstText(card, "p");
-          into.genres = chipGenres(
+        (card) => ({
+          genres: chipGenres(
             $,
             card.find("div.flex-wrap > span").first().parent().children("span"),
-          );
-          const count = /^(\d+) chapters$/.exec(text(card.find("span.text-subtle").last()));
-          if (count) into.chapterCount = count[1];
-        },
+          ),
+        }),
       );
     case SectionID.Pinned:
       return parseCards(
@@ -231,10 +225,12 @@ function sectionCards($: CheerioAPI, sectionId: string): Card[] {
           title: ".line-clamp-2",
           cover: "img",
         },
-        (card, into) => {
+        (card) => {
           const rank = text(card.children("span").first());
-          if (/^\d+$/.test(rank)) into.rank = rank;
-          into.genres = chipGenres($, card.find("span.truncate"));
+          return {
+            genres: chipGenres($, card.find("span.truncate")),
+            ...(/^\d+$/.test(rank) ? { rank: `#${rank}` } : {}),
+          };
         },
       );
     case SectionID.Novels:
@@ -252,17 +248,17 @@ function sectionCards($: CheerioAPI, sectionId: string): Card[] {
           title: "a.line-clamp-2",
           cover: "img",
         },
-        (card, into) => latestChapters($, card, into),
+        (card) => ({ chapters: latestChapters($, card) }),
       );
     default:
       return [];
   }
 }
 
-export function parseBrowse(html: string): { results: Card[]; isLastPage: boolean } {
+export function parseBrowse(html: string): Listing {
   const $ = load(html);
 
-  const results = parseCards(
+  const cards = parseCards(
     $,
     {
       card: "#cwBrowse ul > li",
@@ -270,13 +266,13 @@ export function parseBrowse(html: string): { results: Card[]; isLastPage: boolea
       title: ".line-clamp-2",
       cover: "img",
     },
-    (card, into) => {
-      const status = text(card.find("span.text-subtle").last());
-      if (status) into.status = status;
-    },
+    (card) => ({
+      // The chapter a title has got to is printed over its cover.
+      chapters: newestOnly(text(card.find("span.absolute.bottom-1\\.5").first())),
+    }),
   );
 
-  return { results, isLastPage: $("#cwBrowse a.next, #cwBrowse a[rel=next]").length === 0 };
+  return { cards, isLastPage: $("#cwBrowse a.next, #cwBrowse a[rel=next]").length === 0 };
 }
 
 /** The theme puts its genre checkboxes on the browse page rather than in a form. */
@@ -297,64 +293,18 @@ export function parseGenres(html: string): Option[] {
   return options;
 }
 
-/**
- * The pill over a tile's cover: the site's own rank where it ranks a row, else where the
- * title has got to. A card the site prints neither on wears no pill.
- */
-function buildBadge(card: Card): string {
-  if (card.rank) return `#${card.rank}`;
-  return statusPill(titleCase(card.status));
-}
+/** What the site heads its slider with, which is what every title in it has in common. */
+const EDITORS_CHOICE = "\u272e Editor's Choice";
 
-/**
- * What a tile writes under its title.
- *
- * Editor's Choice is the one card the site writes a blurb for, so that blurb is what its
- * hero carries; elsewhere the genres the card prints say what kind of story it is.
- *
- * The release rows say nothing on this line: their chapters are rows of their own beneath
- * it, and repeating the newest one here would print it twice.
- */
-function buildSubtitle(card: Card, sectionId: string): string {
-  if (sectionId === SectionID.Latest || sectionId === SectionID.NovelLatest) return "";
-  if (sectionId === SectionID.Hot) return card.summary ?? card.genres.slice(0, 3).join(", ");
-  return card.genres.slice(0, 3).join(", ");
-}
-
-/**
- * The rows a vertical list draws beneath a title — the site's own recent releases, each
- * against the time it landed, with a padlock on the ones it has held back.
- */
-function buildInfoRows({ chapters }: Card, hideLocked: boolean): Pair[] {
-  const shown = hideLocked ? chapters.filter((chapter) => !chapter.locked) : chapters;
-  const newest = chapters[0]?.uploaded;
-  // With every chapter it lists locked, a title stays in the row and says when it moved.
-  // Leaving it out would empty the row whenever the newest releases are all paid ones.
-  if (shown.length === 0 && newest) return [{ key: "Updated", value: relativeTime(newest) }];
-  return shown.slice(0, LATEST_CHAPTERS_SHOWN).map((chapter) => ({
-    key: chapter.locked ? `${LOCK_MARK} ${chapter.label}` : chapter.label,
-    value: chapter.uploaded ? relativeTime(chapter.uploaded) : "",
-  }));
-}
-
-export function toHighlight(card: Card, sectionId: string, hideLocked = false): Highlight {
-  const releases = sectionId === SectionID.Latest || sectionId === SectionID.NovelLatest;
-  const subtitle = buildSubtitle(card, sectionId);
-  const info = releases ? buildInfoRows(card, hideLocked) : [];
-  // The hero draws its artwork full-bleed under the blurb; a pill there covers the art.
-  const badge = releases || sectionId === SectionID.Hot ? undefined : toBadge(buildBadge(card));
-
-  return {
-    id: card.id,
-    title: card.title,
-    cover: card.cover,
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    ...(info.length === 0 ? {} : { info }),
+export function toHighlight(card: Card, sectionId = "", hideLocked = false): Highlight {
+  const tile = drawTile(
     // The catalogue is all-ages; the site publishes nothing it grades otherwise.
-    contentRating: ContentRating.SAFE,
-    webUrl: contentUrl(card.id),
-  };
+    { ...(hideLocked ? readable(card) : card), contentRating: ContentRating.SAFE },
+    sectionById(DISCOVER_SECTIONS, sectionId)?.style ?? SectionStyle.Grid,
+    contentUrl(card.id),
+  );
+  if (sectionId !== SectionID.Hot) return tile;
+  return { ...tile, ...tileText({ genres: card.genres ?? [] }, { pill: EDITORS_CHOICE }) };
 }
 
 function parseStatus(raw: string): PublicationStatus | undefined {

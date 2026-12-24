@@ -6,6 +6,7 @@ import {
   DefinedLanguages,
   SearchExcludableMultiPickerSheet,
   SearchPicker,
+  SectionStyle,
   type Chapter,
   type ChapterData,
   type ChapterSource,
@@ -57,7 +58,6 @@ import {
   HOME_CACHE_MS,
   PREFERENCE_DEFAULTS,
   PreferenceID,
-  SECTION_SUBTITLES,
   SORT_OPTIONS,
   SortID,
   TAXONOMY_LIFETIME_MS,
@@ -82,7 +82,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "rokaricomics",
   name: "RokariComics",
-  version: "1.2.6",
+  version: "1.2.7",
   description: "Comics from rokaricomics.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -249,7 +249,7 @@ class RokariComicsSource
     if (!sectionById(DISCOVER_SECTIONS, sectionID)) return { items: [] };
 
     const cards = (await this.homeSections())[sectionID] ?? [];
-    const style = SECTION_SUBTITLES[sectionID] ?? "chapter";
+    const style = sectionById(DISCOVER_SECTIONS, sectionID)?.style ?? SectionStyle.Grid;
     return { items: cards.map((card) => toHighlight(card, style)) };
   }
 
@@ -296,7 +296,7 @@ class RokariComicsSource
       }),
     );
 
-    return { results: results.map((card) => toHighlight(card, "chapter")), isLastPage };
+    return { results: results.map((card) => toHighlight(card, SectionStyle.Grid)), isLastPage };
   }
 
   async getContent(contentId: string): Promise<Content> {

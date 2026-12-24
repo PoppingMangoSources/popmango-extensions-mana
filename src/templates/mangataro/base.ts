@@ -107,11 +107,6 @@ function toCard(title: SiteTitle): Card {
   const chapters = title.chapter_number
     ? [lineOf(title.chapter_number)]
     : (title.last_3_chapters ?? []).map(({ chapter, time }) => lineOf(chapter, time));
-  const note = followers
-    ? `${Mark.Likes} ${compactCount(followers)}`
-    : reads
-      ? `${Mark.Views} ${compactCount(reads)}`
-      : "";
   return {
     id: idIn(title.manga_permalink ?? title.manga_url ?? title.url ?? title.permalink),
     title: clean(title.title ?? title.manga_title ?? ""),
@@ -119,7 +114,8 @@ function toCard(title: SiteTitle): Card {
     type: title.type ?? title.manga_type ?? "",
     status: title.status ?? title.manga_status ?? "",
     ...(isScored(score) ? { score: String(Number.parseFloat(score)) } : {}),
-    ...(note ? { note } : {}),
+    ...(followers ? { follows: compactCount(followers) } : {}),
+    ...(reads ? { reads: compactCount(reads) } : {}),
     ...(chapters.length > 0 ? { chapters } : {}),
   };
 }

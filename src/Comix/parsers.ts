@@ -16,16 +16,14 @@ import {
   compactCount,
   contentTypeOf,
   decodeEntities,
-  firstFilled,
   mangaUpdatesId,
   panelMode,
   parseDate,
   resolveUrl,
   subtitleOf,
   summaryFromHtml,
+  tileText,
   titleCase,
-  toBadge,
-  typePill,
   withCovers,
 } from "../common/index.ts";
 import {
@@ -67,41 +65,40 @@ const scoreOf = ({ ratedAvg }: ApiTitle): string =>
   ratedAvg ? `${Mark.Rating} ${ratedAvg.toFixed(1)}` : "";
 
 const chapterOf = ({ latestChapter }: ApiTitle): string =>
-  latestChapter ? `Chapter ${latestChapter}` : "";
+  latestChapter ? `Ch. ${latestChapter}` : "";
 
 const rows = (...pairs: [key: string, value: string][]): Pair[] =>
   pairs.filter(([, value]) => value).map(([key, value]) => ({ key, value }));
 
 const marked = (mark: string, value: string): string => (value ? `${mark} ${value}` : "");
 
-/** A pill over the cover and the chapter beneath it. */
-function pilled(pill: string, chapter: string): Partial<Highlight> {
-  const badge = toBadge(pill);
-  return { ...(chapter ? { subtitle: chapter } : {}), ...(badge ? { badge } : {}) };
-}
-
 /** What a tile says besides its cover and title, which its row's style decides. */
-function tileText(item: ApiTitle, tile: TileStyle, rank: number): Partial<Highlight> {
+function factsOf(item: ApiTitle, tile: TileStyle, rank: number): Partial<Highlight> {
   const type = titleCase(item.type);
   const chapter = chapterOf(item);
   const updated = item.chapterUpdatedAtFormatted ?? "";
-  if (tile === "rank") return pilled(`#${rank}`, chapter);
-  if (tile === "time") return pilled(updated, chapter);
-  if (tile === "type") return pilled(typePill(type), chapter);
-  if (tile === "simple") {
-    const badge = toBadge(firstFilled(scoreOf(item), typePill(type)));
-    const subtitle = subtitleOf(chapter, badge?.text === type ? "" : type);
-    return { ...(subtitle ? { subtitle } : {}), ...(badge ? { badge } : {}) };
+  if (tile === "ranked" || tile === "latest") {
+    const subtitle = tile === "latest" ? chapter : subtitleOf(chapter, updated);
+    const info = rows(
+      ["Updated", tile === "latest" ? updated : ""],
+      ["Follows", tile === "ranked" ? marked(Mark.Likes, compactCount(item.followsTotal)) : ""],
+      ["Type", marked(Mark.Type, type)],
+      ["Status", marked(Mark.Status, statusOf(item))],
+      ["Rating", scoreOf(item)],
+    );
+    return { ...(subtitle ? { subtitle } : {}), info };
   }
-  const subtitle = tile === "latest" ? chapter : subtitleOf(chapter, updated);
-  const info = rows(
-    ["Updated", tile === "latest" ? updated : ""],
-    ["Follows", tile === "ranked" ? marked(Mark.Likes, compactCount(item.followsTotal)) : ""],
-    ["Type", marked(Mark.Type, type)],
-    ["Status", marked(Mark.Status, statusOf(item))],
-    ["Rating", scoreOf(item)],
+  const pills = { rank: `#${rank}`, time: updated, type, simple: "" };
+  return tileText(
+    {
+      chapter,
+      rating: scoreOf(item),
+      follows: compactCount(item.followsTotal),
+      status: statusOf(item),
+      ...(tile === "type" ? {} : { type }),
+    },
+    { pill: pills[tile] },
   );
-  return { ...(subtitle ? { subtitle } : {}), info };
 }
 
 /** `rank` is the title's place in a ranking, counted from one. */
@@ -116,7 +113,7 @@ export function parseTile(
     id: item.hid,
     title: decodeEntities(clean(item.title)),
     cover: coverOf(item, largeCovers),
-    ...tileText(item, tile, rank),
+    ...factsOf(item, tile, rank),
     ...(contentRating === undefined ? {} : { contentRating }),
     webUrl: titleUrl(item.hid),
   };

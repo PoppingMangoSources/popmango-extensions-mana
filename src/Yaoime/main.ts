@@ -68,7 +68,7 @@ import { TAG_GROUPS } from "./tags.ts";
 const info: SourceInfo = {
   id: "yaoime",
   name: "Yaoime",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Boys' love manga, manhwa, manhua and doujinshi in many languages from yaoi.me.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

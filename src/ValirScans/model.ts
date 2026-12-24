@@ -25,9 +25,6 @@ export const LOCK_SUFFIX = "#lock";
 /** The site marks a chapter it has locked; the tick of a padlock says so at a glance. */
 export const LOCK_MARK = "🔒";
 
-/** The house mark for a view count, the same one the other sources here use. */
-export const VIEWS_MARK = "⏯︎";
-
 /** Stops a runaway `totalPages` from turning one chapter list into hundreds of requests. */
 export const MAX_CHAPTER_PAGES = 20;
 
@@ -50,9 +47,6 @@ export const PAGE_CACHE_MS = 30_000;
 
 /** How long the browse page's genre and tag lists are kept before they are read again. */
 export const TAXONOMY_LIFETIME_MS = 24 * 60 * 60 * 1000;
-
-/** How many of a title's newest chapters a Latest Comic Updates row lists beneath it. */
-export const LATEST_CHAPTERS_SHOWN = 3;
 
 export const SectionID = {
   Featured: "featured",
@@ -116,19 +110,6 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
     viewMore: false,
   },
 ];
-
-/** What each row writes under a title, so no two say the same thing down the page. */
-export const SECTION_SUBTITLES: Record<string, SubtitleStyle> = {
-  [SectionID.Featured]: "hero",
-  [SectionID.MostPopular]: "rank",
-  [SectionID.LatestComics]: "chapters",
-  [SectionID.PopularToday]: "stats",
-  [SectionID.EditorsPicks]: "stats",
-  [SectionID.NewSeries]: "stats",
-  [SectionID.LatestNovels]: "chapters",
-};
-
-export type SubtitleStyle = "hero" | "rank" | "chapters" | "stats";
 
 export const FilterID = {
   Mode: "mode",

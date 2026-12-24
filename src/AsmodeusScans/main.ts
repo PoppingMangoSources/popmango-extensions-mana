@@ -10,7 +10,7 @@ const BASE_URL = "https://asmotoon.com";
 const info = {
   id: "asmotoon",
   name: "AsmodeusScans",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics and novels from asmotoon.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

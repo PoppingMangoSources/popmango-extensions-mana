@@ -61,13 +61,6 @@ export type ChapterUpdate = {
   updatedAt?: string | null;
 };
 
-export type Collection = {
-  slug: string;
-  title: string;
-  coverImage?: string | null;
-  worksCount?: number;
-};
-
 export type ReaderChapter = {
   title?: string | null;
   number: number;
@@ -79,8 +72,11 @@ export type ReaderChapter = {
 /** A list the API answers with a page at a time, by its path and what it takes. */
 export type ListQuery = { path: "/posts" | "/query" } & Record<string, string | boolean>;
 
-/** Where a row is: a list in the front page's data, or a request of its own. */
-type From = { data: string } | { list: ListQuery };
+/**
+ * Where a row is: a list in the front page's data, or a request of its own. `and` is a second
+ * list the site keeps apart from the first, put in with it by date.
+ */
+type From = { data: string; and?: string } | { list: ListQuery };
 
 export type IkenSection = SeriesSection<From> & {
   /** The list that has more of the same, where the site has one. */
@@ -97,10 +93,7 @@ export const FilterID = {
   AddedBefore: "added-before",
 } as const;
 
-/** What the id of a collection starts with, where a home row's id would be. */
-export const COLLECTION = "collection/";
-
-const row = (
+export const row = (
   id: string,
   title: string,
   from: From,
@@ -144,7 +137,6 @@ export const ROWS = {
     COMICS,
   ),
   new: row("new", "New Releases", { list: NEWEST }),
-  collections: row("collections", "Collections", { data: "publishedCollections" }),
   popular: asChart(row("popular", "Most Popular", { data: "transformedTopSeries" })),
   weekly: { ...row("weekly", "Popular • Weekly", { data: "weeklyPosts" }), ranked: true },
   updates: row("updates", "Latest Updates", { data: "chapterUpdates" }),

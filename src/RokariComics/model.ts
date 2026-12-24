@@ -38,9 +38,6 @@ export const TAXONOMY_LIFETIME_MS = 24 * 60 * 60 * 1000;
 /** How many of a title's newest chapters a Latest Updates row lists beneath it. */
 export const LATEST_CHAPTERS_SHOWN = 3;
 
-/** How many genres a ranked row names. A third wraps and crowds the tile out of its row. */
-export const GENRES_SHOWN = 2;
-
 export const SectionID = {
   Featured: "featured",
   Latest: "latest-updates",
@@ -56,19 +53,6 @@ export const RANKING_RANGE: Record<string, string> = {
   [SectionID.PopularWeekly]: "weekly",
   [SectionID.PopularMonthly]: "monthly",
   [SectionID.PopularAllTime]: "alltime",
-};
-
-export type SubtitleStyle = "hero" | "chapters" | "chapter" | "rank";
-
-/** What each row writes under a title, so no two say the same thing down the page. */
-export const SECTION_SUBTITLES: Record<string, SubtitleStyle> = {
-  [SectionID.Featured]: "hero",
-  [SectionID.Latest]: "chapters",
-  [SectionID.PopularToday]: "chapter",
-  [SectionID.Recommendation]: "chapter",
-  [SectionID.PopularWeekly]: "rank",
-  [SectionID.PopularMonthly]: "chapter",
-  [SectionID.PopularAllTime]: "chapter",
 };
 
 /**

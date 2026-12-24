@@ -66,14 +66,16 @@ const OPTIONS_LIFETIME_MS = 24 * 60 * 60_000;
 /** The width covers are asked for in, where the site has them resized on the way. */
 const COVER_WIDTH = 450;
 
-const TILES =
-  ".bsx, .utao, .serieslist li, .violet-ep-panel, .madara-collection-card, .madara-collection-work, .violet-genre-tile";
+const TILES = ".bsx, .utao, .serieslist li, .violet-ep-panel";
 
 /** What a list page lists, next to what its sidebar does. */
-const MAIN = ".postbody, .madara-collection-works";
+const MAIN = ".postbody";
 
 const SLIDES =
   ".big-slider .swiper-slide, .slidtop .slide-item, .slidernew .swiper-slide, .swiper-slide:has(.tv3-slider__img)";
+
+/** A tile's newest chapter, where the site has it in a comment. */
+const HIDDEN_CHAPTER = /<!--\s*<div class="epxs">([^<]*\d[^<]*)<\/div>/;
 
 /** Slides drawn from a wide banner, which would be cut to a sliver as a cover. */
 const BANNER = ".slider-content, .tv3-slider__img";
@@ -156,6 +158,12 @@ export abstract class ThemesiaSource extends SeriesSource<ThemesiaSection> {
   private chapterLines($: CheerioAPI, tile: Cheerio<Element>): ChapterLine[] {
     const rows = tile.find("ul li:has(a), .chapter-list > a:has(.epxs)").toArray();
     const lines = rows.length > 0 ? rows.map((row) => $(row)) : [tile];
+    // Some sites comment the newest chapter out of a tile and still fill it in.
+    const hidden =
+      tile.find(".epxs").length > 0 ? undefined : HIDDEN_CHAPTER.exec(tile.html() ?? "");
+    if (hidden && rows.length === 0) {
+      return [{ label: this.chapterLabel(hidden[1]!), age: "", locked: false }];
+    }
     return lines.flatMap((line) => {
       const name = line.find(".fivchap, .epxs, .slidlc").first();
       const label = this.chapterLabel(
@@ -175,11 +183,7 @@ export abstract class ThemesiaSource extends SeriesSource<ThemesiaSection> {
     const tile = $(element);
     const links = (tile.is("a") ? tile : tile.find("a[href]")).toArray().map((link) => $(link));
     const link = links.find((each) => this.titleIdFrom(each.attr("href")));
-    // A collection or a genre has a tile too, which opens its list.
-    const opens = link
-      ? ""
-      : (/\/((?:collections|genres)\/[^/?#]+)/.exec(links[0]?.attr("href") ?? "")?.[1] ?? "");
-    const id = this.titleIdFrom(link?.attr("href")) || opens;
+    const id = this.titleIdFrom(link?.attr("href"));
     // An editor's pick keeps its cover beside it, under the same number.
     const image = tile.is(".violet-ep-panel")
       ? $(`.violet-ep-cover[data-index="${tile.attr("data-index")}"] img`).first()
@@ -214,7 +218,6 @@ export abstract class ThemesiaSource extends SeriesSource<ThemesiaSection> {
       ),
       ...(Number.parseFloat(score) > 0 ? { score } : {}),
       ...(chapters.length > 0 ? { chapters } : {}),
-      ...(opens ? { opens } : {}),
     };
   }
 
@@ -285,11 +288,6 @@ export abstract class ThemesiaSource extends SeriesSource<ThemesiaSection> {
   }
 
   protected more(listId: string, page: number): Promise<Listing> | undefined {
-    // The collections and genres that tiles open.
-    if (listId.includes("/")) {
-      const url = `${this.siteUrl}/${listId}/`;
-      return this.listing(page > 1 ? `${url}page/${page}/` : url);
-    }
     const browse = sectionById(this.site.sections, listId)?.browse;
     return browse && this.browse(browse, page);
   }

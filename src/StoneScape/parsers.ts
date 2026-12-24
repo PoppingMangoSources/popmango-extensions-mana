@@ -9,25 +9,23 @@ import {
   type Content,
   type Highlight,
   type Pair,
+  type SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
 import {
   panelMode,
   clean,
-  decodeEntities,
+  compactCount,
   relativeTime,
+  decodeEntities,
   resolveUrl,
-  subtitleOf,
   summaryFromHtml,
-  firstFilled,
-  statusPill,
   titleCase,
-  toBadge,
-  typePill,
   chapterDocument,
   escapeHtml,
 } from "../common/index.ts";
+import { readable, toHighlight as drawTile } from "../common/series.ts";
 import {
   BASE_URL,
   CONTENT_RATING_GENRES,
@@ -85,10 +83,12 @@ export function parseRating(genres: readonly string[] | null | undefined): Conte
   return ContentRating.SAFE;
 }
 
+const isNovel = (series: Series): boolean => (series.contentType ?? "").toLowerCase() === "novel";
+
 /** The catalogue is Korean unless a series says otherwise. */
 function parseContentType(series: Series): ContentType {
   // A novel opens in the book reader, whatever country it comes from.
-  if ((series.contentType ?? "").toLowerCase() === "novel") return ContentType.NOVEL;
+  if (isNovel(series)) return ContentType.NOVEL;
   switch ((series.countryOfOrigin ?? "").toUpperCase()) {
     case "JP":
       return ContentType.MANGA;
@@ -112,14 +112,6 @@ export function formatChapterNumber(value: string | null | undefined): string {
   return Number.isFinite(number) ? String(number) : raw;
 }
 
-/** Six figures of views would push everything else off a tile's row. */
-function compactCount(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value) || value < 0) return "";
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  return String(value);
-}
-
 function viewCount(series: Series): number | undefined {
   if (series.totalViews == null) return undefined;
   const value = Number.parseInt(String(series.totalViews), 10);
@@ -138,20 +130,9 @@ function genreTitle(genre: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-/**
- * What a tile puts under its title. A row that draws no info rows has only this line, so
- * each section says the thing its own ranking is about.
- */
-export type SubtitleStyle = "chapter" | "kind" | "views" | "hero";
-
-export type HighlightOptions = {
-  /** A hero card is cropped wide and shows no info rows. */
-  hero?: boolean;
-  subtitle?: SubtitleStyle;
-};
-
-/** The site files everything by country; its own word for the format follows from that. */
+/** The site files its comics by country; its own word for the format follows from that. */
 function formatKind(series: Series): string {
+  if (isNovel(series)) return "Novel";
   switch ((series.countryOfOrigin ?? "").toUpperCase()) {
     case "JP":
       return "Manga";
@@ -167,126 +148,30 @@ function formatStatus(series: Series): string {
 }
 
 /**
- * The site's word for the state, behind the house symbol.
- *
- * These glyphs are the text-presentation forms on purpose. A `Pair` and a subtitle both
- * take plain text — `systemImage` lives on `UIButtonOptions` and nowhere a tile can reach —
- * so a symbol here is a character, and an emoji one would render in colour beside the
- * filled marks around it. `⏯︎` carries U+FE0E for exactly that reason: without it the
- * base codepoint draws as an emoji.
- */
-function statusOf(series: Series): string {
-  const status = formatStatus(series);
-  return status ? `◌ ${status}` : "";
-}
-
-/**
  * Every listing endpoint returns the rating, genres, views and last chapter alongside the
  * cover, so a tile is filled without a second request per row.
  */
-export function parseHighlight(series: Series, options: HighlightOptions = {}): Highlight {
-  const { hero = false, subtitle: style = hero ? "hero" : "chapter" } = options;
-
-  const chapter = formatChapterNumber(series.latestChapter?.chapterNumber);
-  const uploaded = parseTimestamp(
-    series.latestChapter?.createdAt ?? series.lastChapterUploadedAt ?? series.updatedAt,
-  );
-  const score = formatScore(series.averageRating);
-  const views = compactCount(viewCount(series));
-  // Two genres: the third wraps and pushes the tile out of its row.
-  const genres = (series.genres ?? []).slice(0, 2).map(genreTitle).filter(Boolean);
-
-  // The pill falls through the house order: what the site grades the series, then what it
-  // is, then where it has got to. Whatever it takes is left out of the lines below it.
-  const viewLabel = views ? `⏯︎ ${views}` : "";
-  const kind = formatKind(series);
-  const state = statusOf(series);
-  const taken = firstFilled(score, viewLabel, typePill(kind), statusPill(formatStatus(series)));
-
-  // A detailed row draws no pill over its thumbnail, so its rows are the whole of what the
-  // reader is told — they carry everything the site said, the pill's pick included.
-  const info = hero
-    ? []
-    : buildInfoRows(style, { chapter, uploaded, genres, views, status: state, score });
-
-  const subtitle = buildSubtitle(series, style, { chapter, views, taken });
-  const badge = toBadge(taken);
-
-  return {
+export function toHighlight(series: Series, style: SectionStyle, showLocked: boolean): Highlight {
+  const newest = series.latestChapter ? [series.latestChapter] : [];
+  const count = series.chapterCount ?? 0;
+  const card = {
     id: series.slug,
     title: decodeEntities(clean(series.title)),
     cover: coverUrl(series),
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    ...(info.length === 0 ? {} : { info }),
+    type: formatKind(series),
+    status: formatStatus(series),
+    score: formatScore(series.averageRating),
+    views: compactCount(viewCount(series)),
+    genres: (series.genres ?? []).map(genreTitle),
+    count: count > 0 ? `${count} ${count === 1 ? "Chapter" : "Chapters"}` : "",
+    chapters: (series.recentChapters?.length ? series.recentChapters : newest).map((chapter) => ({
+      label: `Chapter ${formatChapterNumber(chapter.chapterNumber)}`,
+      age: relativeTime(parseTimestamp(chapter.createdAt ?? series.lastChapterUploadedAt)),
+      locked: chapter.locked === true,
+    })),
     contentRating: parseRating(series.genres),
-    webUrl: seriesUrl(series.slug),
   };
-}
-
-type InfoParts = {
-  chapter: string;
-  uploaded: Date | undefined;
-  genres: readonly string[];
-  views: string;
-  status: string;
-  score: string;
-};
-
-function buildInfoRows(style: SubtitleStyle, parts: InfoParts): Pair[] {
-  const rows: Record<string, Pair | undefined> = {
-    rating: parts.score ? { key: "Rating", value: parts.score } : undefined,
-    updated: parts.uploaded ? { key: "Updated", value: relativeTime(parts.uploaded) } : undefined,
-    genres:
-      parts.genres.length > 0
-        ? { key: parts.genres.length > 1 ? "Genres" : "Genre", value: parts.genres.join(", ") }
-        : undefined,
-    views: parts.views ? { key: "Views", value: `⏯︎ ${parts.views}` } : undefined,
-    status: parts.status ? { key: "Status", value: parts.status } : undefined,
-  };
-
-  // A format-led row gives its subtitle over to the format alone, so the count the section
-  // was ranked on leads the rows with the state of the series directly beneath it.
-  const order =
-    style === "kind" ? ["rating", "views", "status"] : ["rating", "updated", "genres", "views"];
-
-  return (
-    order
-      .map((name) => rows[name])
-      .filter((row): row is Pair => row !== undefined)
-      // A tile stretches its whole row past about five lines. Everything the site said fits
-      // inside that, so nothing is dropped for want of room.
-      .slice(0, 5)
-  );
-}
-
-function buildSubtitle(
-  series: Series,
-  style: SubtitleStyle,
-  parts: { chapter: string; views: string; taken: string },
-): string {
-  const chapterLabel = parts.chapter ? `Chapter ${parts.chapter}` : "";
-  const counted = parts.views ? `⏯︎ ${parts.views}` : "";
-  // The pill above may already be showing the count, in which case this line does not.
-  const viewLabel = counted === parts.taken ? "" : counted;
-
-  // The other rows have the count in a row of its own beneath.
-  return subtitleOf(chapterLabel, style === "hero" || style === "views" ? viewLabel : "");
-}
-
-/**
- * A tile for whichever row it lands in.
- *
- * Every row shows the series' cover, the hero included: that is the artwork the site puts
- * on a title, and swapping in the banner for one row would show a different picture for
- * the same series depending on where the reader met it. `hero` changes only the shape of
- * the card and what is written under it.
- */
-export function toHighlight(series: Series, hero: boolean, subtitle?: SubtitleStyle): Highlight {
-  return parseHighlight(series, {
-    hero,
-    ...(subtitle === undefined ? {} : { subtitle }),
-  });
+  return drawTile(showLocked ? card : readable(card), style, seriesUrl(series.slug));
 }
 
 function creator(value: string | null | undefined): string | undefined {

@@ -10,7 +10,7 @@ const BASE_URL = "https://roliascan.com";
 const info = {
   id: "roliascan",
   name: "RoliaScan",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa, manhua and novels from roliascan.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

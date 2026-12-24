@@ -211,6 +211,40 @@ export const RULES = [
     },
   },
   {
+    id: "own-pill",
+    level: "error",
+    check({ files }, report) {
+      // The order is one list in src/common/highlights.ts, and a source with a list of its own
+      // is how the same fact came to be a pill in one source and a subtitle in the next.
+      for (const file of files) {
+        walk(file.ast, (node) => {
+          if (node.type === "CallExpression" && node.callee.name === "toBadge") {
+            report(file, node, "makes a pill of its own; tileText or toHighlight picks it");
+          }
+          const tile = propertiesOf(node);
+          if (tile.has("badge") && tile.has("cover")) {
+            report(file, tile.get("badge"), "makes a pill of its own; tileText or toHighlight picks it");
+          }
+        });
+      }
+    },
+  },
+  {
+    id: "list-tile",
+    level: "error",
+    check({ files }, report) {
+      for (const file of files) {
+        walk(file.ast, (node) => {
+          const tile = propertiesOf(node);
+          // Where a parser keeps its selectors, `link` is a string rather than somewhere to go.
+          if (tile.has("cover") && tile.has("link") && literal(tile.get("link")) === undefined) {
+            report(file, tile.get("link"), "draws a cover that opens a list instead of a title");
+          }
+        });
+      }
+    },
+  },
+  {
     id: "divider-comment",
     level: "note",
     check({ files }, report) {

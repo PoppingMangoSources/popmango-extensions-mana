@@ -117,12 +117,24 @@ them alone unless that work was asked for.
   `/robots.txt` — never the site's own page. The origin and the cookie jar are all the
   endpoint checks; the application brings its bundle, its ads, a readiness wait to write, and
   whatever its own scripts do to keep a source out.
-- The pill over a cover and the rows beneath a title answer to different rules: the pill
-  takes the best single thing the site says and comes out of the subtitle; the rows keep
-  everything, because the tiles that draw rows draw no pill.
-- A subtitle says two things at most, the chapter first wherever there is one: `Chapter 12 •
-  Ongoing`. Build it with `subtitleOf` (`src/common/highlights.ts`). A detailed
-  tile's subtitle is its heading, and what it says is not said again in the rows beneath it.
+- The pill over a cover takes the first of these a site gives without another request: rating,
+  views, likes, follows, reads, another count such as comments, type, status, number of
+  chapters, genre, how long ago it was updated.
+- A subtitle says two things at most, `Ch. 12 • Ongoing`: the newest chapter, written `Ch. 12`,
+  then the same list from the top, the number of chapters ahead of it, without what the pill
+  took. Search results follow the same order.
+- Both come from `tileText`, or from `toHighlight` in `src/common/series.ts`, which calls it. A
+  source never makes a pill of its own. A row about one thing passes its `pill`, such as a
+  place in a chart.
+- Rows beneath a title keep everything, because the tiles that draw rows draw no pill. A
+  detailed tile's subtitle is its heading, and what it says is not said again beneath it. A
+  description goes on neither, and is never fetched for one.
+- A home page opens with a hero, then detailed rows, then plain ones, then the latest row.
+  Never put a detailed row right above the latest one. `scripts/test-tiles.mjs` checks this.
+- A hero is a row the site has covers for. The app crops a wide banner to a square, so a row
+  of banners is a plain row further down.
+- Every tile opens a title. A row of lists, shelves or collections stays out.
+- A site with novels has them in its rows and its search, not only in a filter.
 - A home row keeps the site's own name for it. Rename nothing the site already titled.
 - Preserve preview sizes, sections and metadata when fixing performance. A smaller response
   is not evidence of a regression's cause; compare the previously fast revision first.

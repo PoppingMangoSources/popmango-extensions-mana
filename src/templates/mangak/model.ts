@@ -42,21 +42,13 @@ export type FullTitle = SiteTitle & {
 
 export type Titles = { items: SiteTitle[]; pagination?: { has_next?: boolean } | null };
 
-/** A reader's list of titles, which the site shows by the covers in it. */
-export type Collection = {
-  id: string;
-  name: string;
-  titles_count?: number;
-  preview_covers?: string[] | null;
-};
-
 /** What the front page asks for, every row in one answer. */
 export type Home = Partial<Record<HomeRow, SiteTitle[] | Titles>>;
 
 type HomeRow = "trending" | "popular" | "latest" | "new_manga" | "top_update";
 
 /** Where a row is: in the front page's answer, or a list asked for on its own. */
-type From = { home: HomeRow } | { list: string } | { collections: true };
+type From = { home: HomeRow } | { list: string };
 
 export type MangaKSection = SeriesSection<From> & {
   /** The list that has more of the same, where the site has one. */
@@ -86,9 +78,6 @@ export const FilterID = {
   MaxChapters: "max_ch",
   Author: "author",
 } as const;
-
-/** What the id of a collection starts with, where a home row's id would be. */
-export const COLLECTION = "collection/";
 
 const TRENDING = "trending/titles?window=";
 const POPULAR = "titles/search?sort=bookmarks&window=";
@@ -148,7 +137,6 @@ export const ROWS = {
   topWeek: { ...row("top-week", "Top Week", { list: `${TOP}top_views=week` }), ranked: true },
   topMonth: { ...row("top-month", "Top Month", { list: `${TOP}top_views=month` }), ranked: true },
   views: row("views", "Most Views", { list: `${TOP}sort=views` }),
-  collections: row("collections", "Latest Collections", { collections: true }),
 } satisfies Record<string, MangaKSection>;
 
 /** Sent as no sort at all, which is how the site asks for its best match. */

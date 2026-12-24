@@ -49,7 +49,8 @@ import {
   imageClient,
   createClearanceProbe,
 } from "../common/index.ts";
-import { RinkoComicsApi } from "./client.ts";
+import type { Card, Listing } from "../common/series.ts";
+import { RinkoComicsApi, type BrowseQuery } from "./client.ts";
 import {
   BASE_URL,
   DISCOVER_SECTIONS,
@@ -65,7 +66,6 @@ import {
   SortID,
   TYPE_OPTIONS,
   TypeID,
-  type Card,
   type ChapterRow,
 } from "./model.ts";
 import {
@@ -92,7 +92,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "rinkocomics",
   name: "RinkoComics",
-  version: "1.2.6",
+  version: "1.2.7",
   description: "Comics and novels from rinkocomics.com.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -142,6 +142,9 @@ class RinkoComicsSource
   private novelHome: { at: number; cards: Card[] } | undefined;
   private novelHomeRequest: Promise<Card[]> | undefined;
 
+  /** Where each listing a search walks was found to end. */
+  private readonly lastPages = new Map<string, number>();
+
   async getSortOptions(): Promise<SortOption[]> {
     return SORT_OPTIONS;
   }
@@ -168,7 +171,7 @@ class RinkoComicsSource
     return buildSearchForm({
       header: "Filters",
       footer:
-        "The site lists comics and novels separately, so a search reads one of them. Anything left empty falls back to the site's own defaults.",
+        "A search reads comics and novels together unless you pick a type. Anything left empty falls back to the site's own defaults.",
       fields: [SearchPicker({ id: FilterID.Type, title: "Type", options: TYPE_OPTIONS })],
       // The list comes off the site, so it takes a sheet rather than however many inline
       // rows the site happens to publish. A read that failed offers no field at all,
@@ -292,16 +295,33 @@ class RinkoComicsSource
     // New Novels' "view more" is the site's own "See all": its novel listing, newest first.
     const novels = request.listId === SectionID.Novels;
 
-    const html = await this.api.fetchBrowse({
-      kind: novels || filters.option(FilterID.Type) === TypeID.Novel ? TypeID.Novel : TypeID.Comic,
+    const type = novels ? TypeID.Novel : filters.option(FilterID.Type);
+    const asked = {
       page,
       search: query || undefined,
       sort: novels ? SortID.Added : resolveSortId(SORT_OPTIONS, request, SortID.Newest),
       genres: filters.options(FilterID.Genres),
-    });
+    };
 
-    const { results, isLastPage } = parseBrowse(html);
-    return { results: results.map((card) => toHighlight(card, "")), isLastPage };
+    // The site lists comics and novels apart, so a search for either is two listings.
+    const kinds = Object.values(TypeID).filter((kind) => !type || kind === type);
+    const listings = await Promise.all(kinds.map((kind) => this.listing({ ...asked, kind })));
+    return {
+      results: listings.flatMap(({ cards }) => cards.map((card) => toHighlight(card))),
+      isLastPage: listings.every(({ isLastPage }) => isLastPage),
+    };
+  }
+
+  /**
+   * A page of one of the two listings, or nothing past its end: the site answers a page that
+   * is not there with an error.
+   */
+  private async listing(query: BrowseQuery): Promise<Listing> {
+    const list = this.api.browseUrl({ ...query, page: 1 });
+    if (query.page > (this.lastPages.get(list) ?? Infinity)) return { cards: [], isLastPage: true };
+    const listing = parseBrowse(await this.api.fetchBrowse(query));
+    if (listing.isLastPage) this.lastPages.set(list, query.page);
+    return listing;
   }
 
   async getContent(contentId: string): Promise<Content> {

@@ -78,7 +78,6 @@ import {
   parseHighlight,
   parseSimilar,
   titleUrl,
-  type HighlightSubtitle,
 } from "./parsers.ts";
 import { filterSeries, sortSeries } from "./search.ts";
 import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
@@ -86,7 +85,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "flamecomics",
   name: "FlameComics",
-  version: "1.2.4",
+  version: "1.2.5",
   description: "Comics and novels from flamecomics.xyz.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -101,22 +100,16 @@ const config: SourceConfig = {
   owningLinks: ["flamecomics.xyz"],
 };
 
-/**
- * Which part of the front page each row is. The poster rows have no chapter line, so they name
- * the type and the like count.
- */
+/** Which part of the front page each row is. */
 const HOME_ROWS: Record<
   string,
-  {
-    container: "popularEntries" | "staffPicks" | "novels" | "latestEntries" | "latestNovels";
-    style: HighlightSubtitle;
-  }
+  "popularEntries" | "staffPicks" | "novels" | "latestEntries" | "latestNovels"
 > = {
-  [SectionID.Popular]: { container: "popularEntries", style: "stats" },
-  [SectionID.StaffPicks]: { container: "staffPicks", style: "stats" },
-  [SectionID.Novels]: { container: "novels", style: "stats" },
-  [SectionID.Latest]: { container: "latestEntries", style: "chapter" },
-  [SectionID.LatestNovels]: { container: "latestNovels", style: "chapter" },
+  [SectionID.Popular]: "popularEntries",
+  [SectionID.StaffPicks]: "staffPicks",
+  [SectionID.Novels]: "novels",
+  [SectionID.Latest]: "latestEntries",
+  [SectionID.LatestNovels]: "latestNovels",
 };
 
 /** What the site's own page under a series asks for. */
@@ -225,7 +218,7 @@ class FlameComicsSource
 
     const { series } = (await this.api.fetchBrowse()).pageProps;
     const novels = series.filter((item) => isNovel(idOf(item)));
-    return sortSeries(novels, SortID.Popularity).map((item) => parseHighlight(item, "stats"));
+    return sortSeries(novels, SortID.Popularity).map((item) => parseHighlight(item));
   }
 
   private homeItems({ pageProps }: HomepageResponse, sectionID: string): Highlight[] {
@@ -244,20 +237,21 @@ class FlameComicsSource
       return (pageProps.carousel ?? [])
         .map((slide) => {
           const entry = listed.get(idOf(slide));
-          return entry ? parseHighlight(entry, "none") : parseCarouselHighlight(slide);
+          return entry ? parseHighlight(entry) : parseCarouselHighlight(slide);
         })
         .filter((item): item is Highlight => item !== undefined);
     }
 
-    const row = HOME_ROWS[sectionID];
-    if (!row) return [];
+    const container = HOME_ROWS[sectionID];
+    if (!container) return [];
+    const style = sectionById(DISCOVER_SECTIONS, sectionID)?.style;
 
     // A container holds one or more named blocks; the row shows all of them in order.
     const items = new Map<string, Highlight>();
-    for (const block of pageProps[row.container]?.blocks ?? []) {
+    for (const block of pageProps[container]?.blocks ?? []) {
       for (const entry of block.series ?? []) {
         const id = idOf(entry);
-        if (id && !items.has(id)) items.set(id, parseHighlight(entry, row.style));
+        if (id && !items.has(id)) items.set(id, parseHighlight(entry, style));
       }
     }
     return [...items.values()];
@@ -281,7 +275,7 @@ class FlameComicsSource
 
     return {
       // The type tells a novel from the comic of the same name.
-      results: window.map((item: SeriesListItem) => parseHighlight(item, "stats")),
+      results: window.map((item: SeriesListItem) => parseHighlight(item)),
       isLastPage: start + window.length >= matched.length,
     };
   }

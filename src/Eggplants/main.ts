@@ -10,7 +10,7 @@ const BASE_URL = "https://eggplants.net";
 const info = {
   id: "eggplants",
   name: "Eggplants",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Yaoi manga and manhwa from eggplants.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -166,8 +166,6 @@ export const DISCOVER_SECTIONS: DiscoverSection[] = [
       ["josei", "Josei"],
       ["fantasy", "Fantasy"],
       ["school_life", "School Life"],
-      ["supernatural", "Supernatural"],
-      ["mystery", "Mystery"],
     ] as const
   ).map(([id, genre]) => ({
     id: `top_${id}`,
@@ -177,6 +175,11 @@ export const DISCOVER_SECTIONS: DiscoverSection[] = [
     viewMore: false,
   })),
 ];
+
+/** The genre a Top 10 row is about, or nothing for the other rows. */
+export function topGenre(sectionId: string): string | undefined {
+  return sectionId.startsWith("top_") ? genreTitle(sectionId.slice("top_".length)) : undefined;
+}
 
 const DEFAULT_OFF_SECTION_IDS = new Set<string>([]);
 

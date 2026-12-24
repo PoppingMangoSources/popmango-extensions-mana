@@ -10,7 +10,7 @@ const BASE_URL = "https://nyanukafe.com";
 const info = {
   id: "nyanukafe",
   name: "NyanuKafe",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics from nyanukafe.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

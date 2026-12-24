@@ -14,7 +14,6 @@ import {
 import {
   compactCount,
   contentTypeOf,
-  firstFilled,
   isNode,
   mangaUpdatesId,
   Mark,
@@ -22,11 +21,9 @@ import {
   parseFlight,
   parseStatus,
   placeUnnumbered,
-  statusPill,
   subtitleOf,
+  tileText,
   titleCase,
-  toBadge,
-  typePill,
   type FlightNode as Node,
 } from "../common/index.ts";
 import {
@@ -122,19 +119,16 @@ function chapterLabel(entry: Pick<ChapterEntry, "number" | "title">): string {
   return entry.number == null ? entry.title?.trim() || "Oneshot" : `Ch. ${entry.number}`;
 }
 
-/** How far a title has got: its newest chapter where the list says, else how many it has. */
-function progressOf(card: Card): string {
-  if (card.latest?.label) return card.latest.label;
-  if (!card.chapters) return "";
-  return `${card.chapters} ${card.chapters === 1 ? "Chapter" : "Chapters"}`;
+function countOf({ chapters }: Card): string {
+  return chapters ? `${chapters} ${chapters === 1 ? "Chapter" : "Chapters"}` : "";
 }
 
 export type TileStyle = "hero" | "ranked" | "detailed" | "simple";
 
 /**
- * A title as a row draws it. The hero and the plain rows take a pill, which then stays out
- * of the subtitle; the detailed rows draw info rows instead. The ranked row's info rows
- * describe the title, so its rating rides in the subtitle.
+ * A title as a row draws it. The hero and the plain rows take a pill; the detailed rows draw
+ * info rows instead. The ranked row's info rows describe the title, so its rating rides in the
+ * subtitle.
  */
 export function toHighlight(
   card: Card,
@@ -147,25 +141,22 @@ export function toHighlight(
   const state = statusOf(card);
   const reads = compactCount(card.follows);
 
-  const pill =
-    style === "hero"
-      ? firstFilled(rating, typePill(kind), statusPill(state))
-      : firstFilled(
-          rating,
-          reads ? `${Mark.Views} ${reads}` : "",
-          typePill(kind),
-          statusPill(state),
-        );
-
-  const beside = {
-    hero: pill === typePill(kind) ? "" : kind,
-    ranked: rating,
-    detailed: "",
-    simple: "",
+  const base = {
+    id: card.id,
+    title: titleOf(card, display),
+    cover: coverUrl(card, display),
+    contentRating: contentRatingOf(card),
+    webUrl: titleUrl(card.id),
   };
+  const chapter = card.latest?.label ?? "";
+  if (style === "hero" || style === "simple") {
+    const facts = { chapter, chapters: countOf(card), rating, reads, type: kind, status: state };
+    return { ...base, ...tileText(facts) };
+  }
+
   const subtitle = latest
     ? subtitleOf(chapterLabel(latest), latest.groups?.map(groupName).join(" & "))
-    : subtitleOf(progressOf(card), beside[style]);
+    : subtitleOf(chapter || countOf(card), style === "ranked" ? rating : "");
 
   const info: Pair[] = [];
   if (style === "ranked") {
@@ -181,16 +172,7 @@ export function toHighlight(
     if (reads) info.push({ key: "Reads", value: `${Mark.Views} ${reads}` });
   }
 
-  const detailed = style === "ranked" || style === "detailed";
-  return {
-    id: card.id,
-    title: titleOf(card, display),
-    cover: coverUrl(card, display),
-    ...(subtitle ? { subtitle } : {}),
-    contentRating: contentRatingOf(card),
-    webUrl: titleUrl(card.id),
-    ...(detailed ? { info } : { badge: toBadge(pill) }),
-  };
+  return { ...base, ...(subtitle ? { subtitle } : {}), info };
 }
 
 /** Every object in the payload that matches, in document order. */

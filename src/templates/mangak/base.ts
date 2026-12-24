@@ -43,7 +43,6 @@ import {
 } from "../../common/series.ts";
 import {
   BEST_MATCH,
-  COLLECTION,
   DEMOGRAPHICS,
   FORMATS,
   FilterID,
@@ -51,7 +50,6 @@ import {
   SORTS,
   STATUSES,
   TYPES,
-  type Collection,
   type FullTitle,
   type Home,
   type MangaKSection,
@@ -63,8 +61,6 @@ import {
 
 /** How long a site's genre list is kept. New genres are rare. */
 const GENRES_LIFETIME_MS = 24 * 60 * 60_000;
-
-const COLLECTIONS = 12;
 
 /** What a title's rating comes to among genres, which is where the rest of its rating is read. */
 const RATED: Record<string, string> = {
@@ -103,16 +99,6 @@ const toCards = (titles: readonly SiteTitle[]): Card[] => {
   const cards = titles.map(toCard).filter(({ id, title, cover }) => id && title && cover);
   return [...new Map(cards.map((card) => [card.id, card])).values()];
 };
-
-function toCollection({ id, name, titles_count: count, preview_covers: covers }: Collection): Card {
-  return {
-    id: COLLECTION + id,
-    opens: COLLECTION + id,
-    title: clean(name),
-    cover: covers?.[0] ?? "",
-    ...(count ? { note: `${count} Titles` } : {}),
-  };
-}
 
 /** Every site on this software. Its pages ask an API of the site's own, which is read here. */
 export abstract class MangaKSource extends SeriesSource<MangaKSection> {
@@ -165,10 +151,7 @@ export abstract class MangaKSource extends SeriesSource<MangaKSection> {
   }
 
   protected async readRow({ from }: MangaKSection): Promise<Card[]> {
-    if ("list" in from) return (await this.listing(from.list, 1)).cards;
-    if (!("collections" in from)) return [];
-    const { items } = await this.ask<{ items: Collection[] }>(`lists?limit=${COLLECTIONS}`);
-    return items.map(toCollection).filter(({ cover }) => cover);
+    return "list" in from ? (await this.listing(from.list, 1)).cards : [];
   }
 
   private async listing(path: string, page: number): Promise<Listing> {
@@ -176,14 +159,7 @@ export abstract class MangaKSource extends SeriesSource<MangaKSection> {
     return { cards: toCards(items), isLastPage: !pagination?.has_next };
   }
 
-  private async collection(id: string, page: number): Promise<Listing> {
-    const { titles } = await this.ask<{ titles: Titles }>(`lists/${id}?page=${page}`);
-    return { cards: toCards(titles.items), isLastPage: !titles.pagination?.has_next };
-  }
-
   protected more(listId: string, page: number): Promise<Listing> | undefined {
-    if (listId.startsWith(COLLECTION))
-      return this.collection(listId.slice(COLLECTION.length), page);
     const list = sectionById(this.site.sections, listId)?.list;
     return list === undefined ? undefined : this.listing(list, page);
   }

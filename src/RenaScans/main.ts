@@ -10,7 +10,7 @@ const BASE_URL = "https://renascans.net";
 const info = {
   id: "renascans",
   name: "RenaScans",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manga, manhwa and manhua from renascans.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -29,7 +29,7 @@ export class Target extends ObsidianSource {
   constructor() {
     super(info, config, {
       addedDates: true,
-      sections: [ROWS.slides, ROWS.trending, ROWS.latest, ROWS.mostPopular],
+      sections: [ROWS.slides, ROWS.trending, ROWS.mostPopular, ROWS.latest],
     });
   }
 }

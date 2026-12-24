@@ -5,6 +5,7 @@ import {
   additionalInfo,
   ContentType,
   PublicationStatus,
+  SectionStyle,
   type Chapter,
   type Content,
   type Highlight,
@@ -21,13 +22,9 @@ import {
   relativeTime,
   resolveUrl,
   summaryFromHtml,
-  firstFilled,
-  Mark,
-  statusPill,
   titleCase,
-  toBadge,
-  typePill,
 } from "../common/index.ts";
+import { newestOnly, toHighlight } from "../common/series.ts";
 import {
   CONTENT_RATING_GENRES,
   baseUrl,
@@ -317,23 +314,8 @@ export type HighlightOptions = {
   cleanTitle?: TitleCleaner;
   /** Whether a title shared by several teams names the one this edition belongs to. */
   showTeam?: boolean;
-  /** A hero card shows no info rows, so its stats have to ride along in the subtitle. */
-  hero?: boolean;
-  /**
-   * Whether the run's length stands in for a chapter number in the subtitle.
-   *
-   * Browse names no newest chapter, so the tile would otherwise lose the line it has
-   * carried under every other row's.
-   */
-  countChapters?: boolean;
-  /**
-   * Whether this tile draws its info rows, and so draws no pill at all.
-   *
-   * The two say the same thing in different registers — a pill is the best single number
-   * over the artwork, the rows are the whole read — and a tile carrying both repeats itself
-   * a thumb's width apart.
-   */
-  detailed?: boolean;
+  /** How the row draws its tiles; a search result is a plain cover. */
+  style?: SectionStyle;
 };
 
 /**
@@ -341,14 +323,7 @@ export type HighlightOptions = {
  * alongside the cover, so the tile carries them without a second request.
  */
 export function parseHighlight(comic: ComicData, options: HighlightOptions = {}): Highlight {
-  const {
-    latest,
-    cleanTitle = asIs,
-    showTeam = true,
-    hero = false,
-    countChapters = false,
-    detailed = false,
-  } = options;
+  const { latest, cleanTitle = asIs, showTeam = true, style = SectionStyle.Grid } = options;
 
   // A browse row carries its newest chapter the same way the uploads feed hands one over, so
   // the tile reads the same either way rather than losing its upload time off a listing.
@@ -359,62 +334,28 @@ export function parseHighlight(comic: ComicData, options: HighlightOptions = {})
   const uploaded = newest
     ? parseTimestamp(newest.dateModify ?? newest.datePublic)
     : parseTimestamp(comic.chapterPublishedAt);
-  // Two genres: the third wraps and pushes the tile out of its row.
-  const genres = (comic.genres ?? []).slice(0, 2).map(formatGenre).filter(Boolean);
+  const count = comic.chaps_normal ?? 0;
 
-  const score = formatScore(comic.score_val);
-  const views = compactCount(totalViews(comic));
-  const follows = compactCount(comic.follows);
-  const comments = compactCount(comic.comments_total);
-
-  // The pill falls through the house order: what the site grades a title, then what it has
-  // been read, then what it counts, then what the title is, then where it has got to.
-  // Browse answers per title and counts no views there, so a browse tile picks up again at
-  // the follows.
-  const viewLabel = views ? `${Mark.Views} ${views}` : "";
-  const followLabel = follows ? `${Mark.Likes} ${follows}` : "";
-  // The bubble carries U+FE0E so it draws as a filled mark beside the heart: a `Pair` takes
-  // plain text, and the bare codepoint would render in colour.
-  const commentLabel = comments ? `${Mark.Comments} ${comments}` : "";
-  const kind = kindLabel(comic.type);
-  const state = statusLabel(comic.originalStatus);
-  const taken = firstFilled(
-    score,
-    viewLabel,
-    followLabel,
-    commentLabel,
-    typePill(kind),
-    statusPill(state),
+  return toHighlight(
+    {
+      id: comic.id,
+      title: displayTitle(comic, cleanTitle, showTeam),
+      cover: absoluteUrl(comic.urlCover || comic.remoteCoverUrl),
+      type: kindLabel(comic.type),
+      status: statusLabel(comic.originalStatus),
+      score: formatScore(comic.score_val),
+      views: compactCount(totalViews(comic)),
+      follows: compactCount(comic.follows),
+      comments: compactCount(comic.comments_total),
+      count: count > 0 ? `${count} ${count === 1 ? "Chapter" : "Chapters"}` : "",
+      genres: (comic.genres ?? []).map(formatGenre),
+      chapters: newestOnly(number && `Chapter ${number}`, uploaded),
+      updated: relativeTime(uploaded),
+      contentRating: parseRating(comic),
+    },
+    style,
+    seriesUrl(comic),
   );
-
-  // Four rows is the whole budget, so the counts are asked for ahead of the genres: what the
-  // site grades and counts is what a reader compares two tiles by, and the genres are already
-  // on the title page a tap away.
-  const info: Pair[] = [];
-  if (score) info.push({ key: "Rating", value: score });
-  if (uploaded) info.push({ key: "Updated", value: relativeTime(uploaded) });
-  if (followLabel) info.push({ key: "Likes", value: followLabel });
-  if (commentLabel) info.push({ key: "Comments", value: commentLabel });
-  if (genres.length > 0) {
-    info.push({ key: genres.length > 1 ? "Genres" : "Genre", value: genres.join(", ") });
-  }
-
-  const chapters = comic.chaps_normal ?? 0;
-  const counted = countChapters && chapters > 0 ? `${chapters} Chapters` : "";
-  const subtitle = number ? `Chapter ${number}` : counted;
-  const badge = detailed ? undefined : toBadge(taken);
-
-  return {
-    id: comic.id,
-    title: displayTitle(comic, cleanTitle, showTeam),
-    cover: absoluteUrl(comic.urlCover || comic.remoteCoverUrl),
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    // A tile stretches its whole row past about four lines, so the rest is dropped.
-    ...(hero || info.length === 0 ? {} : { info: info.slice(0, 4) }),
-    contentRating: parseRating(comic),
-    webUrl: seriesUrl(comic),
-  };
 }
 
 /**
@@ -522,7 +463,7 @@ function parseEditionHighlight(
       // site should land on the one the tile named.
       urlPath: edition.urlPath ?? null,
     },
-    { ...options, countChapters: true },
+    options,
   );
 }
 

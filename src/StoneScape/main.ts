@@ -7,6 +7,7 @@ import {
   DefinedLanguages,
   SearchExcludableMultiPicker,
   SearchPicker,
+  SectionStyle,
   type Chapter,
   type ChapterData,
   type Content,
@@ -59,12 +60,10 @@ import {
   DISCOVER_SECTIONS,
   FilterID,
   GENRE_LIFETIME_MS,
-  isHeroSection,
   PAGE_SIZE,
   PREFERENCE_DEFAULTS,
   PreferenceID,
   SECTION_PERIODS,
-  SECTION_SUBTITLES,
   SORT_OPTIONS,
   STATUS_OPTIONS,
   SectionID,
@@ -82,7 +81,6 @@ import {
   parseRating,
   toHighlight,
   seriesUrl,
-  type SubtitleStyle,
   slugFromUrl,
 } from "./parsers.ts";
 import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
@@ -90,7 +88,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "stonescape",
   name: "StoneScape",
-  version: "1.2.5",
+  version: "1.2.6",
   description: "Manhwa, manhua, manga and novels from stonescape.xyz.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -166,7 +164,7 @@ class StoneScapeSource
     return buildSearchForm({
       header: "Filters",
       footer:
-        "The site lists comics and novels apart, so a search reads one of them. Anything left empty falls back to the site's own defaults.",
+        "A search reads comics and novels together unless you pick a type. Anything left empty falls back to the site's own defaults.",
       fields: [
         SearchPicker({ id: FilterID.Type, title: "Type", options: TYPE_OPTIONS }),
         SearchPicker({ id: FilterID.Status, title: "Status", options: STATUS_OPTIONS }),
@@ -211,11 +209,7 @@ class StoneScapeSource
     context?: SourceContext,
   ): Promise<PagedSearchResult> {
     const allowed = context?.allowedContentRatings;
-    // A hero card carries no info rows, so it is told which row it is. Reading that off
-    // the style keeps the two in step if the rows are ever rearranged.
-    const hero = isHeroSection(sectionID);
-    const subtitle = SECTION_SUBTITLES[sectionID];
-
+    const style = sectionById(DISCOVER_SECTIONS, sectionID)?.style ?? SectionStyle.Grid;
     const kind = sectionKind(sectionID);
     if (sectionID === SectionID.Featured || sectionID === SectionID.Novels) {
       // The site hand-picks this set and it arrives whole, so it is shown as given.
@@ -224,36 +218,39 @@ class StoneScapeSource
       if (kind === ContentKind.Novel && banner.showNovelSection === false) {
         return { results: [], isLastPage: true };
       }
-      const featured = this.permitted(banner.featuredSeries ?? [], allowed);
-      return {
-        results: featured.map((entry) => toHighlight(entry, hero, subtitle)),
-        isLastPage: true,
-      };
+      // Its novels do not say that they are.
+      const featured = (banner.featuredSeries ?? []).map((entry) => ({
+        ...entry,
+        contentType: entry.contentType ?? kind,
+      }));
+      return this.toResults({ data: featured, pagination: { totalPages: 1 } }, 1, allowed, style);
     }
 
     const period = SECTION_PERIODS[sectionID];
     if (period) {
       // The popular endpoint pages, so its row shares the listing the "more" link opens.
       const response = await this.api.fetchPopular(period, PAGE_SIZE, page, kind);
-      return this.toResults(response, page, allowed, hero, subtitle);
+      return this.toResults(response, page, allowed, style);
     }
 
     const response = await this.api.fetchSeries({ kind, page, limit: PAGE_SIZE });
-    return this.toResults(response, page, allowed, hero, subtitle);
+    return this.toResults(response, page, allowed, style);
   }
 
-  private toResults(
+  private async toResults(
     response: SeriesResponse,
     page: number,
-    allowed: readonly ContentRating[] | undefined,
-    hero = false,
-    subtitle?: SubtitleStyle,
-  ): PagedSearchResult {
+    allowed?: readonly ContentRating[],
+    style: SectionStyle = SectionStyle.Grid,
+  ): Promise<PagedSearchResult> {
     const series = response.data ?? [];
+    const showLocked = await this.preferences.flag(PreferenceID.ShowLockedChapters);
     const totalPages = response.pagination?.totalPages ?? undefined;
 
     return {
-      results: this.permitted(series, allowed).map((entry) => toHighlight(entry, hero, subtitle)),
+      results: this.permitted(series, allowed).map((entry) =>
+        toHighlight(entry, style, showLocked),
+      ),
       // Paging follows what the server reported, not what survived the rating policy — a
       // page emptied by it is still a page, and stopping here would end the list early.
       isLastPage: totalPages == null ? series.length < PAGE_SIZE : page >= totalPages,
@@ -286,16 +283,17 @@ class StoneScapeSource
       const series = await this.api
         .fetchSeriesDetails(slug)
         .catch((error: unknown) => fallbackUnlessCloudflare(error, undefined));
-      return { results: series ? [toHighlight(series, false)] : [], isLastPage: true };
+      return this.toResults({ data: series ? [series] : [], pagination: { totalPages: 1 } }, 1);
     }
 
     const filters = new FilterReader(request);
     const genres = filters.excludable(FilterID.Genres);
     const page = pageOf(request);
+    const type = filters.option(FilterID.Type);
+    const kind = Object.values(ContentKind).find((id) => id === type);
 
     const response = await this.api.fetchSeries({
-      kind:
-        filters.option(FilterID.Type) === ContentKind.Novel ? ContentKind.Novel : ContentKind.Comic,
+      ...(kind ? { kind } : {}),
       page,
       limit: PAGE_SIZE,
       ...(query ? { search: query } : {}),
@@ -304,7 +302,7 @@ class StoneScapeSource
       sort: resolveSortId(SORT_OPTIONS, request, SortID.Latest),
     });
 
-    const results = this.toResults(response, page, request.context?.allowedContentRatings);
+    const results = await this.toResults(response, page, request.context?.allowedContentRatings);
     if (genres.excluded.length === 0) return results;
 
     // The server includes genres but cannot exclude them, so an exclusion is applied to

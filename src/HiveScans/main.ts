@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
+import { CatalogRating, DefinedLanguages, SectionStyle, type SourceConfig } from "@mana-app/types";
 
+import { asHero } from "../common/series-source.ts";
 import type { Card } from "../common/series.ts";
 import { IkenSource } from "../templates/iken/base.ts";
-import { ROWS, type IkenSection } from "../templates/iken/model.ts";
+import { ROWS, row, type IkenSection, type ListQuery } from "../templates/iken/model.ts";
 import { Payload } from "../templates/iken/payload.ts";
 
 const BASE_URL = "https://hivetoons.org";
@@ -12,7 +13,7 @@ const BASE_URL = "https://hivetoons.org";
 const info = {
   id: "hivescans",
   name: "HiveScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics and novels from hivetoons.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -34,7 +35,44 @@ type Slide = {
   thumbnail: string;
   type?: string;
   genres?: string[];
+  /** Written by hand and often behind, so said only of a title nothing else on the page knows. */
+  chapterCount?: number;
 };
+
+const { DetailedDoubleRowPaged, DetailedVerticalListGrouped } = SectionStyle;
+
+const mostViewed = (seriesType: string): ListQuery => ({
+  path: "/query",
+  view: "archive",
+  orderBy: "totalViews",
+  orderDirection: "desc",
+  seriesType,
+});
+
+const FEATURED = row(
+  "featured",
+  "Featured Series",
+  { data: "combinedSliderPosts" },
+  DetailedDoubleRowPaged,
+);
+
+const SECTIONS: IkenSection[] = [
+  {
+    ...asHero(row("popular-comics", "Popular", { list: mostViewed("MANGA,MANHWA,MANHUA") })),
+    lead: "status",
+  },
+  FEATURED,
+  { ...ROWS.new, lead: "status" },
+  row(
+    "latest",
+    "Latest Releases",
+    { data: "latestMangaPosts", and: "latestNovelPosts" },
+    DetailedVerticalListGrouped,
+    { path: "/query", view: "archive", orderBy: "lastChapterAddedAt", orderDirection: "desc" },
+  ),
+  { ...row("top-novels", "Top Novels", { list: mostViewed("NOVEL") }), lead: "status" },
+  ROWS.popular,
+];
 
 const SLIDES = "const hvtXHeroLibrary = ";
 
@@ -45,23 +83,16 @@ function slides(html: string): Card[] {
   if (!list) return [];
   return (JSON.parse(`${list}]`) as Slide[]).flatMap((slide) => {
     const id = decodeURIComponent(/\/series\/([^/?#]+)/.exec(slide.seriesUrl)?.[1] ?? "");
-    const { seriesTitle: title, thumbnail: cover, type = "", genres = [] } = slide;
-    return id && title && cover ? [{ id, title, cover, type, genres }] : [];
+    const { seriesTitle: title, thumbnail: cover, type = "", genres = [], chapterCount } = slide;
+    const count = chapterCount ? { count: `${chapterCount} Chapters` } : {};
+    return id && title && cover ? [{ id, title, cover, type, genres, ...count }] : [];
   });
 }
 
 /** The software's own slider, which the site has turned off, stands in where its own fails. */
 export class Target extends IkenSource {
   constructor() {
-    super(info, config, [
-      ROWS.featured,
-      ROWS.today,
-      ROWS.popular,
-      ROWS.latest,
-      ROWS.new,
-      ROWS.novels,
-      ROWS.weekly,
-    ]);
+    super(info, config, SECTIONS);
   }
 
   protected override parseHome(
@@ -69,13 +100,16 @@ export class Target extends IkenSource {
     sections: readonly IkenSection[],
   ): Map<string, Card[]> {
     const rows = super.parseHome(html, sections);
-    if (!rows.has(ROWS.featured.id)) return rows;
+    if (!sections.some(({ id }) => id === FEATURED.id)) return rows;
+    let cards = rows.get(FEATURED.id) ?? [];
     try {
-      const cards = slides(html);
-      if (cards.length > 0) rows.set(ROWS.featured.id, cards);
+      const written = slides(html);
+      const known = this.known(new Payload(html));
+      if (written.length > 0) cards = written.map((card) => ({ ...card, ...known.get(card.id) }));
     } catch {
       // The slider is written by hand, so one slip in it must not cost the page.
     }
+    if (cards.length > 0) rows.set(FEATURED.id, cards);
     return rows;
   }
 }

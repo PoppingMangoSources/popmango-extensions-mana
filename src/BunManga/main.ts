@@ -16,7 +16,7 @@ const BASE_URL = "https://bunmanga.com";
 const info = {
   id: "bunmanga",
   name: "BunManga",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga and manhwa from bunmanga.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

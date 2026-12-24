@@ -10,7 +10,7 @@ const BASE_URL = "https://kingofshojo.com";
 const info = {
   id: "kingofshojo",
   name: "KingOfShojo",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Shojo manga and manhwa from kingofshojo.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

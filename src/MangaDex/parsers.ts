@@ -9,22 +9,20 @@ import {
   type Content,
   type Highlight,
   type Pair,
+  type SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
 import {
   Mark,
   clean,
+  compactCount,
   decodeEntities,
-  firstFilled,
-  relativeTime,
-  statusPill,
   contentTypeOf,
   panelMode,
   titleCase,
-  toBadge,
-  typePill,
 } from "../common/index.ts";
+import { newestOnly, toHighlight } from "../common/series.ts";
 import {
   BASE_URL,
   COVER_URL,
@@ -188,14 +186,6 @@ export function parseDescription(text: string): string {
   );
 }
 
-/** Five figures of follows would push everything else off the row. */
-function compactCount(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value) || value < 0) return "";
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-  return String(value);
-}
-
 function formatScore(score: number | null | undefined): string {
   if (score == null || !Number.isFinite(score) || score <= 0) return "";
   return `${Mark.Rating} ${score.toFixed(2)}`;
@@ -211,12 +201,9 @@ export type HighlightOptions = {
   stats?: MangaStats;
   /** The chapter that put this title in an uploads row. */
   latest?: ChapterEntity;
-  /** A hero card draws no info rows, so its read has to ride in the subtitle. */
-  hero?: boolean;
-  /** A `Detailed*` tile draws no pill over its thumbnail, so it is given none. */
-  detailed?: boolean;
-  showVolume?: boolean;
-  showChapter?: boolean;
+  /** How that chapter is labelled, which the reader sets. */
+  labels?: ChapterLabelOptions;
+  style: SectionStyle;
 };
 
 /**
@@ -224,67 +211,34 @@ export type HighlightOptions = {
  * paid for, except the statistics a caller may have batched separately.
  */
 export function parseHighlight(manga: MangaEntity, options: HighlightOptions): Highlight {
-  const {
-    quality,
-    titles = [],
-    cleanTitle = asIs,
-    stats,
-    latest,
-    hero = false,
-    detailed = false,
-    showVolume = true,
-    showChapter = true,
-  } = options;
-
+  const { quality, titles = [], cleanTitle = asIs, stats, latest, labels, style } = options;
   const attributes = manga.attributes ?? {};
   const title = localized(attributes.title, titles) || localized(attributes.altTitles?.[0], titles);
 
-  const score = formatScore(stats?.rating);
-  const follows = compactCount(stats?.follows);
-  const followLabel = follows ? `${Mark.Likes} ${follows}` : "";
-  const kind = titleCase(attributes.publicationDemographic ?? "");
-  const state = titleCase(attributes.status ?? "");
-
-  // The pill falls through the house order: what the site grades a title, then what it is,
-  // then where it has got to. Whatever it takes stays in the rows below — no pill is drawn
-  // over the thumbnail those rows belong to.
-  const taken = firstFilled(score, followLabel, typePill(kind), statusPill(state));
-
-  const genres = (attributes.tags ?? [])
-    .filter((tag) => (tag.attributes?.group ?? "") === "genre")
-    .map((tag) => localized(tag.attributes?.name, titles))
-    .filter(Boolean)
-    .slice(0, 2);
-
-  const uploaded = latest ? parseDate(latest.attributes?.readableAt) : undefined;
-
-  const info: Pair[] = [];
-  if (score) info.push({ key: "Rating", value: score });
-  if (uploaded) info.push({ key: "Updated", value: relativeTime(uploaded) });
-  if (followLabel) info.push({ key: "Follows", value: followLabel });
-  if (state) info.push({ key: "Status", value: `${Mark.Status} ${state}` });
-  if (genres.length > 0) {
-    info.push({ key: genres.length > 1 ? "Genres" : "Genre", value: genres.join(", ") });
-  }
-
-  const subtitle = latest
-    ? chapterLabel(latest.attributes ?? {}, { showVolume, showChapter })
-    : hero
-      ? firstFilled(score, followLabel, typePill(kind), statusPill(state))
-      : "";
-  const badge = detailed ? undefined : toBadge(taken);
-
-  return {
-    id: manga.id,
-    title: cleanTitle(decodeEntities(title)) || manga.id,
-    cover: coverUrl(manga, quality),
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    // A tile stretches its whole row past about four lines, so the rest is dropped.
-    ...(hero || info.length === 0 ? {} : { info: info.slice(0, 4) }),
-    contentRating: parseRating(attributes.contentRating),
-    webUrl: seriesUrl(manga.id),
-  };
+  return toHighlight(
+    {
+      id: manga.id,
+      title: cleanTitle(decodeEntities(title)) || manga.id,
+      cover: coverUrl(manga, quality),
+      type: attributes.publicationDemographic ?? "",
+      status: attributes.status ?? "",
+      score: formatScore(stats?.rating),
+      follows: compactCount(stats?.follows),
+      genres: (attributes.tags ?? [])
+        .filter((tag) => (tag.attributes?.group ?? "") === "genre")
+        .map((tag) => localized(tag.attributes?.name, titles))
+        .filter(Boolean),
+      chapters: latest
+        ? newestOnly(
+            chapterLabel(latest.attributes ?? {}, labels),
+            parseDate(latest.attributes?.readableAt),
+          )
+        : [],
+      contentRating: parseRating(attributes.contentRating),
+    },
+    style,
+    seriesUrl(manga.id),
+  );
 }
 
 function parseDate(value: string | null | undefined): Date | undefined {

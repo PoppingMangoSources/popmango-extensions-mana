@@ -24,10 +24,12 @@ import {
 } from "../common/index.ts";
 import { canonicalReaderUrl } from "./reader.ts";
 import {
+  DISCOVER_SECTIONS,
   DOMAIN,
   genreIdFromTitle,
   genreTitle,
   TITLE_VERSION_REGEX,
+  topGenre,
   type MangagoListing,
 } from "./model.ts";
 
@@ -74,18 +76,20 @@ export function genresAboveRatingPolicy(allowed: readonly ContentRating[] | unde
   return RATED_GENRES.filter(([rating]) => !permitted.has(rating)).flatMap(([, genres]) => genres);
 }
 
-export const FEATURED_CONTAINER = "#popular_manga_list";
+function genresIn(item: Cheerio<AnyNode>): string[] {
+  return item
+    .find(".row-4 .gray")
+    .text()
+    .split(/[/,]/)
+    .map((genre) => clean(genre))
+    .filter(Boolean);
+}
 
-export function parseListings(html: string, scope?: string): MangagoListing[] {
-  const $ = load(html);
+function listingsIn($: CheerioAPI, scope = ""): MangagoListing[] {
   const items: MangagoListing[] = [];
   const seen = new Set<string>();
 
-  const selector = scope
-    ? `${scope} .updatesli, ${scope} .pic_list > li`
-    : ".updatesli, .pic_list > li";
-
-  $(selector).each((_, element) => {
+  $(`${scope} .updatesli, ${scope} .pic_list > li`).each((_, element) => {
     const item = $(element);
     const link = item.find("a.thm-effect").first();
     if (link.length === 0) return;
@@ -97,7 +101,7 @@ export function parseListings(html: string, scope?: string): MangagoListing[] {
     const title = clean(link.attr("title") ?? image.attr("alt") ?? link.text());
     if (!title) return;
 
-    const chapter = item.find(".chapter a, a[href*='/read-manga/'][href*='/c']").first();
+    const chapter = item.find("a.chico, .chapter a").first();
     const chapterPath = chapter.attr("href") ? parsePathname(chapter.attr("href")!) : "";
     const isChapter = chapterPath !== "" && chapterPath !== id;
 
@@ -108,10 +112,29 @@ export function parseListings(html: string, scope?: string): MangagoListing[] {
       cover: coverUrl(image),
       subtitle: isChapter ? clean(chapter.text()) || undefined : undefined,
       chapterId: isChapter ? chapterPath : undefined,
+      genres: genresIn(item),
     });
   });
 
   return items;
+}
+
+export function parseListings(html: string): MangagoListing[] {
+  return listingsIn(load(html));
+}
+
+/** The front page's own rows by section id. The page is half a megabyte, so it is parsed once. */
+export function parseFrontPage(html: string): Record<string, MangagoListing[]> {
+  const $ = load(html);
+  return Object.fromEntries(
+    DISCOVER_SECTIONS.flatMap(({ id }) => {
+      if (id === "featured_manga") return [[id, listingsIn($, "#popular_manga_list")]];
+      const genre = topGenre(id);
+      if (!genre) return [];
+      const heading = `.li_title.${genre.replace(/ /g, "_")}`;
+      return [[id, listingsIn($, `#top_genres ul:has(> ${heading})`)]];
+    }),
+  );
 }
 
 export function hasNextPage(html: string): boolean {
@@ -149,13 +172,6 @@ export function parseLatestUpdates(html: string): MangagoListing[] {
       }
     });
 
-    const genres = content
-      .find(".row-4 .gray")
-      .text()
-      .split(/[/,]/)
-      .map((genre) => clean(genre))
-      .filter(Boolean);
-
     seen.add(id);
     items.push({
       id,
@@ -164,7 +180,7 @@ export function parseLatestUpdates(html: string): MangagoListing[] {
       subtitle: subtitle || undefined,
       chapterId: chapterId || undefined,
       publishDate,
-      genres: genres.length ? genres : undefined,
+      genres: genresIn(content),
     });
   });
 

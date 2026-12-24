@@ -10,7 +10,7 @@ const BASE_URL = "https://ksgroupscans.com";
 const info = {
   id: "ksgroupscans",
   name: "KSGroupScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga from ksgroupscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -10,7 +10,7 @@ const BASE_URL = "https://desirescans.com";
 const info = {
   id: "desirescans",
   name: "DesireScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manhwa and manga from desirescans.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -31,12 +31,11 @@ export class Target extends VineSource {
       comicsOnly: true,
       sections: [
         ROWS.featured,
-        ROWS.popular,
         topTen("Top 10 Comics"),
+        ROWS.popular,
         ROWS.latestComics,
         newest("New Comics"),
         ROWS.picks,
-        ROWS.collections,
         ROWS.sale,
       ],
     });

@@ -10,7 +10,7 @@ const BASE_URL = "https://kitsunedawn.com";
 const info = {
   id: "kitsunedawn",
   name: "KitsuneDawn",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics from kitsunedawn.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

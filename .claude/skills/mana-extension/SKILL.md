@@ -80,7 +80,7 @@ Everything reusable lives in `src/common/` and is **imported, not copied**:
 | `filters.ts` | `FilterReader` |
 | `search.ts` | `buildSearchForm`, `resolveSortId` |
 | `sections.ts` | `SectionSpec`, `toPageSections`, `listResults`, `pageOf` |
-| `highlights.ts` | `toBadge`/`firstFilled`/`typePill`/`statusPill`/`titleCase` for a tile's pill, `subtitleOf` for the line under it, `isMigration` for the origin |
+| `highlights.ts` | `tileText` for a tile's pill and the line under it, `subtitleOf` for a heading a row words itself, `compactCount`, `titleCase`, `isMigration` for the origin |
 | `preferences.ts` | `PreferenceStore`, `buildPreferenceMenu` |
 | `query.ts` | `withQuery` |
 | `dates.ts` | `parseDate`, `parseChapterNumber`, `relativeTime` |
@@ -221,11 +221,15 @@ The failures this repo has actually shipped, each silent:
       lists to sheets on its own, and `SearchTagsSection` is always inline
 - [ ] `context.allowedContentRatings` honoured through the site's own filtering, not by
       dropping rows after the fact
-- [ ] The pill takes the best thing the site says about that title — what it grades it,
-      else what it is, else where it has got to — worded with `typePill` / `statusPill`,
-      and whatever it took is gone from that card's **subtitle**
-- [ ] The subtitle is built with `subtitleOf`: the chapter first wherever there is one, two
-      things at most
+- [ ] The pill and the subtitle come from `tileText` or `toHighlight`, with every fact the
+      answer already carries passed in: a rating, a count, a type, a status, genres, a chapter
+- [ ] Search results name the newest chapter, `Ch. 12`, wherever the answer has it
+- [ ] No description on a tile, and none fetched for one
+- [ ] The home page goes hero, detailed rows, plain rows, latest row, with no detailed row right
+      above the latest
+- [ ] The hero row is made of covers, not of banners, which the app crops to a square
+- [ ] No tile opens a list of titles: rows of shelves or collections stay out
+- [ ] A site with novels has them in its rows and in a search with no type picked
 - [ ] Info rows carry the site's whole read, the pill's pick included — `Detailed*` tiles
       draw no pill, so a row left out for the pill's sake is a row nobody sees
 - [ ] Every type and status passes through `titleCase`, so no tile shows one site's

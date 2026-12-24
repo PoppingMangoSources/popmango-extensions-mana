@@ -71,7 +71,7 @@ import type { SiteParams } from "./signing.ts";
 const info: SourceInfo = {
   id: "comix",
   name: "Comix",
-  version: "1.0.5",
+  version: "1.0.6",
   description: "Manga, manhwa and manhua in English from comix.li.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

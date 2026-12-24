@@ -40,7 +40,6 @@ import {
   buildSearchForm,
   pageOf,
   resolveSortId,
-  isDetailedStyle,
   isMigration,
   sectionById,
   toPageSections,
@@ -127,7 +126,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "xcomic",
   name: "XCOMIC",
-  version: "1.4.13",
+  version: "1.4.14",
   description: "Manga, manhwa, manhua and comics from xcomic.me.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -343,8 +342,7 @@ class XCOMICSource
   ): Promise<PagedSearchResult> {
     const languages = await this.applyMirror();
     const cursor = page > 1 ? this.feedCursors.get(`${sectionId}:${page}`) : undefined;
-    // A row that draws each tile's info rows draws no pill over its cover.
-    const detailed = isDetailedStyle(sectionById(DISCOVER_SECTIONS, sectionId)?.style);
+    const style = sectionById(DISCOVER_SECTIONS, sectionId)?.style ?? SectionStyle.Grid;
 
     if (sectionId === SectionID.LatestUploads) {
       const [data, { cleanTitle, showTeam, keyOf }, defaults] = await Promise.all([
@@ -378,7 +376,7 @@ class XCOMICSource
           const comic = chapter.data.comicNode?.data;
           if (!comic || !allow(comic) || seen.has(keyOf(comic))) return [];
           seen.add(keyOf(comic));
-          return [parseHighlight(comic, { latest: chapter.data, cleanTitle, showTeam, detailed })];
+          return [parseHighlight(comic, { latest: chapter.data, cleanTitle, showTeam, style })];
         });
       const covered = withCovers(results);
 
@@ -412,7 +410,7 @@ class XCOMICSource
                   ),
                 },
                 defaults.incTLangs,
-                { cleanTitle, showTeam, detailed },
+                { cleanTitle, showTeam, style },
               ) ?? [],
           ),
         ),
@@ -440,7 +438,7 @@ class XCOMICSource
         (feed?.items ?? []).flatMap((node) => {
           if (!allow(node.data) || seen.has(keyOf(node.data))) return [];
           seen.add(keyOf(node.data));
-          return [parseHighlight(node.data, { cleanTitle, showTeam, detailed })];
+          return [parseHighlight(node.data, { cleanTitle, showTeam, style })];
         }),
       );
 
@@ -460,7 +458,7 @@ class XCOMICSource
         sort: spec?.sort ?? SortID.Score,
         ...(await this.preferenceDefaults(context, languages)),
       }),
-      { hero: spec?.style === SectionStyle.SimpleHeroPaged, detailed },
+      { style },
     );
   }
 
@@ -581,16 +579,16 @@ class XCOMICSource
 
   private async browse(
     select: BrowseSelect,
-    options: { hero?: boolean; detailed?: boolean; everyEdition?: boolean } = {},
+    options: { style?: SectionStyle; everyEdition?: boolean } = {},
   ): Promise<PagedSearchResult> {
-    const { hero = false, detailed = false, everyEdition = false } = options;
+    const { style = SectionStyle.Grid, everyEdition = false } = options;
 
     const [data, { cleanTitle, showTeam }] = await Promise.all([
       this.api.query<BrowseResponse>(BROWSE_QUERY, { select }),
       this.displayPreferences(),
     ]);
     const nodes = data.get_title_browse_items ?? [];
-    const tile = { cleanTitle, showTeam, hero, detailed };
+    const tile = { cleanTitle, showTeam, style };
 
     return {
       results: withCovers(

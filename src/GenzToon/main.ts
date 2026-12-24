@@ -10,7 +10,7 @@ const BASE_URL = "https://genztoons.net";
 const info = {
   id: "genztoons",
   name: "GenzToon",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics and novels from genztoons.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

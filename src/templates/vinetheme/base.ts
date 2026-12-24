@@ -44,19 +44,15 @@ import {
   type Listing,
 } from "../../common/series.ts";
 import {
-  COLLECTION,
-  COLLECTIONS,
   COMIC_TYPES,
   FilterID,
   NOVEL_TYPES,
   ORIGINS,
   SORTS,
   STATUSES,
-  type Collection,
   type FullChapter,
   type FullTitle,
   type HomeList,
-  type Pagination,
   type ReaderChapter,
   type ReaderPage,
   type SiteTitle,
@@ -110,7 +106,6 @@ function listName(key: string, owner: FlightNode, first: object): HomeList | und
   if (key === "initialSlides") return "slides";
   if (key === "novels") return "popular";
   if (key === "rows") return "top";
-  if (key === COLLECTIONS) return COLLECTIONS;
   if (key !== "series") return undefined;
   if ("windowHours" in owner) return "new";
   if ("sizeSnapshot" in owner) return "picks";
@@ -202,10 +197,7 @@ export abstract class VineSource extends SeriesSource<VineSection> {
     for (const { id, from } of sections) {
       if (!("home" in from)) continue;
       const entries = lists.get(from.home) ?? [];
-      const cards =
-        from.home === COLLECTIONS
-          ? this.collections(entries as Collection[])
-          : this.row(entries as SiteTitle[], from.home, from.novels);
+      const cards = this.row(entries as SiteTitle[], from.home, from.novels);
       if (cards.length > 0) rows.set(id, cards);
     }
     return rows;
@@ -221,6 +213,12 @@ export abstract class VineSource extends SeriesSource<VineSection> {
 
   private toCard(entry: SiteTitle): Card {
     const { title, coverImage, type, status, rating, salePercent, genres, genreSlugs } = entry;
+    const counts = {
+      views: compactCount(entry.viewCount),
+      likes: compactCount(entry.likeCount),
+      follows: compactCount(entry.followerCount),
+      comments: compactCount(entry.commentCount),
+    };
     const id = idOf(entry);
     this.addresses.set(id, id.replace(/[^/]*$/, entry.urlSlug || entry.slug));
     const chapters = (entry.chapters ?? []).map((chapter) => ({
@@ -240,6 +238,7 @@ export abstract class VineSource extends SeriesSource<VineSection> {
         name.replace(/-/g, " "),
       ),
       ...(score ? { score } : {}),
+      ...counts,
       ...(entry.nsfw || entry.isMature ? { adult: true } : {}),
       ...(salePercent ? { discount: `${salePercent}% Off` } : {}),
       ...(chapters.length > 0 ? { chapters } : {}),
@@ -254,16 +253,6 @@ export abstract class VineSource extends SeriesSource<VineSection> {
       if (card.cover) cards.set(card.id, card);
     }
     return [...cards.values()];
-  }
-
-  private collections(entries: readonly Collection[]): Card[] {
-    return entries.map(({ slug, name, seriesCount, covers }) => ({
-      id: COLLECTION + slug,
-      title: clean(name),
-      cover: this.image(covers?.[0]?.coverImage),
-      opens: COLLECTION + slug,
-      ...(seriesCount ? { note: `${seriesCount} Series` } : {}),
-    }));
   }
 
   private image(address: string | null | undefined): string {
@@ -295,26 +284,8 @@ export abstract class VineSource extends SeriesSource<VineSection> {
     return "query" in from ? (await this.titles(1, {}, from.query)).cards : [];
   }
 
-  /** The collections, or the titles in one, a page of the site at a time. */
-  private async shelf(path: string, page: number): Promise<Listing> {
-    const { nodes } = await this.pageData(withQuery(`${this.siteUrl}/${path}`, { page }));
-    const shelf = nodes.find((node) => isNode(node["pagination"])) ?? {};
-    const { currentPage, totalPages } = (shelf["pagination"] ?? {}) as Partial<Pagination>;
-    const members = shelf["members"] as { series: SiteTitle }[] | undefined;
-    return {
-      cards: members
-        ? this.cards(members.map(({ series }) => series))
-        : this.collections((shelf[COLLECTIONS] ?? []) as Collection[]),
-      isLastPage: (currentPage ?? 1) >= (totalPages ?? 1),
-    };
-  }
-
   protected more(listId: string, page: number): Promise<Listing> | undefined {
-    if (listId.startsWith(COLLECTION)) {
-      return this.shelf(`${COLLECTIONS}/${listId.slice(COLLECTION.length)}`, page);
-    }
     const list = sectionById(this.site.sections, listId)?.list;
-    if (list === COLLECTIONS) return this.shelf(list, page);
     return list === undefined ? undefined : this.titles(page, {}, list);
   }
 

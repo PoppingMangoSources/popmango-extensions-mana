@@ -10,7 +10,7 @@ const BASE_URL = "https://www.mangaread.org";
 const info = {
   id: "mangaread",
   name: "MangaRead",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa and manhua from mangaread.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

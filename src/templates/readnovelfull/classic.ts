@@ -58,7 +58,7 @@ export abstract class ReadNovelFullClassicSource extends ReadNovelFullSource {
     return this.cardsOf(section.find("a[title]:has(img)"), (node) => {
       // A finished one is labelled "Full - 120 chapters".
       const length = /\d+ chapters$/i.exec(text($(node).find(".caption small")))?.[0];
-      return { ...this.card($(node)), ...(length ? { note: length.replace("c", "C") } : {}) };
+      return { ...this.card($(node)), ...(length ? { count: length.replace("c", "C") } : {}) };
     });
   }
 

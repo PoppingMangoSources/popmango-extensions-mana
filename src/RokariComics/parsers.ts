@@ -11,6 +11,7 @@ import {
   type Highlight,
   type Option,
   type Pair,
+  type SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
@@ -19,21 +20,19 @@ import {
   clean,
   decodeEntities,
   hasNextPage,
+  isDetailedStyle,
   parseDate,
   parseStatus,
-  relativeTime,
   resolveUrl,
   panelMode,
-  subtitleOf,
   summaryOf,
   text,
   titleCase,
-  toBadge,
 } from "../common/index.ts";
+import { newestOnly, toHighlight as drawTile } from "../common/series.ts";
 import {
   BASE_URL,
   DIRECTORY_PATH,
-  GENRES_SHOWN,
   LATEST_CHAPTERS_SHOWN,
   LOCK_MARK,
   LOCK_SUFFIX,
@@ -42,7 +41,6 @@ import {
   type Card,
   type CardChapter,
   type ChapterRow,
-  type SubtitleStyle,
 } from "./model.ts";
 
 /** A path relative to the site root, which is what every id here is. */
@@ -624,67 +622,21 @@ function sliceBalanced(source: string, start: number): string | undefined {
 
 // ========================= Tiles =========================
 
-/**
- * What a tile writes under its title.
- *
- * Every plain strip of covers names the chapter the theme prints on the card, so the line
- * reads as one thing wherever it is met. The detailed chart adds where the site put it, with
- * everything else it knows in rows of its own beneath, and a grouped list says nothing at
- * all, its chapters being rows already.
- *
- * The line carries no symbols anywhere: a glyph belongs on a labelled row, where the key
- * says what it stands for.
- */
-function buildSubtitle(card: Card, style: SubtitleStyle): string {
-  switch (style) {
-    case "rank":
-      return subtitleOf(card.chapter, card.rank ? `#${card.rank}` : "");
-    case "hero":
-    case "chapter":
-      // The Popular widget prints no chapter of its own, so a ranked title the rest of the
-      // page never mentions falls back to what it is about rather than to a blank line.
-      return card.chapter ?? card.genres.slice(0, GENRES_SHOWN).join(", ");
-    default:
-      return "";
-  }
-}
-
-/** The rows a detailed tile draws, which is the only place a symbol is written. */
-function buildInfoRows(card: Card, style: SubtitleStyle): Pair[] {
-  if (style === "chapters") {
-    return card.chapters.map((chapter) => ({
-      key: chapter.label,
-      value: chapter.uploaded ? relativeTime(chapter.uploaded) : "",
-    }));
-  }
-
-  if (style !== "rank") return [];
-
-  const rows: Pair[] = [];
-  // No pill is drawn over the thumbnail a ranked row uses, so the score the theme prints in
-  // the card's corner leads the rows — otherwise it is only ever on a pill nobody sees here.
-  if (card.score) rows.push({ key: "Rating", value: card.score });
-  // Two genres: a third wraps and pushes the tile out of its row.
-  const genres = card.genres.slice(0, GENRES_SHOWN).join(", ");
-  if (genres) rows.push({ key: "Genres", value: genres });
-  return rows;
-}
-
-export function toHighlight(card: Card, style: SubtitleStyle): Highlight {
-  const subtitle = buildSubtitle(card, style);
-  const info = buildInfoRows(card, style);
-  // The pill takes the score the theme prints in a card's corner. The cards here carry no
-  // count, no type and no status, so a card without a score simply wears no pill.
-  const badge = toBadge(card.score);
-
-  return {
-    id: card.id,
-    title: card.title,
-    cover: card.cover,
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    ...(info.length === 0 ? {} : { info }),
-    contentRating: ContentRating.SAFE,
-    webUrl: contentUrl(card.id),
-  };
+export function toHighlight(
+  { chapter, chapters, rank, ...card }: Card,
+  style: SectionStyle,
+): Highlight {
+  return drawTile(
+    {
+      ...card,
+      chapters:
+        chapters.length > 0
+          ? chapters.flatMap(({ label, uploaded }) => newestOnly(label, uploaded))
+          : newestOnly(chapter),
+      ...(rank && isDetailedStyle(style) ? { rank: `#${rank}` } : {}),
+      contentRating: ContentRating.SAFE,
+    },
+    style,
+    contentUrl(card.id),
+  );
 }

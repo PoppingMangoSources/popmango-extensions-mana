@@ -3,9 +3,11 @@
 import {
   ContentRating,
   ContentType,
+  SectionStyle,
   additionalInfo,
   type Content,
   type Highlight,
+  type Option,
   type Pair,
 } from "@mana-app/types";
 import * as cheerio from "cheerio";
@@ -16,30 +18,27 @@ import {
   Mark,
   clean,
   contentTypeOf,
-  firstFilled,
   isNode,
   panelMode,
   parseDate,
   parseFlight,
   parseStatus,
-  relativeTime,
   resolveUrl,
-  statusPill,
-  subtitleOf,
   text,
   titleCase,
-  toBadge,
-  typePill,
   type FlightNode,
 } from "../common/index.ts";
+import { newestOnly, toHighlight, type Card } from "../common/series.ts";
 import {
   BASE_URL,
+  LANGUAGE_OPTIONS,
   RATINGS,
+  STATUS_OPTIONS,
+  TYPE_OPTIONS,
   titleUrl,
   type ChapterGroup,
   type FilterLists,
   type HomeSection,
-  type TileStyle,
 } from "./model.ts";
 
 /** What a link to the site opens: a title, or a chapter by its source's series and its id. */
@@ -54,84 +53,94 @@ export function linkFrom(url: string): { title?: string; chapter?: string } {
 const coverFrom = (src: string | undefined): string =>
   src ? resolveUrl(src.split("?")[0]!, BASE_URL) : "";
 
-/** The names in a tile's corner, less what says nothing about the title itself. */
-function labelsOf($: CheerioAPI, tile: Cheerio<AnyNode>): { type: string; status: string } {
-  const labels = tile
-    .find("span.cover-labels > span")
-    .toArray()
-    .map((label) => text($(label)));
-  return {
-    type: typePill(labels.find((label) => contentTypeOf(label) || /^doujinshi$/i.test(label))),
-    status: titleCase(labels.find((label) => parseStatus(label) !== undefined)),
-  };
+const TILE = "a.tile[href^='/series/']";
+
+/** What parts of the site can enclose a tile, with the facts it prints beside the cover. */
+const BOXES = ["div.relative.flex", "div.min-w-0", "div.grid > div"];
+
+/** A tile with what the site prints around it, or alone where it has all of that inside. */
+function boxOf(tile: Cheerio<AnyNode>): Cheerio<AnyNode> {
+  const boxes = BOXES.map((box) => tile.closest(box) as Cheerio<AnyNode>);
+  return boxes.find((box) => box.find(TILE).length === 1) ?? tile;
 }
 
-type Newest = { label: string; at: string | undefined };
+const wordsOf = (options: readonly Option[]): Set<string> =>
+  new Set(options.map(({ title }) => title.toLowerCase()));
 
-function toHighlight(
-  $: CheerioAPI,
-  tile: Cheerio<AnyNode>,
-  title: string,
-  style: TileStyle,
-  extra: { rank?: number; newest?: Newest } = {},
-): Highlight {
-  const id = linkFrom(tile.attr("href") ?? "").title!;
-  const { type, status } = labelsOf($, tile);
-  const base = {
+const TYPES = wordsOf(TYPE_OPTIONS);
+const STATUSES = new Set([...wordsOf(STATUS_OPTIONS), "ongoing"]);
+/** What the line of genres under a title opens with. */
+const NOT_GENRES = new Set([
+  ...wordsOf(LANGUAGE_OPTIONS),
+  ...TYPES,
+  ...STATUSES,
+  ...RATINGS.map(([id]) => id),
+]);
+
+function cardOf($: CheerioAPI, tile: Cheerio<AnyNode>, id: string, title: string): Card {
+  const box = boxOf(tile);
+  const words = [box, box.find("*")].flatMap((nodes) =>
+    nodes.toArray().map((node) => text($(node))),
+  );
+  const said = (known: ReadonlySet<string>) => words.find((word) => known.has(word.toLowerCase()));
+  const found = (pattern: RegExp) => words.find((word) => pattern.test(word));
+
+  const trail = box
+    .find(".card-trail, .card-trail *")
+    .contents()
+    .toArray()
+    .flatMap((node) => (node.type === "text" ? node.data.split(/[,\u00b7\u2022|]/) : []))
+    .map((word) => clean(word))
+    .filter(Boolean);
+  const star = box.find(".lucide-star").first().closest("span");
+  const score = Number.parseFloat(
+    /\d+(?:\.\d+)?/.exec(text(box.find(".card-rating").first()) || text(star))?.[0] ?? "",
+  );
+  const count = Number.parseInt(found(/^\d+ ch(?:\.|apters?)$/i) ?? "", 10);
+  const chapter =
+    box
+      .find("a[href^='/chapter/']")
+      .toArray()
+      .map((link) => text($(link)))
+      .find((label) => /\d/.test(label)) ?? found(/^ch(?:apter|\.)?\s*\d+(?:\.\d+)?$/i);
+  const rated = RATINGS.find(([rating]) => trail.some((word) => word.toLowerCase() === rating));
+  const mature = box.is(".mature-cover") || box.find(".mature-cover").length > 0;
+
+  return {
     id,
     title,
     cover: coverFrom(tile.find("img").first().attr("src")),
-    webUrl: titleUrl(id),
-    ...(tile.is(".mature-cover") || tile.find(".mature-cover").length > 0
-      ? { contentRating: ContentRating.EXPLICIT }
-      : {}),
-  };
-  if (style === "simple") {
-    const pill = firstFilled(type, statusPill(status));
-    const subtitle = subtitleOf(type ? status : "");
-    return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(pill) };
-  }
-  const { rank, newest } = extra;
-  const info: Pair[] = [
-    { key: "Rank", value: rank ? `#${rank}` : "" },
-    { key: "Updated", value: newest ? relativeTime(parseDate(newest.at)) : "" },
-    { key: "Type", value: type && `${Mark.Type} ${type}` },
-    { key: "Status", value: status && `${Mark.Status} ${status}` },
-  ];
-  return {
-    ...base,
-    ...(newest?.label ? { subtitle: newest.label } : {}),
-    info: info.filter((pair) => pair.value),
+    type: said(TYPES) ?? "",
+    status: said(STATUSES) ?? "",
+    score: score > 0 ? score.toFixed(1) : "",
+    count: count > 0 ? `${count} ${count === 1 ? "Chapter" : "Chapters"}` : "",
+    chapters: newestOnly(chapter, parseDate(box.find("time[datetime]").last().attr("datetime"))),
+    genres: trail.filter((word) => !NOT_GENRES.has(word.toLowerCase()) && !/\d/.test(word)),
+    contentRating: rated?.[1] ?? (mature ? ContentRating.EXPLICIT : undefined),
   };
 }
 
-/** The titles under `root`. A list row keeps its name in a second link to the same title. */
-function tilesIn($: CheerioAPI, root: Cheerio<AnyNode>, style: TileStyle): Highlight[] {
+/**
+ * The titles under `root`, each once: a chapter with several uploads has a row for each. A list
+ * row keeps its name in a second link to the same title.
+ */
+function tilesIn(
+  $: CheerioAPI,
+  root: Cheerio<AnyNode>,
+  { style, ranked }: Pick<HomeSection, "style" | "ranked">,
+): Highlight[] {
   const found = new Map<string, Highlight>();
-  for (const node of root.find("a.tile[href^='/series/']").toArray()) {
+  for (const node of root.find(TILE).toArray()) {
     const tile = $(node);
     const href = tile.attr("href") ?? "";
     const id = linkFrom(href).title;
     if (!id || found.has(id)) continue;
     const named = root.find("a.card-title").filter((_, link) => $(link).attr("href") === href);
     const title = clean(tile.attr("title")) || text(named.first());
-    if (title) found.set(id, toHighlight($, tile, title, style, { rank: found.size + 1 }));
-  }
-  return [...found.values()];
-}
-
-/** The newest chapters, one row for each title: a chapter with several uploads has one each. */
-function releasesIn($: CheerioAPI, root: Cheerio<AnyNode>): Highlight[] {
-  const found = new Map<string, Highlight>();
-  for (const node of root.find("div.grid > div").toArray()) {
-    const row = $(node);
-    const tile = row.find("a.tile[href^='/series/']").first();
-    const link = row.find("a[href^='/chapter/']").first();
-    const id = linkFrom(tile.attr("href") ?? "").title;
-    const title = clean(tile.attr("title")) || text(row.find("a.card-title").first());
-    if (!id || !title || link.length === 0 || found.has(id)) continue;
-    const newest = { label: text(link), at: row.find("time[datetime]").first().attr("datetime") };
-    found.set(id, toHighlight($, tile, title, "latest", { newest }));
+    if (!title) continue;
+    const card = cardOf($, tile, id, title);
+    const rank = ranked ? { rank: `#${found.size + 1}` } : {};
+    found.set(id, toHighlight({ ...card, ...rank }, style, titleUrl(id)));
   }
   return [...found.values()];
 }
@@ -144,13 +153,14 @@ export function parseHome(
   const $ = cheerio.load(html);
   const heads = $("div.section-head").toArray();
   return new Map(
-    sections.map(({ id, title, tile }) => {
+    sections.map((section) => {
+      const { id, title } = section;
       const head = heads.find(
         (node) =>
           text($(node).children("h2.section-title").first()).toLowerCase() === title.toLowerCase(),
       );
       const content = head ? $(head).next() : $();
-      return [id, tile === "latest" ? releasesIn($, content) : tilesIn($, content, tile)];
+      return [id, tilesIn($, content, section)];
     }),
   );
 }
@@ -162,7 +172,7 @@ export function parseList(html: string): { results: Highlight[]; isLastPage: boo
     .find("nav a[href*='page=']")
     .toArray()
     .some((link) => text($(link)).includes("Next"));
-  return { results: tilesIn($, main, "simple"), isLastPage: !next };
+  return { results: tilesIn($, main, { style: SectionStyle.Grid }), isLastPage: !next };
 }
 
 /** The first object in the data a page streams that `wanted` accepts, however deep it sits. */

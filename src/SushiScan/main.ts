@@ -18,7 +18,7 @@ const BASE_URL = "https://sushiscan.net";
 const info = {
   id: "sushiscan",
   name: "SushiScan",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "French manga from sushiscan.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -43,6 +43,7 @@ const SECTIONS = [
   // The site has no slider.
   asHero(row("today", "Populaire Aujourd’hui", { heading: "Populaire aujourd’hui" })),
   HOT.weekly,
+  HOT.monthly,
   row(
     "latest",
     "Dernières Sorties",
@@ -50,7 +51,6 @@ const SECTIONS = [
     SectionStyle.DetailedVerticalListGrouped,
     { order: "update" },
   ),
-  HOT.monthly,
   HOT.alltime,
 ];
 

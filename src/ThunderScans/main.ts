@@ -2,6 +2,7 @@
 
 import { CatalogRating, DefinedLanguages, type SourceConfig } from "@mana-app/types";
 
+import { asHero } from "../common/series-source.ts";
 import { ThemesiaSource } from "../templates/mangathemesia/base.ts";
 import { ROWS } from "../templates/mangathemesia/model.ts";
 
@@ -10,7 +11,7 @@ const BASE_URL = "https://en-thunderscans.com";
 const info = {
   id: "thunderscans",
   name: "ThunderScans",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Comics and novels from en-thunderscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -29,7 +30,13 @@ export class Target extends ThemesiaSource {
   constructor() {
     super(info, config, {
       directory: "comics",
-      sections: [ROWS.featured, ROWS.comics, ROWS.novels, ROWS.latestComics, ROWS.newestNovels],
+      sections: [
+        asHero(ROWS.comics),
+        ROWS.novels,
+        ROWS.latestComics,
+        ROWS.newestNovels,
+        ROWS.banners,
+      ],
     });
   }
 }

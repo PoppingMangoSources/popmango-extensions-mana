@@ -10,7 +10,7 @@ const BASE_URL = "https://toontop.io";
 const info = {
   id: "toontop",
   name: "ToonTop",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Webtoons from toontop.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -32,14 +32,13 @@ export class Target extends MangaKSource {
       webtoons: true,
       sections: [
         ROWS.trendingToday,
-        trendingWeek("Week"),
         topToday("Top Today"),
+        trendingWeek("Week"),
         latest("Latest Updates"),
         newest("Latest Updates \u2022 New"),
         ROWS.topWeek,
         ROWS.topMonth,
         ROWS.views,
-        ROWS.collections,
       ],
     });
   }

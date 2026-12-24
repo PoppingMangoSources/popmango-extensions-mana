@@ -104,7 +104,7 @@ const chapterIdOf = ({ chapter_number: number, id }: SiteChapter): string => `${
 
 function toCard(title: SiteTitle): Card {
   const score = scoreOf(title.rate);
-  const note = countOf(title.chapters ?? 0);
+  const count = countOf(title.chapters ?? 0);
   const chapters = (title.recent_chapters ?? []).map((chapter) => ({
     label: labelOf(chapter),
     age: relativeTime(parseDate(chapter.created_at)),
@@ -118,7 +118,7 @@ function toCard(title: SiteTitle): Card {
     status: title.status ?? "",
     genres: Array.isArray(title.genres) ? title.genres : [],
     ...(score ? { score } : {}),
-    ...(note ? { note } : {}),
+    ...(count ? { count } : {}),
     ...(title.sale_percent ? { discount: `${title.sale_percent}% Off` } : {}),
     ...(chapters.length > 0 ? { chapters } : {}),
   };
@@ -147,11 +147,11 @@ function tileCard(tile: Cheerio<AnyNode>): Card | undefined {
     .map((part) => part.trim())
     .filter(Boolean);
   const rating = said.find((part) => part.endsWith(" rating"));
-  const count = said.find((part) => / chapters?$/.test(part));
+  const length = said.find((part) => / chapters?$/.test(part));
   const score = scoreOf(
     Number.parseFloat(rating ?? labels.find((label) => /^\d/.test(label)) ?? ""),
   );
-  const note = countOf(Number.parseInt(count ?? "", 10));
+  const count = countOf(Number.parseInt(length ?? "", 10));
   const discount = /\d+/.exec(text(tile.find(".off")))?.[0];
   const chapters = tile
     .find("a.cr")
@@ -170,9 +170,9 @@ function tileCard(tile: Cheerio<AnyNode>): Card | undefined {
     cover,
     type: labels.find((label) => label && !/^\d/.test(label)) ?? "",
     status: text(tile.find(STATUS_LABEL).first()),
-    genres: said.filter((part) => part !== rating && part !== count),
+    genres: said.filter((part) => part !== rating && part !== length),
     ...(score ? { score } : {}),
-    ...(note ? { note } : {}),
+    ...(count ? { count } : {}),
     ...(discount ? { discount: `${discount}% Off` } : {}),
     ...(chapters.length > 0 ? { chapters } : {}),
   };

@@ -10,7 +10,7 @@ const BASE_URL = "https://manhwax.top";
 const info = {
   id: "manhwax",
   name: "ManhwaX",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Adult manhwa from manhwax.top.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -33,8 +33,8 @@ export class Target extends ThemesiaSource {
       sections: [
         ROWS.featured,
         ROWS.popular.weekly,
-        ROWS.newest,
         ROWS.recommendation,
+        ROWS.newest,
         ROWS.popular.monthly,
         ROWS.popular.alltime,
       ],

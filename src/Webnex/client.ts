@@ -113,15 +113,6 @@ export class WebnexApi {
     );
   }
 
-  shelves(catalogue: Catalogue, slug: string, page: number): Promise<string> {
-    return this.page(
-      withQuery(`${BASE_URL}/shelves${slug ? `/${slug}` : ""}`, {
-        page: page > 1 ? page : undefined,
-      }),
-      catalogueCookie(catalogue),
-    );
-  }
-
   /** A title's page, which has its details and its newest chapters. Kept for a moment. */
   async title(id: string): Promise<string> {
     const url = titleUrl(id);

@@ -49,9 +49,6 @@ export const SectionID = {
   NovelLatest: "novel-latest",
 } as const;
 
-/** How many of a title's newest chapters a Latest Releases row lists beneath it. */
-export const LATEST_CHAPTERS_SHOWN = 3;
-
 /**
  * How long the parsed front page is held.
  *
@@ -166,30 +163,6 @@ export const PREFERENCE_DEFAULTS = {
   // whose default is `false` reads back the same whether the stored value survives or not.
   [PreferenceID.HideLockedChapters]: false,
   ...Object.fromEntries(DISCOVER_SECTIONS.map((section) => [`section-${section.id}`, true])),
-};
-
-/** One of the recent chapters a Latest Releases card lists under its title. */
-export type CardChapter = {
-  label: string;
-  uploaded?: Date;
-  locked: boolean;
-};
-
-/** A card as the front page draws it, before it becomes a tile. */
-export type Card = {
-  id: string;
-  title: string;
-  cover: string;
-  genres: string[];
-  summary?: string;
-  /** Where the title stands, as a listing card prints it. */
-  status?: string;
-  /** The site's own position in a ranked row. */
-  rank?: string;
-  views?: string;
-  chapterCount?: string;
-  /** What a "latest" card lists beneath the title: the newest chapters, newest first. */
-  chapters: CardChapter[];
 };
 
 export type ChapterRow = {

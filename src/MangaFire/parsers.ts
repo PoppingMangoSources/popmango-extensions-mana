@@ -10,6 +10,7 @@ import {
   type Highlight,
   type Pair,
   type Provider,
+  type SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
@@ -18,20 +19,15 @@ import {
   panelMode,
   clean,
   decodeEntities,
-  firstFilled,
-  relativeTime,
-  subtitleOf,
   summaryFromHtml,
-  toBadge,
   titleCase,
-  typePill,
 } from "../common/index.ts";
+import { newestOnly, toHighlight } from "../common/series.ts";
 import {
   BASE_URL,
   type ChapterItem,
   type Entity,
   type PagesResponse,
-  type SubtitleStyle,
   type TitleDetails,
   type TitleItem,
   type VolumeItem,
@@ -144,70 +140,30 @@ function formatScore(rating: number | null | undefined): string {
   return `${Mark.Rating} ${rating.toFixed(1)}`;
 }
 
-/**
- * What a tile puts under its title.
- *
- * This line carries no symbols. A glyph belongs on a labelled info row, where the key says
- * what it stands for; on the line under a title it is a mark with nothing to read it
- * against. Only `buildInfoRows` and the title page use them.
- */
-function buildSubtitle(item: TitleItem, style: SubtitleStyle, taken: string): string {
+export function parseHighlight(item: TitleItem, style: SectionStyle): Highlight {
   const chapter = formatChapterNumber(item.latest_chapter);
-  const chapterLabel = chapter ? `Chapter ${chapter}` : "";
-  const kind = kindLabel(item.type);
-  const updated = parseTimestamp(item.chapter_updated_at);
-
-  if (style === "updated") {
-    return subtitleOf(chapterLabel, updated ? relativeTime(updated) : "");
-  }
-  // The pill above may already be saying what the title is, in which case this line does not
-  // repeat it.
-  return subtitleOf(chapterLabel, taken === kind ? "" : kind);
-}
-
-/**
- * The key/value rows a vertical list draws beneath a title, which is the only style that
- * renders them — so they are built for that row alone rather than on every tile. The newest
- * chapter and its age are already the line above them, and a fifth row pushes the title off.
- */
-function buildInfoRows(item: TitleItem): Pair[] {
-  const rows: Pair[] = [];
-
-  const score = formatScore(item.rated_avg);
-  if (score) rows.push({ key: "Rating", value: score });
-
-  const kind = kindLabel(item.type);
-  if (kind) rows.push({ key: "Type", value: `${Mark.Type} ${kind}` });
-
-  const state = statusLabel(item.status);
-  if (state) rows.push({ key: "Status", value: `${Mark.Status} ${state}` });
-
-  return rows;
-}
-
-export function parseHighlight(item: TitleItem, style: SubtitleStyle): Highlight {
-  const kind = kindLabel(item.type);
-  const badge = toBadge(firstFilled(formatScore(item.rated_avg), typePill(kind)));
-
-  const subtitle = buildSubtitle(item, style, badge?.text ?? "");
-  const info = style === "updated" ? buildInfoRows(item) : [];
-  const contentRating = parseRating(item.content_rating);
-
-  return {
-    id: item.id,
-    title: decodeEntities(clean(item.title)),
-    cover: coverUrl(item),
-    ...(subtitle ? { subtitle } : {}),
-    ...(badge === undefined ? {} : { badge }),
-    ...(info.length === 0 ? {} : { info }),
-    ...(contentRating === undefined ? {} : { contentRating }),
-    webUrl: titleUrl(item.id),
-  };
+  return toHighlight(
+    {
+      id: item.id,
+      title: decodeEntities(clean(item.title)),
+      cover: coverUrl(item),
+      type: kindLabel(item.type),
+      status: statusLabel(item.status),
+      score: formatScore(item.rated_avg),
+      chapters: newestOnly(
+        chapter && `Chapter ${chapter}`,
+        parseTimestamp(item.chapter_updated_at),
+      ),
+      contentRating: parseRating(item.content_rating),
+    },
+    style,
+    titleUrl(item.id),
+  );
 }
 
 export function parseHighlights(
   items: readonly TitleItem[] | null | undefined,
-  style: SubtitleStyle,
+  style: SectionStyle,
 ): Highlight[] {
   // A row without a cover draws a blank tile, which reads as a broken source.
   return (items ?? [])

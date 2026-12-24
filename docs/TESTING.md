@@ -116,6 +116,9 @@ is verified twice — once with its comic probe, once with `--probe` naming a no
 | `bun run test:toonkotsu` | Toonkotsu's old-id redirects, page counts, hidden uploads, and sliced pages painted into one image |
 | `bun run test:xcomic` | XCOMIC's merged chapter list — one team's repeated imports, Editions To Include, grouping — and which edition a link opens |
 
+`bun scripts/test-tiles.mjs` checks what a tile says and in which place, and the order of the rows
+on every built source's home page.
+
 A source whose reader carries crypto or a token dance earns a test like it: fixed inputs,
 known outputs, no network.
 

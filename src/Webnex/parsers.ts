@@ -17,7 +17,6 @@ import {
   absoluteImage,
   clean,
   compactCount,
-  firstFilled,
   contentTypeOf,
   hasNextPage,
   imageSrc,
@@ -25,23 +24,12 @@ import {
   panelMode,
   parseStatus,
   resolveUrl,
-  subtitleOf,
   summaryOf,
   text,
   titleCase,
-  toBadge,
-  typePill,
 } from "../common/index.ts";
-import {
-  BASE_URL,
-  SHELF_PREFIX,
-  TYPE_OPTIONS,
-  titleUrl,
-  type Card,
-  type HomeSection,
-  type Shelf,
-  type TileStyle,
-} from "./model.ts";
+import { toHighlight, type Card, type Listing } from "../common/series.ts";
+import { BASE_URL, TYPE_OPTIONS, titleUrl, type HomeSection } from "./model.ts";
 
 /**
  * A page with its streamed parts put in place. The site sends slots, `<template id="P:x">`,
@@ -92,11 +80,6 @@ export function chapterIdFrom(href: string | undefined): string {
   return /\/read\/([\w-]+)/.exec(href ?? "")?.[1] ?? "";
 }
 
-/** `Ch.218`, spaced. */
-function chapterLabel(label: string): string {
-  return label.replace(/^Ch\.\s*/i, "Ch. ");
-}
-
 function parseCard($: CheerioAPI, element: Element): Card | undefined {
   const item = $(element);
   const link = item.find("a.card-link, a.side-row").first();
@@ -116,24 +99,25 @@ function parseCard($: CheerioAPI, element: Element): Card | undefined {
     /\/covers\/(manga|manhwa|manhua)-/.exec(cover)?.[1] ??
     "";
   const newest = facts.find((fact) => /^ch\./i.test(fact));
+  const readers =
+    /^([\d,.]+) readers?$/i.exec(facts.find((fact) => /reader/i.test(fact)) ?? "")?.[1] ?? "";
   const listed = item
     .find(".card-chapters a")
     .toArray()
     .map((chapter) => ({
-      label: chapterLabel(text($(chapter).find(".card-ch-label"))),
+      label: text($(chapter).find(".card-ch-label")),
       age: text($(chapter).find(".card-ch-time")),
+      locked: false,
     }));
 
   return {
     id,
     title: text(link.find(".card-title, .side-title").first()),
     cover,
-    kind: titleCase(kind),
-    rank: text(item.find(".card-rank").first()),
-    readers:
-      /^([\d,.]+) readers?$/i.exec(facts.find((fact) => /reader/i.test(fact)) ?? "")?.[1] ?? "",
+    type: kind,
+    reads: compactCount(Number(readers.replace(/,/g, ""))),
     chapters: newest
-      ? [{ label: chapterLabel(newest), age: text(item.find("time").first()) }]
+      ? [{ label: newest, age: text(item.find("time").first()), locked: false }]
       : listed,
   };
 }
@@ -143,96 +127,6 @@ function parseCards($: CheerioAPI, root: Cheerio<Element>): Card[] {
     .find("li.card-item, .side-list > li")
     .toArray()
     .flatMap((element) => parseCard($, element) ?? []);
-}
-
-function parseShelves($: CheerioAPI, root: Cheerio<Element>): Shelf[] {
-  return root
-    .find(".shelf-card")
-    .toArray()
-    .flatMap((element) => {
-      const card = $(element);
-      const link = card.find("a.shelf-card-link").first();
-      const slug = /^\/shelves\/([\w-]+)/.exec(link.attr("href") ?? "")?.[1];
-      const cover = absoluteImage(link.find("img.cover-img").first(), BASE_URL);
-      if (!slug || !cover) return [];
-      return {
-        slug,
-        title: text(link.find(".shelf-card-title")),
-        cover,
-        count: text(card.find(".shelf-card-meta > span").first()),
-        // Some readers go by an invisible filler letter.
-        owner: text(card.find(".shelf-owner > span").last())
-          .replace(/\u3164/g, "")
-          .trim(),
-      };
-    });
-}
-
-/**
- * A title as a row draws it. The pill takes the best thing the site says and stays out of the
- * subtitle; a detailed row draws info rows and no pill, under the newest chapter as a heading.
- */
-export function toHighlight(card: Card, style: TileStyle): Highlight {
-  const base = {
-    id: card.id,
-    title: card.title,
-    cover: card.cover,
-    webUrl: titleUrl(card.id),
-  };
-  const [newest] = card.chapters;
-  const reads = compactCount(Number(card.readers.replace(/,/g, "")));
-  const kind = card.kind && `${Mark.Type} ${card.kind}`;
-
-  if (style === "ranked") {
-    const info: Pair[] = [
-      { key: "Rank", value: card.rank && `#${card.rank}` },
-      { key: "Readers", value: reads && `${Mark.Views} ${reads}` },
-      { key: "Type", value: kind },
-    ].filter((pair) => pair.value);
-    return { ...base, info };
-  }
-
-  if (style === "detailed" || style === "finished") {
-    const [heading, ...older] = card.chapters.map(({ label, age }) => ({
-      key: label.replace(/^Ch\. /, "Chapter "),
-      value: age,
-    }));
-    const info: Pair[] = [
-      { key: "Updated", value: heading?.value ?? "" },
-      { key: "Type", value: kind },
-      // No card names its status, but every title in this row has the same one.
-      { key: "Status", value: style === "finished" ? `${Mark.Status} Completed` : "" },
-      ...older,
-    ].filter((pair) => pair.value);
-    return {
-      ...base,
-      ...(heading ? { subtitle: heading.key } : {}),
-      // A tile fits four rows under a heading, and a fifth pushes the title off it.
-      info: info.slice(0, 4),
-    };
-  }
-
-  const pill = firstFilled(reads && `${Mark.Views} ${reads}`, typePill(card.kind));
-  const subtitle = subtitleOf(
-    newest?.label,
-    newest?.age,
-    card.rank ? `#${card.rank}` : "",
-    reads ? card.kind : "",
-  );
-  return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(pill) };
-}
-
-export function shelfHighlight(shelf: Shelf): Highlight {
-  const id = `${SHELF_PREFIX}${shelf.slug}`;
-  return {
-    id,
-    title: shelf.title,
-    cover: shelf.cover,
-    ...(shelf.owner ? { subtitle: `By ${shelf.owner}` } : {}),
-    badge: toBadge(titleCase(shelf.count)),
-    webUrl: `${BASE_URL}/shelves/${shelf.slug}`,
-    link: { request: { page: 1, listId: id } },
-  };
 }
 
 /** The site writes its headings in sentence case; the rows here capitalise every word. */
@@ -253,10 +147,14 @@ export function parseHome(html: string, sections: readonly HomeSection[]): Map<s
     const root = $<Element, string>(section.selector)
       .filter((_, element) => section.heading?.test(text($(element).find("h2").first())) ?? true)
       .first();
-    const items = [
-      ...parseCards($, root).map((card) => toHighlight(card, section.tile)),
-      ...parseShelves($, root).map(shelfHighlight),
-    ];
+    const { ranked, status, style } = section;
+    const items = parseCards($, root).map((card, index) =>
+      toHighlight(
+        { ...card, ...(ranked ? { rank: `#${index + 1}` } : {}), ...(status ? { status } : {}) },
+        style,
+        titleUrl(card.id),
+      ),
+    );
     if (items.length > 0) {
       const heading = section.period ? "" : text(root.find("h2").first());
       rows.set(section.id, { title: capitalise(heading) || section.title, items });
@@ -265,8 +163,6 @@ export function parseHome(html: string, sections: readonly HomeSection[]): Map<s
   return rows;
 }
 
-export type Listing = { cards: Card[]; shelves: Shelf[]; isLastPage: boolean };
-
 export function parseListing(html: string): Listing {
   const $ = loadPage(html);
   const problem = text($(".notice-error").first());
@@ -274,7 +170,6 @@ export function parseListing(html: string): Listing {
   const root = $("body");
   return {
     cards: parseCards($, root),
-    shelves: parseShelves($, root),
     isLastPage: !hasNextPage($, "a[aria-label='Next page']"),
   };
 }

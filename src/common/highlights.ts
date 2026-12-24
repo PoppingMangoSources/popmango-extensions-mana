@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { SourceContextOrigin, type Badge, type SourceContext } from "@mana-app/types";
+import {
+  SourceContextOrigin,
+  type Badge,
+  type Highlight,
+  type SourceContext,
+} from "@mana-app/types";
 
 /**
  * The frosted pill the app draws over a tile's cover, on both plain and hero highlights.
@@ -70,23 +75,13 @@ export function titleCase(value: string | undefined | null): string {
 }
 
 /**
- * How a pill words what a title is, which is not how an info row words it.
- *
- * A `Pair` sits in a column with a key beside it, and takes the outline spade to tell the
- * rows apart. The pill wants the word on its own: a type is already a noun the reader knows
- * on sight, so a mark in front of it only crowds the artwork it sits over.
- */
-export function typePill(kind: string | undefined | null): string {
-  return titleCase(kind);
-}
-
-/**
  * How a pill words where a title has got to.
  *
  * The ring a `Pair` uses is a thin outline that all but disappears at pill size over
- * artwork, so the pill takes a filled mark instead, as it does for a type.
+ * artwork, so the pill takes a filled mark instead. A type goes without one: it is already a
+ * noun the reader knows on sight.
  */
-export function statusPill(state: string | undefined | null): string {
+function statusPill(state: string | undefined | null): string {
   const value = titleCase(state);
   return value ? `${Mark.StatusPill} ${value}` : "";
 }
@@ -106,49 +101,122 @@ export function compactCount(value: number | null | undefined): string {
 }
 
 /**
- * The first of these the site actually filled in, or `""` when it filled in none.
- *
- * A pill wants the best thing a site says about a title, and not every title has the best
- * one — so pass the candidates in the house order and let it fall through:
- *
- * 1. what the site grades it — a rating, else what it has been read, else the likes,
- *    follows or comments it counts;
- * 2. what the title *is* — its type;
- * 3. where the title has got to — its status;
- * 4. nothing, which is a bare cover rather than an empty pill.
- *
- * Compare the answer against the candidates to see which one was taken — whatever the pill
- * carries comes out of that card's **subtitle**, or the tile says the same thing twice on
- * two lines a thumb's width apart.
- *
- * Its **info rows** are not touched. A `Pair` list is the reader's read of a title — rating,
- * genres, status, latest chapter, in that order every time — and a row silently missing
- * because a pill happened to take it leaves a hole where the eye expects a number. The rows
- * are far enough from the pill, and labelled, that the repetition reads as confirmation
- * rather than clutter.
+ * A chapter's label as a tile writes it: `Ch. 12`, whatever the site calls it in English.
+ * A French site's `Chapitre` and an `Episode` are other words, and stay as they are.
  */
-export function firstFilled(...candidates: (string | undefined | null)[]): string {
-  for (const candidate of candidates) {
-    const value = (candidate ?? "").trim();
-    if (value) return value;
-  }
-  return "";
+export function shortChapter(label: string | undefined | null): string {
+  return (label ?? "").trim().replace(/^((?:🔒\s*)?)ch(?:apter|ap)?\.?\s*(?=\d)/i, "$1Ch. ");
 }
+
+/** What a site can say of a title in a word or two. A count is as the site or `compactCount` has it. */
+export type TileFacts = {
+  /** The newest chapter's label. */
+  chapter?: string;
+  /** How many chapters there are, such as `173 Chapters`. Said only where no newest one is named. */
+  chapters?: string;
+  rating?: string;
+  views?: string;
+  likes?: string;
+  follows?: string;
+  reads?: string;
+  comments?: string;
+  type?: string;
+  status?: string;
+  genres?: readonly string[];
+  /** Something else the site says, such as the author. A pill never takes it. */
+  note?: string;
+  /** How long ago it was updated. */
+  updated?: string;
+};
+
+export type TileFact = keyof TileFacts;
+
+const COUNTS = ["rating", "views", "likes", "follows", "reads", "comments"] as const;
+
+/**
+ * What a pill takes, best first: the first of these a site gives. The newest chapter is not one
+ * of them, as it is always the first thing in the line under the title.
+ */
+export const PILL_ORDER: readonly TileFact[] = [
+  ...COUNTS,
+  "type",
+  "status",
+  "chapters",
+  "genres",
+  "updated",
+];
+
+/** What the line under a title takes, best first: the first two a site gives that the pill left. */
+export const SUBTITLE_ORDER: readonly TileFact[] = [
+  "chapter",
+  "chapters",
+  ...COUNTS,
+  "type",
+  "status",
+  "genres",
+  "note",
+  "updated",
+];
+
+const MARKS: Partial<Record<TileFact, string>> = {
+  rating: Mark.Rating,
+  views: Mark.Views,
+  likes: Mark.Likes,
+  follows: Mark.Likes,
+  reads: Mark.Views,
+  comments: Mark.Comments,
+};
 
 /** A third fact is cut off at the edge of a tile. */
 const SUBTITLE_FACTS = 2;
 
-/**
- * The line under a title: the chapter first wherever the site gives one, then the one other
- * thing worth saying. Pass them in that order. Blanks are skipped, so a title without a
- * chapter moves up to the next fact, and whatever the pill took is passed as a blank.
- */
+/** Facts as one line, two at most, for a heading a row words for itself. Blanks are skipped. */
 export function subtitleOf(...facts: (string | undefined | null)[]): string {
   return facts
-    .map((fact) => (fact ?? "").trim())
+    .map((fact) => shortChapter(fact))
     .filter(Boolean)
     .slice(0, SUBTITLE_FACTS)
     .join(" • ");
+}
+
+/**
+ * The pill over a cover and the line under its title, in the house order. Every tile that has
+ * a pill gets both from here, so that no source weighs a view against a status its own way, and
+ * so that nothing is said twice: what the pill takes stays out of the line beneath it.
+ *
+ * `pill` is for a row that is about one thing, such as a title's place in a chart, and goes
+ * over the order. `lead` puts a fact right after the chapter, for a row that asks for it.
+ *
+ * A detailed tile draws no pill. Its info rows say everything, the pill's pick included.
+ */
+export function tileText(
+  facts: TileFacts,
+  { pill, lead }: { pill?: string | undefined; lead?: TileFact | undefined } = {},
+): Pick<Highlight, "badge" | "subtitle"> {
+  const said = (fact: TileFact): string[] => {
+    if (fact === "genres") return [...(facts.genres ?? [])];
+    if (fact === "chapters" && facts.chapter) return [];
+    const value = (facts[fact] ?? "").trim();
+    if (!value) return [];
+    if (fact === "chapter") return [shortChapter(value)];
+    if (fact === "type" || fact === "status") return [titleCase(value)];
+    const mark = MARKS[fact];
+    return [mark && !value.startsWith(mark) ? `${mark} ${value}` : value];
+  };
+  const own = pill?.trim();
+  const taken = own ? undefined : PILL_ORDER.find((fact) => said(fact).some(Boolean));
+  const picked = taken && (taken === "status" ? statusPill(facts.status) : said(taken)[0]);
+  const badge = toBadge(own || picked);
+  const order: readonly TileFact[] = lead
+    ? ["chapter", lead, ...SUBTITLE_ORDER.filter((fact) => fact !== "chapter" && fact !== lead)]
+    : SUBTITLE_ORDER;
+  const subtitle = subtitleOf(
+    ...order.flatMap((fact) => {
+      if (fact === taken) return said(fact).slice(1);
+      return said(fact);
+    }),
+  );
+  return { ...(subtitle ? { subtitle } : {}), ...(badge ? { badge } : {}) };
 }
 
 /**

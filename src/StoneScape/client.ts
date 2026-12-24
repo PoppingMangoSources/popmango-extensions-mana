@@ -108,7 +108,8 @@ export class StoneScapeApi {
     return withQuery(`${API_URL}/series`, {
       page: query.page,
       limit: query.limit ?? PAGE_SIZE,
-      contentType: query.kind ?? ContentKind.Comic,
+      // Left out, the site searches its comics and its novels together.
+      contentType: query.kind,
       genres: query.genres?.length ? query.genres.join(",") : undefined,
       status: query.status,
       search: query.search,

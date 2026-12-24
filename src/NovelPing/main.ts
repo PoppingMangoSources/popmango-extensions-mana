@@ -87,7 +87,7 @@ const INITIALS: Record<string, string> = { "LGBT+": "LGBT+", LITRPG: "LitRPG" };
 const info = {
   id: "novelping",
   name: "NovelPing",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Web novels and light novels from novelping.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

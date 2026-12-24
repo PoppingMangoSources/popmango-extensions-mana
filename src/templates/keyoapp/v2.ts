@@ -70,7 +70,7 @@ export class KeyoappV2Source extends KeyoappSource {
       status: link.attr("data-status") ?? "",
       genres: textsOf($, link.find("span.rounded-full")),
       ...(score ? { score } : {}),
-      ...(reviews ? { note: `${reviews} ${reviews === "1" ? "Review" : "Reviews"}` } : {}),
+      ...(reviews ? { comments: reviews } : {}),
       ...(discount ? { discount: discount.replace("OFF", "Off") } : {}),
     };
   }

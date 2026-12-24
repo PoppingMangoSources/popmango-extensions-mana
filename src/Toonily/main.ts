@@ -17,7 +17,7 @@ const BASE_URL = "https://toonily.com";
 const info = {
   id: "toonily",
   name: "Toonily",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manhwa from toonily.com.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

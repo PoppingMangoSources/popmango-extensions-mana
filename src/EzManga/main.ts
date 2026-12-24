@@ -10,7 +10,7 @@ const BASE_URL = "https://ezmanga.org";
 const info = {
   id: "ezmanga",
   name: "EzManga",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Manhwa, manhua and novels from ezmanga.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

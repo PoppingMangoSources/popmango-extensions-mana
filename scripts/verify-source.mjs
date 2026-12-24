@@ -116,6 +116,8 @@ export function tileNotes(section, items) {
   if (long) notes.push(`${name} says more than two things in a subtitle: "${long.subtitle}"`);
   const late = items.find((item) => factsOf(item).findIndex((fact) => CHAPTER.test(fact)) > 0);
   if (late) notes.push(`${name} does not put the chapter first: "${late.subtitle}"`);
+  const spelled = items.find((item) => factsOf(item).some((fact) => /^chapter\s*\d/i.test(fact)));
+  if (spelled) notes.push(`${name} writes a chapter out, not as "Ch. 12": "${spelled.subtitle}"`);
   const repeated = items.find(
     (item) => item.subtitle && item.info?.some(({ value }) => value === item.subtitle),
   );

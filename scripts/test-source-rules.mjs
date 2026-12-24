@@ -83,6 +83,24 @@ const CASES = {
       { code: "await http.get(url, { timeoutMs: 30_000 });" },
     ],
   },
+  "own-pill": {
+    bad: [
+      { code: "const badge = toBadge(score);" },
+      { code: 'const tile = { id, title, cover, badge: { text: "New" } };' },
+    ],
+    good: [
+      { code: "const tile = { id, title, cover, ...tileText({ rating }) };" },
+      { code: 'const at = { badge: ".type-badge" };' },
+    ],
+  },
+  "list-tile": {
+    bad: [{ code: "const tile = { id, title, cover, link: { request: { page: 1, listId: id } } };" }],
+    good: [
+      { code: "const row = { id, title, viewMoreLink: { request: { page: 1, listId: id } } };" },
+      { code: 'const at = { cover: "img", title: "h3" };' },
+      { code: 'const at = { cover: "img", link: "a.title", title: "h3" };' },
+    ],
+  },
   "divider-comment": {
     bad: [{ code: "// ======= Browsing =======\nconst x = 1;" }],
     good: [{ code: "// The site repeats a title --- once per language.\nconst x = 1;" }],

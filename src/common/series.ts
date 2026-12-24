@@ -13,7 +13,7 @@ import {
   type Content,
   type Highlight,
   type Pair,
-  type SectionStyle,
+  SectionStyle,
   type Tag,
 } from "@mana-app/types";
 
@@ -21,13 +21,13 @@ import { escapeHtml } from "./books.ts";
 import { placeUnnumbered } from "./chapters.ts";
 import {
   Mark,
-  firstFilled,
-  statusPill,
+  shortChapter,
   subtitleOf,
+  tileText,
   titleCase,
-  toBadge,
-  typePill,
+  type TileFact,
 } from "./highlights.ts";
+import { relativeTime } from "./dates.ts";
 import { clean, parseStatus } from "./html.ts";
 import { contentTypeOf, panelMode } from "./reading.ts";
 import { isDetailedStyle } from "./sections.ts";
@@ -49,18 +49,31 @@ export type Card = {
   status?: string;
   genres?: string[];
   score?: string;
+  /** What the site counts, short enough for a tile. */
+  views?: string;
+  likes?: string;
+  follows?: string;
+  reads?: string;
+  comments?: string;
   discount?: string;
   rank?: string;
-  /** Something else worth a place under the title, such as how many reviews it has. */
+  /** How many chapters it has, such as `173 Chapters`. */
+  count?: string;
+  /** Something the site says that the house order has no place for, such as the author. */
   note?: string;
   chapters?: ChapterLine[];
   /** How long ago it was updated, where no chapter of it is shown to say so. */
   updated?: string;
   /** The site marks it as adult. */
   adult?: boolean;
-  /** The list a tile opens instead of a title, for a collection of them. */
-  opens?: string;
+  /** Where the site rates each title itself. */
+  contentRating?: ContentRating | undefined;
 };
+
+/** The newest chapter by itself, for a list that names no others. */
+export function newestOnly(label: string | undefined, at?: Date): ChapterLine[] {
+  return label ? [{ label, age: relativeTime(at), locked: false }] : [];
+}
 
 export type Listing = { cards: Card[]; isLastPage: boolean };
 
@@ -171,61 +184,91 @@ export function readable(card: Card): Card {
 }
 
 /**
- * A title as a row draws it. A detailed row puts the newest chapter in its heading and the
- * rest in info rows, or for a chart what the site says of the title; elsewhere the pill takes
- * the best of that and the line beneath takes what is left.
+ * A title as a row draws it. A detailed row puts the newest chapter in its heading and the rest
+ * in info rows: a list of new chapters opens with when each was added, and any other row with what
+ * readers make of a title. Elsewhere the pill and the line beneath share what there is, in
+ * the house order.
  */
-export function toHighlight(card: Card, style: SectionStyle, webUrl: string): Highlight {
+export function toHighlight(
+  card: Card,
+  style: SectionStyle,
+  webUrl: string,
+  lead?: TileFact,
+): Highlight {
+  const { contentRating } = card;
   const base = {
     id: card.id,
     title: card.title,
     cover: card.cover,
-    ...(card.opens ? { link: { request: { page: 1, listId: card.opens } } } : { webUrl }),
+    webUrl,
+    ...(contentRating === undefined ? {} : { contentRating }),
   };
   const [newest, ...older] = card.chapters ?? [];
   // A chapter's name would fill the tile, and its page shows it.
   const label = (line: ChapterLine | undefined) =>
-    line ? `${line.locked ? `${Mark.Locked} ` : ""}${readLabel(line.label).short}` : "";
+    line
+      ? shortChapter(`${line.locked ? `${Mark.Locked} ` : ""}${readLabel(line.label).short}`)
+      : "";
+  const genres = (card.genres ?? []).map(genreName).filter(Boolean);
+  const updated = newest?.age || card.updated || "";
 
   if (isDetailedStyle(style)) {
+    const marked = (mark: string, value = "") =>
+      value && !value.startsWith(mark) ? `${mark} ${value}` : value;
     const about: Pair[] = [
-      { key: "Type", value: card.type ? `${Mark.Type} ${titleCase(card.type)}` : "" },
-      { key: "Status", value: card.status ? `${Mark.Status} ${titleCase(card.status)}` : "" },
+      { key: "Type", value: marked(Mark.Type, titleCase(card.type)) },
+      { key: "Status", value: marked(Mark.Status, titleCase(card.status)) },
     ];
-    const genres = (card.genres ?? []).slice(0, TILE_GENRES).map(genreName).join(", ");
+    const measured: Pair[] = [
+      { key: "Rating", value: marked(Mark.Rating, card.score) },
+      { key: "Views", value: marked(Mark.Views, card.views) },
+      { key: "Likes", value: marked(Mark.Likes, card.likes) },
+      { key: "Follows", value: marked(Mark.Likes, card.follows) },
+      { key: "Reads", value: marked(Mark.Views, card.reads) },
+      { key: "Comments", value: marked(Mark.Comments, card.comments) },
+    ].filter((pair) => pair.value);
+    const when: Pair = { key: "Updated", value: updated };
+    const lists =
+      style === SectionStyle.DetailedVerticalListGrouped ||
+      style === SectionStyle.DetailedVerticalList;
+    const measuredFirst = card.rank || (!lists && measured.length > 0);
+    const rest: Pair[] = [
+      { key: "Chapters", value: newest ? (card.count ?? "").replace(/\s*chapters?$/i, "") : "" },
+      { key: "Genres", value: genres.slice(0, TILE_GENRES).join(", ") },
+    ];
     const info = (
-      card.rank
-        ? [
-            { key: "Rating", value: card.score ? `${Mark.Rating} ${card.score}` : "" },
-            ...about,
-            { key: "Genres", value: genres },
-          ]
+      measuredFirst
+        ? [...measured, ...about, when, ...rest]
         : [
-            { key: "Updated", value: newest?.age ?? card.updated ?? "" },
+            when,
             ...about,
             ...older.map((line) => ({ key: label(line), value: line.age })),
+            ...measured,
+            ...rest,
           ]
     ).filter((pair) => pair.value);
-    const heading = subtitleOf(label(newest), card.rank);
+    const heading = subtitleOf(label(newest) || card.count, card.rank);
     return { ...base, ...(heading ? { subtitle: heading } : {}), info: info.slice(0, TILE_ROWS) };
   }
 
-  const type = typePill(card.type);
-  const pill = firstFilled(
-    card.rank,
-    card.score && `${Mark.Rating} ${card.score}`,
-    card.discount,
-    type,
-    statusPill(card.status),
-  );
-  const subtitle = subtitleOf(
-    label(newest),
-    card.note,
-    pill === type ? "" : type,
-    pill === statusPill(card.status) ? "" : titleCase(card.status),
-    ...(card.genres ?? []).map(genreName),
-  );
-  return { ...base, ...(subtitle ? { subtitle } : {}), badge: toBadge(pill) };
+  const { score, views, likes, follows, reads, comments, count, type, status, note } = card;
+  const facts = {
+    chapter: label(newest),
+    ...(count ? { chapters: count } : {}),
+    ...(score ? { rating: score } : {}),
+    ...(views ? { views } : {}),
+    ...(likes ? { likes } : {}),
+    ...(follows ? { follows } : {}),
+    ...(reads ? { reads } : {}),
+    ...(comments ? { comments } : {}),
+    ...(type ? { type } : {}),
+    ...(status ? { status } : {}),
+    genres,
+    ...(note ? { note } : {}),
+    updated,
+  };
+  const pill = card.rank || (score ? "" : card.discount);
+  return { ...base, ...tileText(facts, { pill, lead }) };
 }
 
 export function toContent(

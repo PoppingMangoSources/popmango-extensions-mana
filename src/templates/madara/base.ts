@@ -200,6 +200,7 @@ export abstract class MadaraSource extends SeriesSource<MadaraSection> {
 
     const chapters = this.chapterLines($, tile);
     const score = scoreOf(text(tile.find(this.at.score).first()));
+    const views = /[\d.,]+[KM]?/i.exec(text(tile.find(this.at.views).first()))?.[0];
     return {
       id,
       title,
@@ -208,6 +209,7 @@ export abstract class MadaraSource extends SeriesSource<MadaraSection> {
       status: stateOf(text(tile.find(".mg_status .summary-content").first())),
       genres: textsOf($, tile.find(".mg_genres a")),
       ...(score ? { score } : {}),
+      ...(views ? { views: count(views) } : {}),
       ...(chapters.length > 0 ? { chapters } : {}),
     };
   }
