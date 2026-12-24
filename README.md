@@ -45,7 +45,7 @@ becomes available to install.
 ## Sources
 
 <!-- sources:start -->
-**70 sources available for Mana.**
+**72 sources available for Mana.**
 
 | Source | Site | Rating | Version |
 | :----- | :--- | :----- | :------ |
@@ -70,6 +70,7 @@ becomes available to install.
 | <img src="media/sources/hivescans.png" width="22" align="top"/> **HiveScans** | [hivetoons.org](https://hivetoons.org) | Mixed | v1.0.1 |
 | <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | 18+ | v1.0.2 |
 | <img src="media/sources/kaynscans.png" width="22" align="top"/> **KaynScans** | [kaynscans.com](https://kaynscans.com) | Mixed | v1.0.1 |
+| <img src="media/sources/kenscans.png" width="22" align="top"/> **KenScans** | [kencomics.com](https://kencomics.com) | Mixed | v1.0.0 |
 | <img src="media/sources/kewnscans.png" width="22" align="top"/> **KewnScans** | [kewnscans.org](https://kewnscans.org) | Mixed | v1.0.2 |
 | <img src="media/sources/kingofshojo.png" width="22" align="top"/> **KingOfShojo** | [kingofshojo.com](https://kingofshojo.com) | Mixed | v1.0.1 |
 | <img src="media/sources/kitsunedawn.png" width="22" align="top"/> **KitsuneDawn** | [kitsunedawn.com](https://kitsunedawn.com) | 18+ | v1.0.2 |
@@ -97,6 +98,7 @@ becomes available to install.
 | <img src="media/sources/orionscans.png" width="22" align="top"/> **OrionScans** | [orion-scans.com](https://orion-scans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/ragescans.png" width="22" align="top"/> **RageScans** | [ragescans.com](https://ragescans.com) | Mixed | v1.0.1 |
 | <img src="media/sources/ravenscans.png" width="22" align="top"/> **RavenScans** | [ravenscans.org](https://ravenscans.org) | 18+ | v1.0.1 |
+| <img src="media/sources/renascans.png" width="22" align="top"/> **RenaScans** | [renascans.net](https://renascans.net) | Mixed | v1.0.0 |
 | <img src="media/sources/rinkocomics.png" width="22" align="top"/> **RinkoComics** | [rinkocomics.com](https://rinkocomics.com) | Safe | v1.2.6 |
 | <img src="media/sources/ritharscans.png" width="22" align="top"/> **RitharScans** | [ritharscans.com](https://ritharscans.com) | Safe | v1.0.2 |
 | <img src="media/sources/rokaricomics.png" width="22" align="top"/> **RokariComics** | [rokaricomics.com](https://rokaricomics.com) | Mixed | v1.2.6 |

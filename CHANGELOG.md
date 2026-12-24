@@ -345,6 +345,16 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
+## KenScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for Pinned Series, Bulk Discounted Series, Popular Today, Latest Releases, Top Rated, Recently Added, Editor's Choice and Completed Series, under the site's carousel.
+- Search by name, type, status, genres to include or leave out, and how many chapters a title has.
+- Page links are renewed once they expire, so a chapter left open keeps loading.
+- Locked chapters are hidden until you turn that off in settings.
+
 ## KewnScans (current: v1.0.2)
 
 ### Changed
@@ -725,6 +735,16 @@ counted up from `1.0.0`.
 - Its popular chart as a row for each period: Weekly, Monthly and All.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
+
+## RenaScans (current: v1.0.0)
+
+### Added
+
+- Initial release.
+- Home rows for Trending, Latest Releases and Most Popular, under the site's carousel.
+- Search by name, type, status, genres to include or leave out, how many chapters a title has and when it was added.
+- Page links are renewed once they expire, so a chapter left open keeps loading.
+- Locked chapters are hidden until you turn that off in settings.
 
 ## RitharScans (current: v1.0.2)
 

@@ -41,6 +41,7 @@ already on that template.
 | `mangak` | `MangaKSource` | The address of its API, the rows its front page has, and `webtoons` for a site of nothing else |
 | `mangataro` | `MangaTaroSource` | The rows its front page has, picked from `ROWS` |
 | `mangathemesia` | `ThemesiaSource` | The folder its titles are in, the rows its front page has (`STOCK`, or picked from `ROWS`), and `adult` for a site that is all adult |
+| `obsidian` | `ObsidianSource` | The rows its front page has, picked from `ROWS`, and `addedDates` where its search takes dates |
 | `readnovelfull` | `ReadNovelFullModernSource`, `ReadNovelFullClassicSource`: one per version of its markup | What a title's address starts and ends with, and the rows its front page has. Its search and chapter list are methods of the source's own, which no two sites have alike |
 | `vinetheme` | `VineSource` | The rows its front page has, and `comicsOnly` for a site or a source without novels |
 
@@ -51,6 +52,7 @@ A Madara site has `.page-item-detail` tiles, and `wp-manga` in its body class an
 A MangaK site's pages ask `api.<the site>/titles/`, and its titles are at `/titles/<short id>-<name>`.
 A MangaTaro site has `data-manga-id` on the body of a title's page, and fills its front page from `/auth/` and `/wp-json/manga/v1/`.
 An EzManhwa site's pages ask an API whose `/home` answers with `banners`, `popular`, `pinned` and `newSeries`.
+An Obsidian site is a Next.js one whose lists come from `/api/v1/manga?limit=24&offset=0`, with titles at `/manga/<name>`.
 A Guya site has its titles at `/read/manga/<name>/`, and answers `/api/get_all_series/`.
 A site on `vinetheme` has its titles at `/series/comic/<name>` and `/series/novel/<name>`, and answers `/api/series/facets`.
 A novel site on `readnovelfull` has `.home-recommendations` on its front page where the markup is the newer one, and
