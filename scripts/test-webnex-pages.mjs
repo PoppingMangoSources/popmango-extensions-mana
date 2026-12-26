@@ -103,4 +103,16 @@ assert.equal(site.asked.length, 2, "each chapter costs its script and one ask");
 
 await assert.rejects(addresses("t1-gone"), /This chapter is gone\./, "the site's own reason is shown");
 
+// An official page nobody has read yet is refused without the site's referer, and one already
+// read passes from the site's cache without it, so only the transport shows the rule holds.
+assert.equal(typeof target.getPageTransport, "function", "pages go through the source's transport");
+const official = { url: `${SITE}/api/image/official/a2`, origin: 2 };
+const sent = [];
+globalThis.fetch = async (url, init) => {
+  sent.push(new Headers(init?.headers).get("referer"));
+  return new Response("image", { headers: { "content-type": "image/webp" } });
+};
+await target.getPageTransport(official)[Symbol.for("mana.http.image.v1")](official);
+assert.deepEqual(sent, [`${SITE}/`], "a page is asked for with the site's referer");
+
 console.log("Webnex page checks passed: sealed lists, the chapter script, a kept page and refusals.");

@@ -13,6 +13,8 @@ import {
   type DeepLinkContext,
   type Form,
   type Highlight,
+  type HttpClient,
+  type ImageRequest,
   type PageLink,
   type PageLinkResolver,
   type PageSection,
@@ -29,10 +31,12 @@ import {
 } from "@mana-app/types";
 
 import {
+  IMAGE_ACCEPT,
   PreferenceStore,
   buildPreferenceMenu,
   createClearanceProbe,
   fallbackUnlessCloudflare,
+  imageClient,
   pageOf,
   resolveUrl,
   sectionById,
@@ -71,7 +75,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.10",
+  version: "1.0.11",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -114,6 +118,7 @@ class WebnexSource
   private readonly api = new WebnexApi();
   // Asked when no row reads the front page, which meets a challenge as well as this would.
   private readonly ensureClearance = createClearanceProbe(`${BASE_URL}/`);
+  private readonly images = imageClient({ referer: `${BASE_URL}/`, accept: IMAGE_ACCEPT });
   private readonly preferences = new PreferenceStore(info.id, PREFERENCE_DEFAULTS);
 
   private async catalogue(context?: SourceContext): Promise<Catalogue> {
@@ -258,6 +263,15 @@ class WebnexSource
   async getChapterData(_contentId: string, chapterId: string): Promise<ChapterData> {
     const pages = await this.api.pages(chapterId);
     return { pages: pages.map((url) => ({ url: resolveUrl(url, BASE_URL) })) };
+  }
+
+  /**
+   * An official chapter's pages come from the site itself, which refuses them without its
+   * referer. Once one has been served, the site's cache hands it to anyone, so a page someone
+   * has already read passes without it and a test on one proves nothing.
+   */
+  getPageTransport(_request: ImageRequest): HttpClient {
+    return this.images;
   }
 
   /** The title a link names, or the one its chapter belongs to. */

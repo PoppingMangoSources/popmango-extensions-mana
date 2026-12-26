@@ -1579,7 +1579,13 @@ counted up from `1.0.0`.
 - Settings for content rating, types, excluded genres, languages, duplicate chapters and home sections.
 - Title pages with staff, publishers, related titles, links and tracker ids.
 
-## Webnex (current: v1.0.10)
+## Webnex (current: v1.0.11)
+
+### Fixed
+
+- Official chapters show their pages again. The site serves them only with its own address as the referer, which the last version stopped sending.
+
+## Webnex (v1.0.10)
 
 ### Changed
 
