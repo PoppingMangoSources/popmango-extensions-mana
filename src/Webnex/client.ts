@@ -1,14 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { HttpClient, HttpResponse } from "@mana-app/types";
+import { CloudflareError, type HttpClient, type HttpResponse } from "@mana-app/types";
 
 import {
   HTML_ACCEPT,
   buildClient,
   challengeAtRoot,
+  isChallengePage,
   withQuery,
   type QueryParams,
 } from "../common/index.ts";
+import { KeptPage } from "../common/kept-page.ts";
 import {
   BASE_URL,
   PAGE_CACHE_MS,
@@ -19,7 +21,8 @@ import {
   type Catalogue,
   type PopularPeriod,
 } from "./model.ts";
-import { flightOf, parseReader } from "./parsers.ts";
+import { flightOf } from "./parsers.ts";
+import { askPages, openPageList, type PageAnswer } from "./reader.ts";
 
 /** The highest rating chosen, which the site shows everything up to. */
 export function ceilingOf(ratings: readonly string[]): string {
@@ -48,6 +51,8 @@ export class WebnexApi {
   private client: HttpClient | undefined;
   private readonly inFlight = new Map<string, Promise<string>>();
   private recent: { url: string; at: number; html: string } | undefined;
+  // Kept open, so a chapter after the first costs the list's own requests and no page load.
+  private readonly reader = new KeptPage(`${BASE_URL}/robots.txt`);
 
   private get http(): HttpClient {
     this.client ??= buildClient({
@@ -139,22 +144,27 @@ export class WebnexApi {
     return this.page(chapterUrl(id));
   }
 
-  /** The page list answers only with the cookie the chapter's own page sets, and its referer. */
+  /** A chapter's pages, asked for in a WebView as the site's reader asks for them. */
   async pages(id: string): Promise<string[]> {
-    const html = await this.chapter(id);
-    const { pagesUrl, message } = parseReader(html);
-    if (!pagesUrl) throw new Error(message || "Webnex did not give this chapter's pages.");
-    const cookie = scriptCookie(html);
-    if (!cookie) throw new Error("Webnex did not open this chapter.");
-    const response = await this.data(`${BASE_URL}${pagesUrl}`, {
-      accept: "application/json",
-      cookie,
-      referer: chapterUrl(id),
-    });
-    const data = await response.json<{ pages?: string[]; message?: string }>();
-    if (!data.pages?.length) {
-      throw new Error(data.message || "Webnex returned no pages for this chapter.");
+    const path = `/read/${id}`;
+    const { status, body } = JSON.parse(await this.reader.run(askPages, path)) as {
+      status: number;
+      body: string;
+    };
+    if (isChallengePage(body)) throw new CloudflareError(`${BASE_URL}/`);
+    let answer: PageAnswer = {};
+    try {
+      answer = JSON.parse(body) as PageAnswer;
+    } catch {
+      // A page of markup rather than the list: said below by its status.
     }
-    return data.pages;
+    if (status !== 200 || !answer.d) {
+      throw new Error(
+        answer.message || `Webnex did not give this chapter's pages (HTTP ${status}).`,
+      );
+    }
+    const pages = openPageList(answer, path);
+    if (pages.length === 0) throw new Error("Webnex returned no pages for this chapter.");
+    return pages;
   }
 }

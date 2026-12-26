@@ -15,7 +15,6 @@ import {
 import {
   Mark,
   absoluteImage,
-  clean,
   compactCount,
   contentTypeOf,
   hasNextPage,
@@ -338,17 +337,7 @@ export function parseContent(html: string, id: string): Content {
   };
 }
 
-/** What a chapter's page says about itself: where its pages are, and the title it belongs to. */
-export function parseReader(html: string): {
-  pagesUrl: string;
-  titleId: string;
-  message: string;
-} {
-  const $ = load(html);
-  const flight = flightOf(html);
-  return {
-    pagesUrl: /"pagesUrl":"(\/[^"]+)"/.exec(flight)?.[1] ?? "",
-    titleId: titleIdFrom(/"series":\{[^{}]*"href":"([^"]+)"/.exec(flight)?.[1]),
-    message: clean($("section.state .notice-error, body > pre").first().text()),
-  };
+/** The title a chapter's page says it belongs to. */
+export function parseReader(html: string): { titleId: string } {
+  return { titleId: titleIdFrom(/"series":\{[^{}]*"href":"([^"]+)"/.exec(flightOf(html))?.[1]) };
 }
