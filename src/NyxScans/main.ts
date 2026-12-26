@@ -10,7 +10,7 @@ const BASE_URL = "https://nyxscans.com";
 const info = {
   id: "nyxscans",
   name: "NyxScans",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics and novels from nyxscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends IkenSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, [
       ROWS.featured,

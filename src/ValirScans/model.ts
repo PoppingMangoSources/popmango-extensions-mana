@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { LABEL_NOVELS } from "../common/novels.ts";
 import { SectionStyle, type Option, type SortOption } from "@mana-app/types";
 
 import type { PageSectionSpec } from "../common/index.ts";
@@ -244,6 +245,7 @@ export const BUNDLED_GENRES: Option[] = [
 
 export const PreferenceID = {
   HideLockedChapters: "hide-locked-chapters",
+  LabelNovels: LABEL_NOVELS,
   SectionPrefix: "section",
 } as const;
 
@@ -253,6 +255,7 @@ export const PREFERENCE_DEFAULTS = {
   // finding it. The setting is worded as the thing being turned on for a reason: a toggle
   // whose default is `false` reads back the same whether the stored value survives or not.
   [PreferenceID.HideLockedChapters]: false,
+  [PreferenceID.LabelNovels]: true,
   ...Object.fromEntries(DISCOVER_SECTIONS.map((section) => [`section-${section.id}`, true])),
 };
 

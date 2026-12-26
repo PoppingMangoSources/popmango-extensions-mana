@@ -38,7 +38,10 @@ import {
   fallbackUnlessCloudflare,
   FilterReader,
   PreferenceStore,
+  LABEL_NOVELS,
   buildPreferenceMenu,
+  labelNovels,
+  novelTitle,
   buildSearchForm,
   pageOf,
   resolveSortId,
@@ -85,7 +88,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "flamecomics",
   name: "FlameComics",
-  version: "1.2.5",
+  version: "1.2.6",
   description: "Comics and novels from flamecomics.xyz.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -190,17 +193,18 @@ class FlameComicsSource
    * A challenge is met here too, where the app passes it on its own.
    */
   async getSectionsForPage(_link: PageLink): Promise<PageSection[]> {
-    const [enabled, home] = await Promise.all([
+    const [enabled, home, label] = await Promise.all([
       Promise.all(
         DISCOVER_SECTIONS.map((section) => this.preferences.flag(sectionPreferenceKey(section.id))),
       ),
       this.api.fetchHome().catch((error: unknown) => fallbackUnlessCloudflare(error, undefined)),
+      this.labelsNovels(),
     ]);
     const sections = toPageSections(DISCOVER_SECTIONS.filter((_, position) => enabled[position]));
     if (!home) return sections;
 
     return sections.flatMap((section) => {
-      const items = this.homeItems(home, section.id);
+      const items = labelNovels(this.homeItems(home, section.id), isNovel, label);
       if (items.length > 0) return { ...section, items };
       // The site can turn this row off while it still has novels, which the app then asks for.
       return section.id === SectionID.Novels ? section : [];
@@ -212,13 +216,24 @@ class FlameComicsSource
     return { items: await this.sectionItems(sectionID) };
   }
 
+  private labelsNovels(): Promise<boolean> {
+    return this.preferences.flag(PreferenceID.LabelNovels);
+  }
+
   private async sectionItems(sectionID: string): Promise<Highlight[]> {
-    const items = this.homeItems(await this.api.fetchHome(), sectionID);
-    if (items.length > 0 || sectionID !== SectionID.Novels) return items;
+    const [home, label] = await Promise.all([this.api.fetchHome(), this.labelsNovels()]);
+    const items = this.homeItems(home, sectionID);
+    if (items.length > 0 || sectionID !== SectionID.Novels) {
+      return labelNovels(items, isNovel, label);
+    }
 
     const { series } = (await this.api.fetchBrowse()).pageProps;
     const novels = series.filter((item) => isNovel(idOf(item)));
-    return sortSeries(novels, SortID.Popularity).map((item) => parseHighlight(item));
+    return labelNovels(
+      sortSeries(novels, SortID.Popularity).map((item) => parseHighlight(item)),
+      isNovel,
+      label,
+    );
   }
 
   private homeItems({ pageProps }: HomepageResponse, sectionID: string): Highlight[] {
@@ -263,7 +278,8 @@ class FlameComicsSource
       return { results: items, isLastPage: true };
     }
 
-    const { series } = (await this.api.fetchBrowse()).pageProps;
+    const [browse, label] = await Promise.all([this.api.fetchBrowse(), this.labelsNovels()]);
+    const { series } = browse.pageProps;
     const criteria = this.readCriteria(request);
 
     const matched = sortSeries(filterSeries(series, criteria), criteria.sort);
@@ -275,7 +291,11 @@ class FlameComicsSource
 
     return {
       // The type tells a novel from the comic of the same name.
-      results: window.map((item: SeriesListItem) => parseHighlight(item)),
+      results: labelNovels(
+        window.map((item: SeriesListItem) => parseHighlight(item)),
+        isNovel,
+        label,
+      ),
       isLastPage: start + window.length >= matched.length,
     };
   }
@@ -308,10 +328,14 @@ class FlameComicsSource
   }
 
   async getContent(contentId: string, context?: SourceContext): Promise<Content> {
-    const { series, novels } = (await this.api.fetchTitle(contentId)).pageProps;
-    const detail = novels ?? series;
+    const [{ pageProps }, label] = await Promise.all([
+      this.api.fetchTitle(contentId),
+      this.labelsNovels(),
+    ]);
+    const detail = pageProps.novels ?? pageProps.series;
     if (!detail) throw new Error("Flame Comics has no such title");
-    const content = parseContent(contentId, detail);
+    const parsed = parseContent(contentId, detail);
+    const content = { ...parsed, title: novelTitle(parsed.title, isNovel(contentId), label) };
 
     // A migration walks a whole library through here and wants only enough to match a
     // title, so the extra request below is bought once per title and thrown away.
@@ -323,7 +347,11 @@ class FlameComicsSource
       .fetchSimilar(contentId, SIMILAR_LIMIT)
       .catch((error: unknown) => fallbackUnlessCloudflare(error, [] as SeriesListItem[]));
 
-    const items = parseSimilar(similar.filter((item) => idOf(item) !== contentId));
+    const items = labelNovels(
+      parseSimilar(similar.filter((item) => idOf(item) !== contentId)),
+      isNovel,
+      label,
+    );
     if (items.length === 0) return content;
 
     return {

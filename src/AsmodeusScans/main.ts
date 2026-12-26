@@ -10,7 +10,7 @@ const BASE_URL = "https://asmotoon.com";
 const info = {
   id: "asmotoon",
   name: "AsmodeusScans",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Comics and novels from asmotoon.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends KeyoappV2Source {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, { sections: v2Sections({ novels: true }) });
   }

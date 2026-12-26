@@ -27,5 +27,6 @@ export * from "./aes-ctr.ts";
 export * from "./bytes.ts";
 export * from "./cache.ts";
 export * from "./books.ts";
+export * from "./novels.ts";
 export * from "./chapters.ts";
 export * from "./flight.ts";

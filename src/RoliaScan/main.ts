@@ -10,7 +10,7 @@ const BASE_URL = "https://roliascan.com";
 const info = {
   id: "roliascan",
   name: "RoliaScan",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manga, manhwa, manhua and novels from roliascan.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends MangaTaroSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, {
       sections: [

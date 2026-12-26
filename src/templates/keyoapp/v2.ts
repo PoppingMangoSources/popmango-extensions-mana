@@ -37,6 +37,15 @@ function pathOf(href: string | undefined): string {
 }
 
 /** The second version of the software, which answers searches and chapter lists as JSON. */
+/**
+ * A home card names no type, and the site writes "[ Novel ]" before only some of its novels. The
+ * novel rows list nothing else, so their cards are said to be novels.
+ */
+function novelsIn({ from, browse }: HomeSection, cards: Card[]): Card[] {
+  const novels = browse?.type === "novel" || ("path" in from && /[?&]type=novel\b/.test(from.path));
+  return novels ? cards.map((card) => ({ ...card, novel: true })) : cards;
+}
+
 export class KeyoappV2Source extends KeyoappSource {
   protected readonly sorts = V2_SORTS;
 
@@ -62,10 +71,13 @@ export class KeyoappV2Source extends KeyoappSource {
       text(link.find("span.inline-flex > .opacity-70").first()).replace(/\D/g, ""),
     ];
     const discount = text(link.find(".ps-off").first());
+    // Where a card has no type, the site marks a novel with an icon by its name.
+    const novel = link.find("svg[aria-label='Novel']").length > 0;
     return {
       id,
       title,
       cover,
+      ...(novel ? { novel } : {}),
       type: link.attr("data-type") ?? "",
       status: link.attr("data-status") ?? "",
       genres: textsOf($, link.find("span.rounded-full")),
@@ -110,7 +122,8 @@ export class KeyoappV2Source extends KeyoappSource {
   protected parseHome(html: string, sections: readonly HomeSection[]): Map<string, Card[]> {
     const $ = load(html);
     const rows = new Map<string, Card[]>();
-    for (const { id, from } of sections) {
+    for (const section of sections) {
+      const { id, from } = section;
       let nodes: Cheerio<Element> | undefined;
       if ("selector" in from) nodes = $<Element, string>(from.selector);
       if ("heading" in from) {
@@ -121,16 +134,20 @@ export class KeyoappV2Source extends KeyoappSource {
           .first()
           .find("a[data-slide-card]");
       }
-      const cards = nodes ? this.cards($, nodes) : [];
+      const cards = nodes ? novelsIn(section, this.cards($, nodes)) : [];
       if (cards.length > 0) rows.set(id, cards);
     }
     return rows;
   }
 
-  protected async readRow({ from }: HomeSection): Promise<Card[]> {
+  protected async readRow(section: HomeSection): Promise<Card[]> {
+    const { from } = section;
     if (!("path" in from)) return [];
     const $ = load(await this.page(`${this.siteUrl}${from.path}`));
-    return this.cards($, $<Element, string>("article.ru-card, a[data-slide-card]"));
+    return novelsIn(
+      section,
+      this.cards($, $<Element, string>("article.ru-card, a[data-slide-card]")),
+    );
   }
 
   protected async readOptions(): Promise<SearchOptions> {

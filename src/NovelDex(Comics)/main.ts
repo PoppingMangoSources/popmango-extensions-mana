@@ -17,7 +17,7 @@ const BASE_URL = "https://noveldex.io";
 const info = {
   id: "noveldex-comics",
   name: "NovelDex(Comics)",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "The comics from noveldex.io.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

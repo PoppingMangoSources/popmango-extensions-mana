@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { LABEL_NOVELS } from "../common/novels.ts";
 import { SectionStyle, type SortOption } from "@mana-app/types";
 
 import type { PageSectionSpec } from "../common/index.ts";
@@ -32,6 +33,7 @@ export const FilterID = {
 export const PreferenceID = {
   SectionPrefix: "section",
   HideLocked: "hide-locked-chapters",
+  LabelNovels: LABEL_NOVELS,
 } as const;
 
 export const SortID = {
@@ -104,6 +106,7 @@ export const DISCOVER_SECTIONS: PageSectionSpec[] = [
 
 export const PREFERENCE_DEFAULTS: Record<string, string | string[] | boolean | number> = {
   [PreferenceID.HideLocked]: false,
+  [PreferenceID.LabelNovels]: true,
   ...Object.fromEntries(
     DISCOVER_SECTIONS.map((section) => [`${PreferenceID.SectionPrefix}-${section.id}`, true]),
   ),

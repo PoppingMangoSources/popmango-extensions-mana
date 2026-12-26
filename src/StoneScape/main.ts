@@ -42,6 +42,8 @@ import {
   PreferenceStore,
   TimedCache,
   buildPreferenceMenu,
+  labelNovels,
+  novelTitle,
   buildSearchForm,
   pageOf,
   resolveSortId,
@@ -76,6 +78,7 @@ import {
 import {
   novelChapterHtml,
   parseChapters,
+  isNovel,
   parseContent,
   parsePages,
   parseRating,
@@ -88,7 +91,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "stonescape",
   name: "StoneScape",
-  version: "1.2.6",
+  version: "1.2.7",
   description: "Manhwa, manhua, manga and novels from stonescape.xyz.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -244,12 +247,19 @@ class StoneScapeSource
     style: SectionStyle = SectionStyle.Grid,
   ): Promise<PagedSearchResult> {
     const series = response.data ?? [];
-    const showLocked = await this.preferences.flag(PreferenceID.ShowLockedChapters);
+    const [showLocked, label] = await Promise.all([
+      this.preferences.flag(PreferenceID.ShowLockedChapters),
+      this.labelsNovels(),
+    ]);
     const totalPages = response.pagination?.totalPages ?? undefined;
+    // Novels and comics share the site's one slug space, so the id alone cannot say which.
+    const novels = new Set(series.filter(isNovel).map((entry) => entry.slug));
 
     return {
-      results: this.permitted(series, allowed).map((entry) =>
-        toHighlight(entry, style, showLocked),
+      results: labelNovels(
+        this.permitted(series, allowed).map((entry) => toHighlight(entry, style, showLocked)),
+        (id) => novels.has(id),
+        label,
       ),
       // Paging follows what the server reported, not what survived the rating policy — a
       // page emptied by it is still a page, and stopping here would end the list early.
@@ -324,7 +334,16 @@ class StoneScapeSource
   }
 
   async getContent(contentId: string): Promise<Content> {
-    return parseContent(await this.api.fetchSeriesDetails(contentId));
+    const [series, label] = await Promise.all([
+      this.api.fetchSeriesDetails(contentId),
+      this.labelsNovels(),
+    ]);
+    const content = parseContent(series);
+    return { ...content, title: novelTitle(content.title, isNovel(series), label) };
+  }
+
+  private labelsNovels(): Promise<boolean> {
+    return this.preferences.flag(PreferenceID.LabelNovels);
   }
 
   async getChapters(contentId: string): Promise<Chapter[]> {

@@ -89,6 +89,7 @@ Everything reusable lives in `src/common/` and is **imported, not copied**:
 | `aes.ts` | `aesCbcDecrypt`, on `crypto-js`. Import it directly — it is not in the barrel |
 | `bytes.ts` | `base64ToBytes`, `bytesToUtf8`, `utf8ToBytes`, `decodeHex`, `bytesToBase64Url` |
 | `books.ts` | `htmlChapter`, `chapterDocument`, `escapeHtml`, `textToHtml` for novel chapters |
+| `novels.ts` | `novelTitle`, `labelNovels` and the Label Novels setting, which tell a novel from its comic |
 
 A directory becomes a source when one of its files exports `class Target`. That is why
 `src/common/` is shared code and not an extension of its own — never put a `Target` in it.
@@ -250,6 +251,8 @@ The failures this repo has actually shipped, each silent:
 - [ ] A form field's `optional` is `true` or left out — nothing else counts
 - [ ] A novel title sets `ContentType.NOVEL`, and its chapters return
       `htmlChapter(response, chapterDocument(...))` — never an error saying text cannot be shown
+- [ ] A source with novels beside comics offers Label Novels, on by default, and keeps a novel
+      and a comic of one name under different ids (`src/common/novels.ts`)
 - [ ] A source behind Cloudflare awaits `createClearanceProbe` in `getSectionsForPage` — the
       app does not bypass a challenge first met by a lazily resolved row
 - [ ] Settings never raise a Cloudflare challenge; a list they cannot read falls back

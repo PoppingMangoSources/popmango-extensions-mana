@@ -10,7 +10,7 @@ const BASE_URL = "https://timelesstoons.net";
 const info = {
   id: "timelesstoons",
   name: "TimelessToons",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Comics from timelesstoons.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

@@ -83,7 +83,8 @@ export function parseRating(genres: readonly string[] | null | undefined): Conte
   return ContentRating.SAFE;
 }
 
-const isNovel = (series: Series): boolean => (series.contentType ?? "").toLowerCase() === "novel";
+export const isNovel = (series: Series): boolean =>
+  (series.contentType ?? "").toLowerCase() === "novel";
 
 /** The catalogue is Korean unless a series says otherwise. */
 function parseContentType(series: Series): ContentType {

@@ -230,6 +230,7 @@ export abstract class VineSource extends SeriesSource<VineSection> {
     const named = (genres ?? []).map(({ genre }) => genre?.name || genre?.slug || "");
     return {
       id,
+      novel: isNovel(entry),
       title: clean(title),
       cover: this.image(coverImage),
       type,

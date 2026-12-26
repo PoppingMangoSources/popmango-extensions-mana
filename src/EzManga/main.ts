@@ -10,7 +10,7 @@ const BASE_URL = "https://ezmanga.org";
 const info = {
   id: "ezmanga",
   name: "EzManga",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Manhwa, manhua and novels from ezmanga.org.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends EzManhwaSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, {
       apiUrl: "https://vapi.ezmanga.org/api/v1",

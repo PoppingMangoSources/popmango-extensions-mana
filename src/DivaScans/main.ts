@@ -10,7 +10,7 @@ const BASE_URL = "https://divascans.org";
 const info = {
   id: "divascans",
   name: "DivaScans",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Manhwa and novels from divascans.org.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends VineSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, {
       sections: [

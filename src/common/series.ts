@@ -46,6 +46,8 @@ export type Card = {
   title: string;
   cover: string;
   type?: string;
+  /** Filed among the site's novels, where a type such as Fanfiction does not say so. */
+  novel?: boolean;
   status?: string;
   genres?: string[];
   score?: string;

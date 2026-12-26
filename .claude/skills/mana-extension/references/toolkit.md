@@ -326,6 +326,17 @@ document, marking right-to-left languages with `dir`. `escapeHtml` escapes text 
 content and quoted attributes; `textToHtml` turns plain text into one paragraph per line. None
 of it imports cheerio — cleaning a site's markup stays in that source's parsers.
 
+## `src/common/novels.ts` - telling a novel from its comic
+
+A site with novels beside comics often has both of one story, under one name. Label Novels,
+on by default, writes (Novel) after a novel's title on its tiles, its page and a pasted link,
+so the two are never taken for each other. `novelTitle(title, novel, label)` writes it once,
+replacing a `[Novel]` or `(Novel)` the site put in front or after; `labelNovels(items,
+isNovel, label)` does a list whose ids say which are novels. `LABEL_NOVELS` is the key and
+`LABEL_NOVELS_SECTION` the settings section. On a template, `labelsNovels = true` in the
+source's `Target` turns all of it on, and a card that is a novel without its type saying so
+sets `novel: true`. `scripts/test-novels.mjs` names every source that has to offer it.
+
 ## `src/common/aes.ts` — hashing
 
 The host decrypts natively but does not hash, so this file carries `sha256(data)` on

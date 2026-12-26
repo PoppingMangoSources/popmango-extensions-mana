@@ -47,6 +47,8 @@ import {
   PreferenceStore,
   TimedCache,
   buildPreferenceMenu,
+  labelNovels,
+  novelTitle,
   buildSearchForm,
   pageOf,
   resolveSortId,
@@ -104,7 +106,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "valirscans",
   name: "ValirScans",
-  version: "1.2.7",
+  version: "1.2.8",
   description: "Comics and novels from valirscans.org.",
   website: BASE_URL,
   // The catalogue runs from all-ages to adult, and the site grades each title itself.
@@ -119,6 +121,9 @@ const config: SourceConfig = {
   cloudflareResolutionURL: BASE_URL,
   owningLinks: ["valirscans.org"],
 };
+
+/** A title's id carries the half of the site it lives in, `novel/` or `comic/`. */
+const isNovelId = (id: string): boolean => id.startsWith("novel/");
 
 class ValirScansSource
   implements
@@ -351,9 +356,10 @@ class ValirScansSource
       return { items: results };
     }
 
-    const [home, hideLocked] = await Promise.all([
+    const [home, hideLocked, label] = await Promise.all([
       this.homeSections(),
       this.preferences.flag(PreferenceID.HideLockedChapters),
+      this.labelsNovels(),
     ]);
     const rows: Record<string, ValirSeries[]> = {
       [SectionID.MostPopular]: home.mostPopular,
@@ -371,11 +377,15 @@ class ValirScansSource
     return {
       // Only a ranked row numbers its tiles, and it is the site's own order that ranks
       // them — the cards arrive one per rank rather than carrying a rank of their own.
-      items: series.map((entry, position) =>
-        toHighlight(entry, style, {
-          rank: sectionID === SectionID.MostPopular ? position + 1 : 0,
-          hideLocked,
-        }),
+      items: labelNovels(
+        series.map((entry, position) =>
+          toHighlight(entry, style, {
+            rank: sectionID === SectionID.MostPopular ? position + 1 : 0,
+            hideLocked,
+          }),
+        ),
+        isNovelId,
+        label,
       ),
     };
   }
@@ -384,13 +394,18 @@ class ValirScansSource
     query: BrowseQuery,
     allowed: readonly ContentRating[] | undefined,
   ): Promise<PagedSearchResult> {
-    const [{ series, hasMore }, hideLocked] = await Promise.all([
+    const [{ series, hasMore }, hideLocked, label] = await Promise.all([
       this.api.fetchBrowse(query).then(parseBrowse),
       this.preferences.flag(PreferenceID.HideLockedChapters),
+      this.labelsNovels(),
     ]);
     return {
-      results: permitted(series, allowed, query.mode).map((entry) =>
-        toHighlight(entry, SectionStyle.Grid, { hideLocked }),
+      results: labelNovels(
+        permitted(series, allowed, query.mode).map((entry) =>
+          toHighlight(entry, SectionStyle.Grid, { hideLocked }),
+        ),
+        isNovelId,
+        label,
       ),
       // The site's own count decides where the list ends, so a page that lost a row to
       // the rating policy still runs on to the end rather than stopping short.
@@ -469,7 +484,13 @@ class ValirScansSource
   // ========================= A title =========================
 
   async getContent(contentId: string, _context?: SourceContext): Promise<Content> {
-    return parseContent(parseSeriesPage(await this.api.fetchPage(contentId)), contentId);
+    const [html, label] = await Promise.all([this.api.fetchPage(contentId), this.labelsNovels()]);
+    const content = parseContent(parseSeriesPage(html), contentId);
+    return { ...content, title: novelTitle(content.title, isNovelId(contentId), label) };
+  }
+
+  private labelsNovels(): Promise<boolean> {
+    return this.preferences.flag(PreferenceID.LabelNovels);
   }
 
   /**

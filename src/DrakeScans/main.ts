@@ -10,7 +10,7 @@ const BASE_URL = "https://drakecomic.net";
 const info = {
   id: "drakescans",
   name: "DrakeScans",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Manga, manhwa, manhua and novels from drakecomic.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -26,6 +26,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends VineSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, {
       sections: [

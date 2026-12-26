@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { LABEL_NOVELS } from "../common/novels.ts";
 import {
   ContentRating,
   DefinedLanguages,
@@ -189,6 +190,7 @@ export const PreferenceID = {
   TitleLanguage: "title-language",
   OfficialOnly: "official-only",
   Deduplicate: "deduplicate",
+  LabelNovels: LABEL_NOVELS,
   ExcludedGenres: "excluded-genres",
 } as const;
 
@@ -301,6 +303,7 @@ export const PREFERENCE_DEFAULTS: Record<string, PreferenceValue> = {
   [PreferenceID.TitleLanguage]: "site",
   [PreferenceID.OfficialOnly]: false,
   [PreferenceID.Deduplicate]: false,
+  [PreferenceID.LabelNovels]: true,
   [PreferenceID.ExcludedGenres]: [],
   ...Object.fromEntries(TAG_GROUPS.map(({ id }) => [excludedTagsKey(id), []])),
   ...Object.fromEntries(HOME_SECTIONS.map(({ id }) => [sectionPreferenceKey(id), true])),

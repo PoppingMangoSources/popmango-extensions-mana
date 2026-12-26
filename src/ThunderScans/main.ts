@@ -11,7 +11,7 @@ const BASE_URL = "https://en-thunderscans.com";
 const info = {
   id: "thunderscans",
   name: "ThunderScans",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Comics and novels from en-thunderscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
@@ -27,6 +27,8 @@ const config: SourceConfig = {
 };
 
 export class Target extends ThemesiaSource {
+  protected override readonly labelsNovels = true;
+
   constructor() {
     super(info, config, {
       directory: "comics",

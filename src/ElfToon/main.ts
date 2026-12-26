@@ -10,7 +10,7 @@ const BASE_URL = "https://elftoon.net";
 const info = {
   id: "elftoon",
   name: "ElfToon",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Manga, manhwa and manhua from elftoon.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

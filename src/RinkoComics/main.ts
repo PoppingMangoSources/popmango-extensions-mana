@@ -39,6 +39,8 @@ import {
   PreferenceStore,
   TimedCache,
   buildPreferenceMenu,
+  labelNovels,
+  novelTitle,
   buildSearchForm,
   pageOf,
   resolveSortId,
@@ -92,7 +94,7 @@ import { buildSettingsSections, sectionPreferenceKey } from "./settings.ts";
 const info: SourceInfo = {
   id: "rinkocomics",
   name: "RinkoComics",
-  version: "1.2.7",
+  version: "1.2.8",
   description: "Comics and novels from rinkocomics.com.",
   website: BASE_URL,
   rating: CatalogRating.SAFE,
@@ -254,13 +256,20 @@ class RinkoComicsSource
   async resolvePageSection(_link: PageLink, sectionID: string): Promise<ResolvedPageSection> {
     if (!sectionById(DISCOVER_SECTIONS, sectionID)) return { items: [] };
 
-    const [cards, hideLocked] = await Promise.all([
+    const [cards, hideLocked, label] = await Promise.all([
       sectionID === SectionID.NovelLatest
         ? this.novelReleases()
         : this.homeSections().then((sections) => sections[sectionID] ?? []),
       this.preferences.flag(PreferenceID.HideLockedChapters),
+      this.labelsNovels(),
     ]);
-    return { items: cards.map((card) => toHighlight(card, sectionID, hideLocked)) };
+    return {
+      items: labelNovels(
+        cards.map((card) => toHighlight(card, sectionID, hideLocked)),
+        isNovelId,
+        label,
+      ),
+    };
   }
 
   async search(request: SearchRequest): Promise<PagedSearchResult> {
@@ -305,9 +314,16 @@ class RinkoComicsSource
 
     // The site lists comics and novels apart, so a search for either is two listings.
     const kinds = Object.values(TypeID).filter((kind) => !type || kind === type);
-    const listings = await Promise.all(kinds.map((kind) => this.listing({ ...asked, kind })));
+    const [listings, label] = await Promise.all([
+      Promise.all(kinds.map((kind) => this.listing({ ...asked, kind }))),
+      this.labelsNovels(),
+    ]);
     return {
-      results: listings.flatMap(({ cards }) => cards.map((card) => toHighlight(card))),
+      results: labelNovels(
+        listings.flatMap(({ cards }) => cards.map((card) => toHighlight(card))),
+        isNovelId,
+        label,
+      ),
       isLastPage: listings.every(({ isLastPage }) => isLastPage),
     };
   }
@@ -325,7 +341,13 @@ class RinkoComicsSource
   }
 
   async getContent(contentId: string): Promise<Content> {
-    return parseContent(await this.api.fetchPage(contentId), contentId);
+    const [html, label] = await Promise.all([this.api.fetchPage(contentId), this.labelsNovels()]);
+    const content = parseContent(html, contentId);
+    return { ...content, title: novelTitle(content.title, isNovelId(contentId), label) };
+  }
+
+  private labelsNovels(): Promise<boolean> {
+    return this.preferences.flag(PreferenceID.LabelNovels);
   }
 
   async getChapters(contentId: string): Promise<Chapter[]> {
@@ -448,5 +470,7 @@ class RinkoComicsSource
     }
   }
 }
+
+const isNovelId = (id: string): boolean => kindOf(id) === TypeID.Novel;
 
 export class Target extends RinkoComicsSource {}

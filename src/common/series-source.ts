@@ -31,6 +31,7 @@ import { chapterDocument, escapeHtml, htmlChapter } from "./books.ts";
 import { challengeAtRoot, createClearanceProbe, fallbackUnlessCloudflare } from "./cloudflare.ts";
 import { isMigration, type TileFact } from "./highlights.ts";
 import { buildClient, type ClientOptions } from "./network.ts";
+import { LABEL_NOVELS, LABEL_NOVELS_SECTION, isNovelType, novelTitle } from "./novels.ts";
 import { PreferenceStore, buildPreferenceMenu } from "./preferences.ts";
 import { pageOf, sectionById, toPageSections, type PageSectionSpec } from "./sections.ts";
 import {
@@ -76,7 +77,8 @@ export const asChart = <Section extends SeriesSection<unknown>>(section: Section
 });
 
 /** What the reader has asked not to be shown. */
-type Hidden = { locked: boolean; adult: boolean };
+/** What the reader's settings take out of a list, and whether novels say what they are. */
+type Hidden = { locked: boolean; adult: boolean; labelNovels: boolean };
 
 /** A novel chapter's text as HTML, or a chapter's pages. */
 export type Reader = { title: string; pages: string[]; prose: string };
@@ -105,6 +107,9 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   /** Offers to hide adult titles, for a site that marks them in every list it has. */
   protected readonly marksAdult: boolean = false;
 
+  /** Offers to write (Novel) after novels' titles, for a site that has novels beside comics. */
+  protected readonly labelsNovels: boolean = false;
+
   private readonly preferences: PreferenceStore<Record<string, boolean>>;
   // Asked when no row is on the front page, which meets a challenge as well as this would.
   private readonly ensureClearance: () => Promise<void>;
@@ -123,6 +128,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     this.preferences = new PreferenceStore(info.id, {
       [HIDE_LOCKED]: true,
       [HIDE_ADULT]: false,
+      [LABEL_NOVELS]: true,
       ...Object.fromEntries(sections.map(({ id }) => [sectionKey(id), true])),
     });
     this.ensureClearance = createClearanceProbe(`${info.website}/`);
@@ -205,9 +211,26 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     return this.preferences.flag(HIDE_ADULT);
   }
 
+  private labelNovels(): Promise<boolean> {
+    return this.labelsNovels ? this.preferences.flag(LABEL_NOVELS) : Promise.resolve(false);
+  }
+
   private async hidden(): Promise<Hidden> {
-    const [locked, adult] = await Promise.all([this.hidesLocked(), this.hidesAdult()]);
-    return { locked, adult };
+    const [locked, adult, labelNovels] = await Promise.all([
+      this.hidesLocked(),
+      this.hidesAdult(),
+      this.labelNovels(),
+    ]);
+    return { locked, adult, labelNovels };
+  }
+
+  /** A source without the switch keeps its titles exactly as the site writes them. */
+  private titled(title: string, novel: boolean, label: boolean): string {
+    return this.labelsNovels ? novelTitle(title, novel, label) : title;
+  }
+
+  private named(card: Card, label: boolean): Card {
+    return { ...card, title: this.titled(card.title, card.novel ?? isNovelType(card.type), label) };
   }
 
   /**
@@ -221,7 +244,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   ): Highlight[] {
     return cards.flatMap((card, index) => {
       if (hidden.adult && card.adult) return [];
-      const shown = hidden.locked ? readable(card) : card;
+      const shown = this.named(hidden.locked ? readable(card) : card, hidden.labelNovels);
       const rank = ranked ? { rank: `#${index + 1}` } : {};
       return [toHighlight({ ...shown, ...rank }, style, this.titleUrl(card.id), lead)];
     });
@@ -287,6 +310,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
           "list them with a padlock, which shows what is ahead.",
         fields: [{ type: "toggle", key: HIDE_LOCKED, title: "Hide Locked Chapters" }],
       },
+      ...(this.labelsNovels ? [LABEL_NOVELS_SECTION] : []),
       ...(this.marksAdult
         ? [
             {
@@ -334,18 +358,27 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   }
 
   async getContent(contentId: string, context?: SourceContext): Promise<Content> {
-    const [details, hideAdult] = await Promise.all([
+    const [details, hideAdult, label] = await Promise.all([
       this.readDetails(contentId, isMigration(context)),
       this.hidesAdult(),
+      this.labelNovels(),
     ]);
     const { related } = details;
     return toContent(
-      hideAdult && related
-        ? {
-            ...details,
-            related: { ...related, cards: related.cards.filter(({ adult }) => !adult) },
-          }
-        : details,
+      {
+        ...details,
+        title: this.titled(details.title, isNovelType(details.type), label),
+        ...(related
+          ? {
+              related: {
+                ...related,
+                cards: related.cards
+                  .filter(({ adult }) => !hideAdult || !adult)
+                  .map((card) => this.named(card, label)),
+              },
+            }
+          : {}),
+      },
       (id) => this.titleUrl(id),
       contentId,
       this.adult,
@@ -391,8 +424,11 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     if (!bare.toLowerCase().startsWith(`${site}/`)) return undefined;
     const id = await this.linkedTitle(bare);
     if (!id) return undefined;
-    const { title, cover } = await this.readDetails(id, true);
-    return { id, title, cover };
+    const [{ title, cover, type }, label] = await Promise.all([
+      this.readDetails(id, true),
+      this.labelNovels(),
+    ]);
+    return { id, title: this.titled(title, isNovelType(type), label), cover };
   }
 
   async handleURL(url: string): Promise<DeepLinkContext | null> {
