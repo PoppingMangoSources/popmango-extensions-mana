@@ -137,7 +137,13 @@ counted up from `1.0.0`.
 - Popular Manga as a row for each period: Week, Month and All-Time.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## Comix (current: v1.0.6)
+## Comix (current: v1.0.7)
+
+### Changed
+
+- Every pill on the home page shows the rating first, as search does, in place of a place in the chart, the time of the last update or the type. The line under the title gives the newest chapter, then the next thing in the same order.
+
+## Comix (v1.0.6)
 
 ### Changed
 

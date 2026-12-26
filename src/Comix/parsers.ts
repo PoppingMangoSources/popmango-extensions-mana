@@ -73,7 +73,7 @@ const rows = (...pairs: [key: string, value: string][]): Pair[] =>
 const marked = (mark: string, value: string): string => (value ? `${mark} ${value}` : "");
 
 /** What a tile says besides its cover and title, which its row's style decides. */
-function factsOf(item: ApiTitle, tile: TileStyle, rank: number): Partial<Highlight> {
+function factsOf(item: ApiTitle, tile: TileStyle): Partial<Highlight> {
   const type = titleCase(item.type);
   const chapter = chapterOf(item);
   const updated = item.chapterUpdatedAtFormatted ?? "";
@@ -88,32 +88,22 @@ function factsOf(item: ApiTitle, tile: TileStyle, rank: number): Partial<Highlig
     );
     return { ...(subtitle ? { subtitle } : {}), info };
   }
-  const pills = { rank: `#${rank}`, time: updated, type, simple: "" };
-  return tileText(
-    {
-      chapter,
-      rating: scoreOf(item),
-      follows: compactCount(item.followsTotal),
-      status: statusOf(item),
-      ...(tile === "type" ? {} : { type }),
-    },
-    { pill: pills[tile] },
-  );
+  return tileText({
+    chapter,
+    rating: scoreOf(item),
+    follows: compactCount(item.followsTotal),
+    type,
+    status: statusOf(item),
+  });
 }
 
-/** `rank` is the title's place in a ranking, counted from one. */
-export function parseTile(
-  item: ApiTitle,
-  tile: TileStyle,
-  largeCovers: boolean,
-  rank = 0,
-): Highlight {
+export function parseTile(item: ApiTitle, tile: TileStyle, largeCovers: boolean): Highlight {
   const contentRating = ratingOf(item);
   return {
     id: item.hid,
     title: decodeEntities(clean(item.title)),
     cover: coverOf(item, largeCovers),
-    ...factsOf(item, tile, rank),
+    ...factsOf(item, tile),
     ...(contentRating === undefined ? {} : { contentRating }),
     webUrl: titleUrl(item.hid),
   };
@@ -124,7 +114,7 @@ export function parseTiles(
   tile: TileStyle,
   largeCovers: boolean,
 ): Highlight[] {
-  return withCovers(items.map((item, at) => parseTile(item, tile, largeCovers, at + 1)));
+  return withCovers(items.map((item) => parseTile(item, tile, largeCovers)));
 }
 
 export type TitlePage = { detail: ApiDetail; recommended: ApiTitle[] };

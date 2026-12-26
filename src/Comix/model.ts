@@ -226,11 +226,8 @@ export const REQUEST_MODES: Option[] = [
   { id: "native", title: "Normal" },
 ];
 
-/**
- * What a tile says besides its cover and title: a pill with its rank, the age of its newest
- * chapter or its type, or, on a detailed tile, rows.
- */
-export type TileStyle = "rank" | "time" | "type" | "simple" | "ranked" | "latest";
+/** What a tile says besides its cover and title: a pill and a line, or on a detailed tile rows. */
+export type TileStyle = "simple" | "ranked" | "latest";
 
 export type HomeSection = PageSectionSpec & {
   tile: TileStyle;
@@ -265,7 +262,7 @@ export const HOME_SECTIONS: HomeSection[] = [
     id: "popular",
     title: "Most Recent Popular",
     style: SectionStyle.SimpleHeroPaged,
-    tile: "rank",
+    tile: "simple",
     path: "/manga/top",
     params: { type: "trending" },
     period: PreferenceID.PopularPeriod,
@@ -279,7 +276,7 @@ export const HOME_SECTIONS: HomeSection[] = [
     params: { type: "follows" },
     period: PreferenceID.FollowsPeriod,
   },
-  listing("latest-hot", "Latest Updates • Hot", "time", {
+  listing("latest-hot", "Latest Updates • Hot", "simple", {
     scope: "hot",
     order: { chapter_updated_at: "desc" },
   }),
@@ -289,8 +286,8 @@ export const HOME_SECTIONS: HomeSection[] = [
     }),
     style: SectionStyle.DetailedVerticalListGrouped,
   },
-  listing("added", "Recently Added", "type", { order: { created_at: "desc" } }),
-  listing("complete", "Complete Series", "type", {
+  listing("added", "Recently Added", "simple", { order: { created_at: "desc" } }),
+  listing("complete", "Complete Series", "simple", {
     statuses: ["finished"],
     order: { chapter_updated_at: "desc" },
   }),
