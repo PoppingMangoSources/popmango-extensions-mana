@@ -6,13 +6,13 @@ import { asHero } from "../common/series-source.ts";
 import { ThemesiaSource } from "../templates/mangathemesia/base.ts";
 import { ROWS } from "../templates/mangathemesia/model.ts";
 
-const BASE_URL = "https://lagoonscans.net";
+const BASE_URL = "https://lagoonscans.com";
 
 const info = {
   id: "lagoonscans",
   name: "LagoonScans",
-  version: "1.0.2",
-  description: "Comics from lagoonscans.net.",
+  version: "1.0.3",
+  description: "Comics from lagoonscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,
   supportedLanguages: [DefinedLanguages.ENGLISH],
@@ -23,7 +23,7 @@ const info = {
 const config: SourceConfig = {
   disableUpdateChecks: false,
   cloudflareResolutionURL: BASE_URL,
-  owningLinks: ["lagoonscans.net"],
+  owningLinks: ["lagoonscans.com"],
 };
 
 export class Target extends ThemesiaSource {

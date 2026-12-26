@@ -76,7 +76,7 @@ becomes available to install.
 | <img src="media/sources/kingofshojo.png" width="22" align="top"/> **KingOfShojo** | [kingofshojo.com](https://kingofshojo.com) | Mixed | v1.0.2 |
 | <img src="media/sources/kitsunedawn.png" width="22" align="top"/> **KitsuneDawn** | [kitsunedawn.com](https://kitsunedawn.com) | 18+ | v1.0.4 |
 | <img src="media/sources/ksgroupscans.png" width="22" align="top"/> **KSGroupScans** | [ksgroupscans.com](https://ksgroupscans.com) | Mixed | v1.0.2 |
-| <img src="media/sources/lagoonscans.png" width="22" align="top"/> **LagoonScans** | [lagoonscans.net](https://lagoonscans.net) | Mixed | v1.0.2 |
+| <img src="media/sources/lagoonscans.png" width="22" align="top"/> **LagoonScans** | [lagoonscans.com](https://lagoonscans.com) | Mixed | v1.0.3 |
 | <img src="media/sources/lunatoons.png" width="22" align="top"/> **LunaToons** | [lunatoons.net](https://lunatoons.net) | 18+ | v1.0.4 |
 | <img src="media/sources/madarascans.png" width="22" align="top"/> **MadaraScans** | [madarascans.net](https://madarascans.net) | Mixed | v1.0.2 |
 | <img src="media/sources/mangadex.png" width="22" align="top"/> **MangaDex** | [mangadex.org](https://mangadex.org) | Mixed | v1.2.7 |
