@@ -22,7 +22,7 @@
       "path": "ArtLapsa",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1aaa9d6d1aaa9d6d1aaa9d6d1aaa9d6d1aaa9d6d1aaa9d6d1aaa9d6d1aaa9d6d"
+      "hash": "189cafb3189cafb3189cafb3189cafb3189cafb3189cafb3189cafb3189cafb3"
     },
     {
       "id": "asmotoon",
@@ -44,7 +44,7 @@
       "path": "AsmodeusScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "288f234f288f234f288f234f288f234f288f234f288f234f288f234f288f234f"
+      "hash": "268136b5268136b5268136b5268136b5268136b5268136b5268136b5268136b5"
     },
     {
       "id": "athreascans",
@@ -66,7 +66,7 @@
       "path": "AthreaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "466165f5466165f5466165f5466165f5466165f5466165f5466165f5466165f5"
+      "hash": "486f5313486f5313486f5313486f5313486f5313486f5313486f5313486f5313"
     },
     {
       "id": "bunmanga",
@@ -88,7 +88,7 @@
       "path": "BunManga",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3212dcaf3212dcaf3212dcaf3212dcaf3212dcaf3212dcaf3212dcaf3212dcaf"
+      "hash": "3004ef573004ef573004ef573004ef573004ef573004ef573004ef573004ef57"
     },
     {
       "id": "cocomic",
@@ -110,7 +110,7 @@
       "path": "Cocomic",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3122516f3122516f3122516f3122516f3122516f3122516f3122516f3122516f"
+      "hash": "2f1467802f1467802f1467802f1467802f1467802f1467802f1467802f146780"
     },
     {
       "id": "comix",
@@ -132,7 +132,7 @@
       "path": "Comix",
       "environment": "source",
       "intents": 73407497,
-      "hash": "5e2f86445e2f86445e2f86445e2f86445e2f86445e2f86445e2f86445e2f8644"
+      "hash": "603d683b603d683b603d683b603d683b603d683b603d683b603d683b603d683b"
     },
     {
       "id": "dankefurslesen",
@@ -154,7 +154,7 @@
       "path": "DankeFursLesen",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4ecc08cc4ecc08cc4ecc08cc4ecc08cc4ecc08cc4ecc08cc4ecc08cc4ecc08cc"
+      "hash": "50d9f51050d9f51050d9f51050d9f51050d9f51050d9f51050d9f51050d9f510"
     },
     {
       "id": "desirescans",
@@ -176,7 +176,7 @@
       "path": "DesireScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "0fd2817f0fd2817f0fd2817f0fd2817f0fd2817f0fd2817f0fd2817f0fd2817f"
+      "hash": "11e06fa811e06fa811e06fa811e06fa811e06fa811e06fa811e06fa811e06fa8"
     },
     {
       "id": "divascans",
@@ -198,7 +198,7 @@
       "path": "DivaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1f658c7f1f658c7f1f658c7f1f658c7f1f658c7f1f658c7f1f658c7f1f658c7f"
+      "hash": "1d579f621d579f621d579f621d579f621d579f621d579f621d579f621d579f62"
     },
     {
       "id": "drakescans",
@@ -220,7 +220,7 @@
       "path": "DrakeScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "2d1556a92d1556a92d1556a92d1556a92d1556a92d1556a92d1556a92d1556a9"
+      "hash": "2f2343822f2343822f2343822f2343822f2343822f2343822f2343822f234382"
     },
     {
       "id": "eggplants",
@@ -242,7 +242,7 @@
       "path": "Eggplants",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4162aaa14162aaa14162aaa14162aaa14162aaa14162aaa14162aaa14162aaa1"
+      "hash": "3f54bd463f54bd463f54bd463f54bd463f54bd463f54bd463f54bd463f54bd46"
     },
     {
       "id": "elftoon",
@@ -264,7 +264,7 @@
       "path": "ElfToon",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4857112a4857112a4857112a4857112a4857112a4857112a4857112a4857112a"
+      "hash": "4a64fd6b4a64fd6b4a64fd6b4a64fd6b4a64fd6b4a64fd6b4a64fd6b4a64fd6b"
     },
     {
       "id": "erisscans",
@@ -286,7 +286,7 @@
       "path": "ErisScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "07f3217507f3217507f3217507f3217507f3217507f3217507f3217507f32175"
+      "hash": "05e533c005e533c005e533c005e533c005e533c005e533c005e533c005e533c0"
     },
     {
       "id": "evascans",
@@ -308,7 +308,7 @@
       "path": "EvaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "5db557245db557245db557245db557245db557245db557245db557245db55724"
+      "hash": "5fc340615fc340615fc340615fc340615fc340615fc340615fc340615fc34061"
     },
     {
       "id": "ezmanga",
@@ -330,7 +330,7 @@
       "path": "EzManga",
       "environment": "source",
       "intents": 6298633,
-      "hash": "0df8a6610df8a6610df8a6610df8a6610df8a6610df8a6610df8a6610df8a661"
+      "hash": "100693d5100693d5100693d5100693d5100693d5100693d5100693d5100693d5"
     },
     {
       "id": "flamecomics",
@@ -352,7 +352,7 @@
       "path": "FlameComics",
       "environment": "source",
       "intents": 6298633,
-      "hash": "00f3000300f3000300f3000300f3000300f3000300f3000300f3000300f30003"
+      "hash": "011af0f7011af0f7011af0f7011af0f7011af0f7011af0f7011af0f7011af0f7"
     },
     {
       "id": "freewebnovel",
@@ -374,7 +374,7 @@
       "path": "FreeWebNovel",
       "environment": "source",
       "intents": 6298633,
-      "hash": "6276395362763953627639536276395362763953627639536276395362763953"
+      "hash": "6068491860684918606849186068491860684918606849186068491860684918"
     },
     {
       "id": "genztoons",
@@ -396,7 +396,7 @@
       "path": "GenzToon",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1382448313824483138244831382448313824483138244831382448313824483"
+      "hash": "1174574811745748117457481174574811745748117457481174574811745748"
     },
     {
       "id": "guya",
@@ -418,7 +418,7 @@
       "path": "Guya",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1d6528961d6528961d6528961d6528961d6528961d6528961d6528961d652896"
+      "hash": "1b573b431b573b431b573b431b573b431b573b431b573b431b573b431b573b43"
     },
     {
       "id": "hivescans",
@@ -440,7 +440,7 @@
       "path": "HiveScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "439f2845439f2845439f2845439f2845439f2845439f2845439f2845439f2845"
+      "hash": "45ad189e45ad189e45ad189e45ad189e45ad189e45ad189e45ad189e45ad189e"
     },
     {
       "id": "ksgroupscans",
@@ -462,7 +462,7 @@
       "path": "KSGroupScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "18f4ad9e18f4ad9e18f4ad9e18f4ad9e18f4ad9e18f4ad9e18f4ad9e18f4ad9e"
+      "hash": "16e6c06c16e6c06c16e6c06c16e6c06c16e6c06c16e6c06c16e6c06c16e6c06c"
     },
     {
       "id": "kaizenscan",
@@ -484,7 +484,7 @@
       "path": "KaizenScan",
       "environment": "source",
       "intents": 6298633,
-      "hash": "7acd146a7acd146a7acd146a7acd146a7acd146a7acd146a7acd146a7acd146a"
+      "hash": "7cdafa1d7cdafa1d7cdafa1d7cdafa1d7cdafa1d7cdafa1d7cdafa1d7cdafa1d"
     },
     {
       "id": "kaynscans",
@@ -506,7 +506,7 @@
       "path": "KaynScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "2ae368a82ae368a82ae368a82ae368a82ae368a82ae368a82ae368a82ae368a8"
+      "hash": "2cf1567f2cf1567f2cf1567f2cf1567f2cf1567f2cf1567f2cf1567f2cf1567f"
     },
     {
       "id": "kenscans",
@@ -528,7 +528,7 @@
       "path": "KenScans",
       "environment": "source",
       "intents": 73407497,
-      "hash": "0416ec690416ec690416ec690416ec690416ec690416ec690416ec690416ec69"
+      "hash": "0624d5bb0624d5bb0624d5bb0624d5bb0624d5bb0624d5bb0624d5bb0624d5bb"
     },
     {
       "id": "kewnscans",
@@ -550,7 +550,7 @@
       "path": "KewnScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "2f1f29cb2f1f29cb2f1f29cb2f1f29cb2f1f29cb2f1f29cb2f1f29cb2f1f29cb"
+      "hash": "312d1a02312d1a02312d1a02312d1a02312d1a02312d1a02312d1a02312d1a02"
     },
     {
       "id": "kingofshojo",
@@ -572,7 +572,7 @@
       "path": "KingOfShojo",
       "environment": "source",
       "intents": 6298633,
-      "hash": "5de1663b5de1663b5de1663b5de1663b5de1663b5de1663b5de1663b5de1663b"
+      "hash": "5bd3753c5bd3753c5bd3753c5bd3753c5bd3753c5bd3753c5bd3753c5bd3753c"
     },
     {
       "id": "kitsunedawn",
@@ -594,7 +594,7 @@
       "path": "KitsuneDawn",
       "environment": "source",
       "intents": 6298633,
-      "hash": "11b1f82211b1f82211b1f82211b1f82211b1f82211b1f82211b1f82211b1f822"
+      "hash": "13bfec2113bfec2113bfec2113bfec2113bfec2113bfec2113bfec2113bfec21"
     },
     {
       "id": "lagoonscans",
@@ -616,7 +616,7 @@
       "path": "LagoonScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "6552b2336552b2336552b2336552b2336552b2336552b2336552b2336552b233"
+      "hash": "67609c6567609c6567609c6567609c6567609c6567609c6567609c6567609c65"
     },
     {
       "id": "lunatoons",
@@ -638,7 +638,7 @@
       "path": "LunaToons",
       "environment": "source",
       "intents": 6298633,
-      "hash": "3be573d13be573d13be573d13be573d13be573d13be573d13be573d13be573d1"
+      "hash": "3df35de53df35de53df35de53df35de53df35de53df35de53df35de53df35de5"
     },
     {
       "id": "madarascans",
@@ -660,7 +660,7 @@
       "path": "MadaraScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "2b04728b2b04728b2b04728b2b04728b2b04728b2b04728b2b04728b2b04728b"
+      "hash": "28f6856b28f6856b28f6856b28f6856b28f6856b28f6856b28f6856b28f6856b"
     },
     {
       "id": "mangadex",
@@ -727,7 +727,7 @@
       "path": "MangaDex",
       "environment": "source",
       "intents": 106962473,
-      "hash": "5e93e9df5e93e9df5e93e9df5e93e9df5e93e9df5e93e9df5e93e9df5e93e9df"
+      "hash": "60a1d65b60a1d65b60a1d65b60a1d65b60a1d65b60a1d65b60a1d65b60a1d65b"
     },
     {
       "id": "mangafire",
@@ -753,7 +753,7 @@
       "path": "MangaFire",
       "environment": "source",
       "intents": 106961929,
-      "hash": "12cd2a8212cd2a8212cd2a8212cd2a8212cd2a8212cd2a8212cd2a8212cd2a82"
+      "hash": "14db16e314db16e314db16e314db16e314db16e314db16e314db16e314db16e3"
     },
     {
       "id": "mangak",
@@ -775,7 +775,7 @@
       "path": "MangaK",
       "environment": "source",
       "intents": 106961929,
-      "hash": "34215aa234215aa234215aa234215aa234215aa234215aa234215aa234215aa2"
+      "hash": "362f4762362f4762362f4762362f4762362f4762362f4762362f4762362f4762"
     },
     {
       "id": "mangamaniacs",
@@ -797,7 +797,7 @@
       "path": "MangaManiacs",
       "environment": "source",
       "intents": 6298633,
-      "hash": "06d479d906d479d906d479d906d479d906d479d906d479d906d479d906d479d9"
+      "hash": "04c68fa404c68fa404c68fa404c68fa404c68fa404c68fa404c68fa404c68fa4"
     },
     {
       "id": "mangaowl",
@@ -819,7 +819,7 @@
       "path": "MangaOwl",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1ea400421ea400421ea400421ea400421ea400421ea400421ea400421ea40042"
+      "hash": "20b1edb920b1edb920b1edb920b1edb920b1edb920b1edb920b1edb920b1edb9"
     },
     {
       "id": "mangaread",
@@ -841,7 +841,7 @@
       "path": "MangaRead",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4a9d7dce4a9d7dce4a9d7dce4a9d7dce4a9d7dce4a9d7dce4a9d7dce4a9d7dce"
+      "hash": "4cab67e14cab67e14cab67e14cab67e14cab67e14cab67e14cab67e14cab67e1"
     },
     {
       "id": "mangaupdates",
@@ -863,7 +863,7 @@
       "path": "MangaUpdates",
       "environment": "tracker",
       "intents": 20978795,
-      "hash": "072130d7072130d7072130d7072130d7072130d7072130d7072130d7072130d7"
+      "hash": "092f20ba092f20ba092f20ba092f20ba092f20ba092f20ba092f20ba092f20ba"
     },
     {
       "id": "mangago",
@@ -885,7 +885,7 @@
       "path": "Mangago",
       "environment": "source",
       "intents": 6822921,
-      "hash": "776700d2776700d2776700d2776700d2776700d2776700d2776700d2776700d2"
+      "hash": "755913fb755913fb755913fb755913fb755913fb755913fb755913fb755913fb"
     },
     {
       "id": "manhuanext",
@@ -907,7 +907,7 @@
       "path": "ManhuaNext",
       "environment": "source",
       "intents": 6298633,
-      "hash": "388878b3388878b3388878b3388878b3388878b3388878b3388878b3388878b3"
+      "hash": "367a8b82367a8b82367a8b82367a8b82367a8b82367a8b82367a8b82367a8b82"
     },
     {
       "id": "manhwax",
@@ -929,7 +929,7 @@
       "path": "ManhwaX",
       "environment": "source",
       "intents": 6298633,
-      "hash": "795b709b795b709b795b709b795b709b795b709b795b709b795b709b795b709b"
+      "hash": "774d86e3774d86e3774d86e3774d86e3774d86e3774d86e3774d86e3774d86e3"
     },
     {
       "id": "mistscans",
@@ -951,7 +951,7 @@
       "path": "MistScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "136b79fe136b79fe136b79fe136b79fe136b79fe136b79fe136b79fe136b79fe"
+      "hash": "115d8ce2115d8ce2115d8ce2115d8ce2115d8ce2115d8ce2115d8ce2115d8ce2"
     },
     {
       "id": "noveldex-comics",
@@ -973,7 +973,7 @@
       "path": "NovelDex(Comics)",
       "environment": "source",
       "intents": 73407497,
-      "hash": "1ed6ba731ed6ba731ed6ba731ed6ba731ed6ba731ed6ba731ed6ba731ed6ba73"
+      "hash": "20e4aab820e4aab820e4aab820e4aab820e4aab820e4aab820e4aab820e4aab8"
     },
     {
       "id": "novelfull",
@@ -995,7 +995,7 @@
       "path": "NovelFull",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1234d1e01234d1e01234d1e01234d1e01234d1e01234d1e01234d1e01234d1e0"
+      "hash": "1442be5a1442be5a1442be5a1442be5a1442be5a1442be5a1442be5a1442be5a"
     },
     {
       "id": "novelping",
@@ -1017,7 +1017,7 @@
       "path": "NovelPing",
       "environment": "source",
       "intents": 6298633,
-      "hash": "016715d5016715d5016715d5016715d5016715d5016715d5016715d5016715d5"
+      "hash": "0375069703750697037506970375069703750697037506970375069703750697"
     },
     {
       "id": "nyanukafe",
@@ -1039,7 +1039,7 @@
       "path": "NyanuKafe",
       "environment": "source",
       "intents": 6298633,
-      "hash": "29bbbf2a29bbbf2a29bbbf2a29bbbf2a29bbbf2a29bbbf2a29bbbf2a29bbbf2a"
+      "hash": "27adce8827adce8827adce8827adce8827adce8827adce8827adce8827adce88"
     },
     {
       "id": "nyxscans",
@@ -1061,7 +1061,7 @@
       "path": "NyxScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "0fbfba910fbfba910fbfba910fbfba910fbfba910fbfba910fbfba910fbfba91"
+      "hash": "0db1ccfc0db1ccfc0db1ccfc0db1ccfc0db1ccfc0db1ccfc0db1ccfc0db1ccfc"
     },
     {
       "id": "onisaga",
@@ -1106,7 +1106,7 @@
       "path": "OniSaga",
       "environment": "source",
       "intents": 106961929,
-      "hash": "0aeec3bb0aeec3bb0aeec3bb0aeec3bb0aeec3bb0aeec3bb0aeec3bb0aeec3bb"
+      "hash": "0cfcb41e0cfcb41e0cfcb41e0cfcb41e0cfcb41e0cfcb41e0cfcb41e0cfcb41e"
     },
     {
       "id": "orionscans",
@@ -1128,7 +1128,7 @@
       "path": "OrionScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1363a0351363a0351363a0351363a0351363a0351363a0351363a0351363a035"
+      "hash": "11559cd911559cd911559cd911559cd911559cd911559cd911559cd911559cd9"
     },
     {
       "id": "ragescans",
@@ -1150,7 +1150,7 @@
       "path": "RageScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "6eb9d7806eb9d7806eb9d7806eb9d7806eb9d7806eb9d7806eb9d7806eb9d780"
+      "hash": "6cabeb446cabeb446cabeb446cabeb446cabeb446cabeb446cabeb446cabeb44"
     },
     {
       "id": "ravenscans",
@@ -1172,7 +1172,7 @@
       "path": "RavenScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4bc979f44bc979f44bc979f44bc979f44bc979f44bc979f44bc979f44bc979f4"
+      "hash": "4dd748ae4dd748ae4dd748ae4dd748ae4dd748ae4dd748ae4dd748ae4dd748ae"
     },
     {
       "id": "renascans",
@@ -1194,7 +1194,7 @@
       "path": "RenaScans",
       "environment": "source",
       "intents": 73407497,
-      "hash": "714b70ac714b70ac714b70ac714b70ac714b70ac714b70ac714b70ac714b70ac"
+      "hash": "73595a4573595a4573595a4573595a4573595a4573595a4573595a4573595a45"
     },
     {
       "id": "rinkocomics",
@@ -1216,7 +1216,7 @@
       "path": "RinkoComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "01b5bcb601b5bcb601b5bcb601b5bcb601b5bcb601b5bcb601b5bcb601b5bcb6"
+      "hash": "03c3a34403c3a34403c3a34403c3a34403c3a34403c3a34403c3a34403c3a344"
     },
     {
       "id": "ritharscans",
@@ -1238,7 +1238,7 @@
       "path": "RitharScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "21a5af0f21a5af0f21a5af0f21a5af0f21a5af0f21a5af0f21a5af0f21a5af0f"
+      "hash": "1f97c20f1f97c20f1f97c20f1f97c20f1f97c20f1f97c20f1f97c20f1f97c20f"
     },
     {
       "id": "rokaricomics",
@@ -1260,7 +1260,7 @@
       "path": "RokariComics",
       "environment": "source",
       "intents": 106961929,
-      "hash": "402aa3ac402aa3ac402aa3ac402aa3ac402aa3ac402aa3ac402aa3ac402aa3ac"
+      "hash": "4238ea624238ea624238ea624238ea624238ea624238ea624238ea624238ea62"
     },
     {
       "id": "roliascan",
@@ -1282,7 +1282,7 @@
       "path": "RoliaScan",
       "environment": "source",
       "intents": 6298633,
-      "hash": "5f6a100b5f6a100b5f6a100b5f6a100b5f6a100b5f6a100b5f6a100b5f6a100b"
+      "hash": "6178012261780122617801226178012261780122617801226178012261780122"
     },
     {
       "id": "sanascans",
@@ -1304,7 +1304,7 @@
       "path": "SanaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4fd80b144fd80b144fd80b144fd80b144fd80b144fd80b144fd80b144fd80b14"
+      "hash": "51e5f82a51e5f82a51e5f82a51e5f82a51e5f82a51e5f82a51e5f82a51e5f82a"
     },
     {
       "id": "scythescans",
@@ -1326,7 +1326,7 @@
       "path": "ScytheScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "6641dfcc6641dfcc6641dfcc6641dfcc6641dfcc6641dfcc6641dfcc6641dfcc"
+      "hash": "6433ef4f6433ef4f6433ef4f6433ef4f6433ef4f6433ef4f6433ef4f6433ef4f"
     },
     {
       "id": "sirenscans",
@@ -1348,7 +1348,7 @@
       "path": "SirenScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "10a725f910a725f910a725f910a725f910a725f910a725f910a725f910a725f9"
+      "hash": "0e98ea290e98ea290e98ea290e98ea290e98ea290e98ea290e98ea290e98ea29"
     },
     {
       "id": "stonescape",
@@ -1370,7 +1370,7 @@
       "path": "StoneScape",
       "environment": "source",
       "intents": 106961929,
-      "hash": "6cb0aa1e6cb0aa1e6cb0aa1e6cb0aa1e6cb0aa1e6cb0aa1e6cb0aa1e6cb0aa1e"
+      "hash": "6ebe9abb6ebe9abb6ebe9abb6ebe9abb6ebe9abb6ebe9abb6ebe9abb6ebe9abb"
     },
     {
       "id": "sushiscan",
@@ -1392,7 +1392,7 @@
       "path": "SushiScan",
       "environment": "source",
       "intents": 106961929,
-      "hash": "48203c1148203c1148203c1148203c1148203c1148203c1148203c1148203c11"
+      "hash": "4a2e77484a2e77484a2e77484a2e77484a2e77484a2e77484a2e77484a2e7748"
     },
     {
       "id": "thunderscans",
@@ -1414,7 +1414,7 @@
       "path": "ThunderScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "68e1165968e1165968e1165968e1165968e1165968e1165968e1165968e11659"
+      "hash": "66d32d1c66d32d1c66d32d1c66d32d1c66d32d1c66d32d1c66d32d1c66d32d1c"
     },
     {
       "id": "timelesstoons",
@@ -1436,7 +1436,7 @@
       "path": "TimelessToons",
       "environment": "source",
       "intents": 6298633,
-      "hash": "7ef3fb9b7ef3fb9b7ef3fb9b7ef3fb9b7ef3fb9b7ef3fb9b7ef3fb9b7ef3fb9b"
+      "hash": "7efe1ed17efe1ed17efe1ed17efe1ed17efe1ed17efe1ed17efe1ed17efe1ed1"
     },
     {
       "id": "toontop",
@@ -1458,7 +1458,7 @@
       "path": "ToonTop",
       "environment": "source",
       "intents": 106961929,
-      "hash": "76f9281876f9281876f9281876f9281876f9281876f9281876f9281876f92818"
+      "hash": "7907115579071155790711557907115579071155790711557907115579071155"
     },
     {
       "id": "toonily",
@@ -1480,7 +1480,7 @@
       "path": "Toonily",
       "environment": "source",
       "intents": 73407497,
-      "hash": "1ec8bb8c1ec8bb8c1ec8bb8c1ec8bb8c1ec8bb8c1ec8bb8c1ec8bb8c1ec8bb8c"
+      "hash": "1cba7b251cba7b251cba7b251cba7b251cba7b251cba7b251cba7b251cba7b25"
     },
     {
       "id": "toonkotsu",
@@ -1502,7 +1502,7 @@
       "path": "Toonkotsu",
       "environment": "source",
       "intents": 73407497,
-      "hash": "0658dad00658dad00658dad00658dad00658dad00658dad00658dad00658dad0"
+      "hash": "0866c3700866c3700866c3700866c3700866c3700866c3700866c3700866c370"
     },
     {
       "id": "tritiniascans",
@@ -1524,7 +1524,7 @@
       "path": "TritiniaScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "66d21e6466d21e6466d21e6466d21e6466d21e6466d21e6466d21e6466d21e64"
+      "hash": "68e0089468e0089468e0089468e0089468e0089468e0089468e0089468e00894"
     },
     {
       "id": "valirscans",
@@ -1546,7 +1546,7 @@
       "path": "ValirScans",
       "environment": "source",
       "intents": 106962217,
-      "hash": "6298c3e56298c3e56298c3e56298c3e56298c3e56298c3e56298c3e56298c3e5"
+      "hash": "608ada30608ada30608ada30608ada30608ada30608ada30608ada30608ada30"
     },
     {
       "id": "violetscans",
@@ -1568,7 +1568,7 @@
       "path": "VioletScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "4f362d764f362d764f362d764f362d764f362d764f362d764f362d764f362d76"
+      "hash": "51446cc851446cc851446cc851446cc851446cc851446cc851446cc851446cc8"
     },
     {
       "id": "webnex",
@@ -1590,7 +1590,7 @@
       "path": "Webnex",
       "environment": "source",
       "intents": 73407497,
-      "hash": "73d5c7bb73d5c7bb73d5c7bb73d5c7bb73d5c7bb73d5c7bb73d5c7bb73d5c7bb"
+      "hash": "75e4031575e4031575e4031575e4031575e4031575e4031575e4031575e40315"
     },
     {
       "id": "writerscans",
@@ -1612,7 +1612,7 @@
       "path": "WritersScans",
       "environment": "source",
       "intents": 6298633,
-      "hash": "09003bc109003bc109003bc109003bc109003bc109003bc109003bc109003bc1"
+      "hash": "0b0e7b2e0b0e7b2e0b0e7b2e0b0e7b2e0b0e7b2e0b0e7b2e0b0e7b2e0b0e7b2e"
     },
     {
       "id": "xcomic",
@@ -1739,12 +1739,12 @@
       "path": "XCOMIC",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1ea2dbe31ea2dbe31ea2dbe31ea2dbe31ea2dbe31ea2dbe31ea2dbe31ea2dbe3"
+      "hash": "20b0cc2620b0cc2620b0cc2620b0cc2620b0cc2620b0cc2620b0cc2620b0cc26"
     },
     {
       "id": "yaoime",
       "name": "Yaoime",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "description": "Boys' love manga, manhwa, manhua and doujinshi in many languages from yaoi.me.",
       "website": "https://yaoi.me",
       "rating": 2,
@@ -1801,7 +1801,7 @@
       "path": "Yaoime",
       "environment": "source",
       "intents": 106961929,
-      "hash": "7e64acd17e64acd17e64acd17e64acd17e64acd17e64acd17e64acd17e64acd1"
+      "hash": "0f7c26230f7c26230f7c26230f7c26230f7c26230f7c26230f7c26230f7c2623"
     },
     {
       "id": "zazamanga",
@@ -1823,7 +1823,7 @@
       "path": "ZazaManga",
       "environment": "source",
       "intents": 6298633,
-      "hash": "562de10f562de10f562de10f562de10f562de10f562de10f562de10f562de10f"
+      "hash": "541f9df3541f9df3541f9df3541f9df3541f9df3541f9df3541f9df3541f9df3"
     },
     {
       "id": "zinmanga",
@@ -1845,7 +1845,7 @@
       "path": "ZinManga",
       "environment": "source",
       "intents": 6298633,
-      "hash": "1e95681c1e95681c1e95681c1e95681c1e95681c1e95681c1e95681c1e95681c"
+      "hash": "20a3591020a3591020a3591020a3591020a3591020a3591020a3591020a35910"
     }
   ]
 }
