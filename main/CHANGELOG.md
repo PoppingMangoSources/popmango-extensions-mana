@@ -5,7 +5,13 @@ whatever the push contains. The minor digit moves only when it is asked for by n
 sources that were already here were renumbered to `1.1.0` in one go; before that they
 counted up from `1.0.0`.
 
-## ArtLapsa (current: v1.0.3)
+## ArtLapsa (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## ArtLapsa (v1.0.3)
 
 ### Changed
 
@@ -38,7 +44,14 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## AsmodeusScans (current: v1.0.3)
+## AsmodeusScans (current: v1.0.4)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+- Titles in the Novels rows are known as novels even where the site's card does not say so, and a title the site writes as [ Novel ] reads with (Novel) after it instead.
+
+## AsmodeusScans (v1.0.3)
 
 ### Changed
 
@@ -219,7 +232,13 @@ counted up from `1.0.0`.
 - Search by title or author, in any one of the site's lists.
 - Chapters name the group that put them up.
 
-## DesireScans (current: v1.0.2)
+## DesireScans (current: v1.0.3)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## DesireScans (v1.0.2)
 
 ### Added
 
@@ -251,7 +270,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DivaScans (current: v1.0.2)
+## DivaScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## DivaScans (v1.0.2)
 
 ### Added
 
@@ -282,7 +307,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DrakeScans (current: v1.0.2)
+## DrakeScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## DrakeScans (v1.0.2)
 
 ### Added
 
@@ -336,7 +367,13 @@ counted up from `1.0.0`.
 - New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ElfToon (current: v1.0.2)
+## ElfToon (current: v1.0.3)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## ElfToon (v1.0.2)
 
 ### Changed
 
@@ -362,7 +399,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## ErisScans (current: v1.0.3)
+## ErisScans (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## ErisScans (v1.0.3)
 
 ### Changed
 
@@ -417,7 +460,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## EzManga (current: v1.0.1)
+## EzManga (current: v1.0.2)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## EzManga (v1.0.1)
 
 ### Changed
 
@@ -454,7 +503,14 @@ counted up from `1.0.0`.
 - Search by name, or by genre, status, language, content rating, last update, chapter count and rating, with the site's own sorts.
 - Related Novels under each title.
 
-## GenzToon (current: v1.0.3)
+## GenzToon (current: v1.0.4)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+- Titles in the Novels rows are known as novels even where the site's card does not say so, and a title the site writes as [ Novel ] reads with (Novel) after it instead.
+
+## GenzToon (v1.0.3)
 
 ### Changed
 
@@ -495,7 +551,13 @@ counted up from `1.0.0`.
 - Initial release.
 - Every title on the site, with each group's version of a chapter listed under its name.
 
-## HiveScans (current: v1.0.2)
+## HiveScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## HiveScans (v1.0.2)
 
 ### Added
 
@@ -524,7 +586,13 @@ counted up from `1.0.0`.
 - Search by type, status, genres to include or leave out, chapter count and date added.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaizenScan (current: v1.0.3)
+## KaizenScan (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## KaizenScan (v1.0.3)
 
 ### Changed
 
@@ -552,7 +620,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaynScans (current: v1.0.2)
+## KaynScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## KaynScans (v1.0.2)
 
 ### Added
 
@@ -601,7 +675,13 @@ counted up from `1.0.0`.
 - Page links are renewed once they expire, so a chapter left open keeps loading.
 - Locked chapters are hidden until you turn that off in settings.
 
-## KewnScans (current: v1.0.3)
+## KewnScans (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## KewnScans (v1.0.3)
 
 ### Changed
 
@@ -652,7 +732,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KitsuneDawn (current: v1.0.3)
+## KitsuneDawn (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## KitsuneDawn (v1.0.3)
 
 ### Changed
 
@@ -732,7 +818,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## LunaToons (current: v1.0.3)
+## LunaToons (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## LunaToons (v1.0.3)
 
 ### Changed
 
@@ -923,7 +1015,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## MistScans (current: v1.0.3)
+## MistScans (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## MistScans (v1.0.3)
 
 ### Changed
 
@@ -951,7 +1049,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NovelDex(Comics) (current: v1.0.2)
+## NovelDex(Comics) (current: v1.0.3)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## NovelDex(Comics) (v1.0.2)
 
 ### Added
 
@@ -1025,7 +1129,13 @@ counted up from `1.0.0`.
 - Search by genre and tag, each to include or leave out, status, language, author, chapter count and year, with the site's own sorts.
 - Readers Also Read under each title.
 
-## NyanuKafe (current: v1.0.3)
+## NyanuKafe (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## NyanuKafe (v1.0.3)
 
 ### Changed
 
@@ -1052,7 +1162,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NyxScans (current: v1.0.2)
+## NyxScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## NyxScans (v1.0.2)
 
 ### Changed
 
@@ -1167,7 +1283,13 @@ counted up from `1.0.0`.
 - Page links are renewed once they expire, so a chapter left open keeps loading.
 - Locked chapters are hidden until you turn that off in settings.
 
-## RitharScans (current: v1.0.3)
+## RitharScans (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## RitharScans (v1.0.3)
 
 ### Changed
 
@@ -1200,7 +1322,13 @@ counted up from `1.0.0`.
 - Home rows for The Best of Today, the Week and the Month, and for each Latest Chapters tab the site fills.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## RoliaScan (current: v1.0.1)
+## RoliaScan (current: v1.0.2)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## RoliaScan (v1.0.1)
 
 ### Changed
 
@@ -1217,7 +1345,13 @@ counted up from `1.0.0`.
 - Types and tags can be hidden everywhere in settings, and left out of a search.
 - Chapters name the group that put them up.
 
-## SanaScans (current: v1.0.2)
+## SanaScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## SanaScans (v1.0.2)
 
 ### Changed
 
@@ -1265,7 +1399,14 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## SirenScans (current: v1.0.3)
+## SirenScans (current: v1.0.4)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+- Titles in the Novels rows are known as novels even where the site's card does not say so, and a title the site writes as [ Novel ] reads with (Novel) after it instead.
+
+## SirenScans (v1.0.3)
 
 ### Changed
 
@@ -1318,7 +1459,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## ThunderScans (current: v1.0.2)
+## ThunderScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## ThunderScans (v1.0.2)
 
 ### Added
 
@@ -1346,7 +1493,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## TimelessToons (current: v1.0.3)
+## TimelessToons (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## TimelessToons (v1.0.3)
 
 ### Changed
 
@@ -1448,7 +1601,13 @@ counted up from `1.0.0`.
 - Popular Manga Updates, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## VioletScans (current: v1.0.2)
+## VioletScans (current: v1.0.3)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## VioletScans (v1.0.2)
 
 ### Added
 
@@ -1477,7 +1636,13 @@ counted up from `1.0.0`.
 - Search by status, type and genre, with the site's own sorts.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## WritersScans (current: v1.0.3)
+## WritersScans (current: v1.0.4)
+
+### Changed
+
+- Takes a fix to the code shared with other sites on the same software, which tells novels apart. Nothing about this source looks or works differently.
+
+## WritersScans (v1.0.3)
 
 ### Changed
 
@@ -1504,7 +1669,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.3)
+## Yaoime (current: v1.0.4)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## Yaoime (v1.0.3)
 
 ### Added
 
@@ -1672,7 +1843,13 @@ counted up from `1.0.0`.
 
 - Webnex, with the site's own home rows, reader shelves, every filter and sort, tracker links, and settings for ratings, types, hidden genres, home sections and groups.
 
-## FlameComics (current: v1.2.5)
+## FlameComics (current: v1.2.6)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## FlameComics (v1.2.5)
 
 ### Changed
 
@@ -1901,7 +2078,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## StoneScape (current: v1.2.6)
+## StoneScape (current: v1.2.7)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## StoneScape (v1.2.6)
 
 ### Added
 
@@ -2136,7 +2319,13 @@ counted up from `1.0.0`.
 
 - Pass real Cloudflare challenges directly to Mana and avoid false bypass prompts for ordinary server errors.
 
-## ValirScans (current: v1.2.7)
+## ValirScans (current: v1.2.8)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## ValirScans (v1.2.7)
 
 ### Added
 
@@ -3281,7 +3470,13 @@ counted up from `1.0.0`.
   for the same reason, and a novel chapter reached by a link says what it is instead of
   showing a blank reader.
 
-## RinkoComics (current: v1.2.7)
+## RinkoComics (current: v1.2.8)
+
+### Added
+
+- Label Novels writes (Novel) after the titles of novels, so a novel and the comic made from it, or one that shares its name, are never taken for each other. It is on by default, under Titles in the settings.
+
+## RinkoComics (v1.2.7)
 
 ### Added
 
