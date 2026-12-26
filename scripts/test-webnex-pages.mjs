@@ -26,6 +26,8 @@ function seal(pages, salt, path) {
 const CHAPTERS = {
   "t1-a": ["https://images.webnex.cc/catalog/v1/chapter-pages/a/1.webp", "/api/image/official/a2"],
   "t1-b": ["/api/image/official/b1"],
+  // Sent as it is, which the site's reader also takes.
+  "t1-plain": ["/api/image/official/p1"],
 };
 
 /** The site's side of the reader: a cookie per chapter, made by that chapter's script. */
@@ -40,7 +42,6 @@ const page = {
     head: {
       append(script) {
         site.loaded.push(script.src);
-        if (script.src === "/session/open") site.cookies.add("wnx_web=1");
         const chapter = /^\/read\/([^/]+)\/open$/.exec(script.src)?.[1];
         if (chapter) site.cookies.add(`wnx_${chapter}=1`);
         queueMicrotask(() => script.onload?.());
@@ -56,6 +57,7 @@ const page = {
     if (!site.cookies.has(`wnx_${chapter}=1`)) {
       return reply(403, { pages: [], message: "Open this chapter on webnex.cc to read." });
     }
+    if (chapter === "t1-plain") return reply(200, { pages: CHAPTERS[chapter] });
     return reply(200, seal(CHAPTERS[chapter], `salt-${chapter}`, `/read/${chapter}`));
   },
 };
@@ -89,18 +91,14 @@ assert.deepEqual(await addresses("t1-a"), [
   `${SITE}/api/image/official/a2`,
 ]);
 assert.deepEqual(site.gotos, [`${SITE}/robots.txt`], "the reader runs on a script-free page");
-assert.deepEqual(
-  site.loaded,
-  ["/session/open", "/read/t1-a/open"],
-  "the session, then the chapter's own script",
-);
+assert.deepEqual(site.loaded, ["/read/t1-a/open"], "only the chapter's own script runs");
 assert.deepEqual(site.asked, [["/read/t1-a/pages?f=3", `${SITE}/read/t1-a`]], "the list is asked for once, after the script");
 
 assert.deepEqual(await addresses("t1-b"), [`${SITE}/api/image/official/b1`]);
 assert.equal(site.gotos.length, 1, "a second chapter reuses the page");
-assert.equal(site.loaded.filter((src) => src === "/session/open").length, 1, "the session opens once");
 assert.equal(site.asked.length, 2, "each chapter costs its script and one ask");
 
+assert.deepEqual(await addresses("t1-plain"), [`${SITE}/api/image/official/p1`], "a plain list is read too");
 await assert.rejects(addresses("t1-gone"), /This chapter is gone\./, "the site's own reason is shown");
 
 // An official page nobody has read yet is refused without the site's referer, and one already

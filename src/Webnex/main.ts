@@ -75,7 +75,7 @@ import { buildSettingsSections } from "./settings.ts";
 const info: SourceInfo = {
   id: "webnex",
   name: "Webnex",
-  version: "1.0.11",
+  version: "1.0.12",
   description: "Manga, manhwa and manhua from webnex.cc.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

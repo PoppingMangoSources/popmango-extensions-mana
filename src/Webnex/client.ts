@@ -158,13 +158,15 @@ export class WebnexApi {
     } catch {
       // A page of markup rather than the list: said below by its status.
     }
-    if (status !== 200 || !answer.d) {
+    if (status !== 200) {
       throw new Error(
         answer.message || `Webnex did not give this chapter's pages (HTTP ${status}).`,
       );
     }
     const pages = openPageList(answer, path);
-    if (pages.length === 0) throw new Error("Webnex returned no pages for this chapter.");
+    if (pages.length === 0) {
+      throw new Error(answer.message || "Webnex returned no pages for this chapter.");
+    }
     return pages;
   }
 }

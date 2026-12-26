@@ -13,7 +13,6 @@ type Script = {
 /** The page's own globals, as `askPages` reaches them. */
 type ReaderScope = {
   document: {
-    cookie: string;
     head: { append(node: Script): void };
     createElement(name: "script"): Script;
   };
@@ -53,27 +52,31 @@ export function askPages(path: string): Promise<string> {
       cache: "no-store",
       referrer: `${page.location.origin}${path}`,
     });
-  // The site's own pages open a visitor's session first, once.
-  const session = page.document.cookie.split("; ").some((cookie) => cookie.startsWith("wnx_web="))
-    ? Promise.resolve()
-    : run("/session/open");
-  return session
-    .then(() => run(`${path}/open`))
+  // The chapter's script also opens the visitor's session, so nothing has to run before it.
+  return run(`${path}/open`)
     .then(ask)
     .then((response) =>
       response.text().then((body) => JSON.stringify({ status: response.status, body })),
     );
 }
 
-/** What the page list answers: the list sealed under a seed, or why there is none. */
-export type PageAnswer = { s?: string; d?: string; message?: string };
+/** What the page list answers: the list sealed under a seed, the list itself, or why neither. */
+export type PageAnswer = { s?: string; d?: string; pages?: unknown; message?: string };
 
 /**
  * The list arrives XORed with a stream seeded from the answer's own salt and the chapter's
- * path, the same stream the site's reader opens it with.
+ * path, the same stream the site's reader opens it with. An answer with nothing sealed in it
+ * carries the list as it is, which the site's reader takes as well.
  */
 export function openPageList(answer: PageAnswer, path: string): string[] {
-  const seed = `${answer.s ?? ""}|${path}`;
+  const pages = answer.d ? unseal(answer.d, `${answer.s ?? ""}|${path}`) : answer.pages;
+  if (!Array.isArray(pages) || pages.some((page) => typeof page !== "string")) {
+    throw new Error("Webnex sent a page list it could not read.");
+  }
+  return pages as string[];
+}
+
+function unseal(data: string, seed: string): unknown {
   let state = 0x811c9dc5;
   for (let index = 0; index < seed.length; index++) {
     state = Math.imul(state ^ seed.charCodeAt(index), 0x1000193) >>> 0;
@@ -84,10 +87,5 @@ export function openPageList(answer: PageAnswer, path: string): string[] {
     value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
     return ((value ^ (value >>> 14)) >>> 0) & 255;
   };
-  const bytes = base64ToBytes(answer.d ?? "").map((byte) => byte ^ next());
-  const pages: unknown = JSON.parse(bytesToUtf8(bytes));
-  if (!Array.isArray(pages) || pages.some((page) => typeof page !== "string")) {
-    throw new Error("Webnex sent a page list it could not read.");
-  }
-  return pages as string[];
+  return JSON.parse(bytesToUtf8(base64ToBytes(data).map((byte) => byte ^ next())));
 }

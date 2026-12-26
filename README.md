@@ -117,7 +117,7 @@ becomes available to install.
 | <img src="media/sources/tritiniascans.png" width="22" align="top"/> **TritiniaScans** | [tritinia.org](https://tritinia.org) | Mixed | v1.0.2 |
 | <img src="media/sources/valirscans.png" width="22" align="top"/> **ValirScans** | [valirscans.org](https://valirscans.org) | Mixed | v1.2.7 |
 | <img src="media/sources/violetscans.png" width="22" align="top"/> **VioletScans** | [violetmanga.com](https://violetmanga.com) | Mixed | v1.0.2 |
-| <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.11 |
+| <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.12 |
 | <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.3 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.14 |
 | <img src="media/sources/yaoime.png" width="22" align="top"/> **Yaoime** | [yaoi.me](https://yaoi.me) | 18+ | v1.0.3 |
