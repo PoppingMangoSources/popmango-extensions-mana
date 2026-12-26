@@ -792,7 +792,13 @@ counted up from `1.0.0`.
 - Popular Manga, Trending, Most Views, Latest Manga Releases and New on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## LagoonScans (current: v1.0.2)
+## LagoonScans (current: v1.0.3)
+
+### Fixed
+
+- The site moved to lagoonscans.com, and the old address only points there, so every row and search came back empty. The source reads the new address, and titles already in your library keep working.
+
+## LagoonScans (v1.0.2)
 
 ### Changed
 
