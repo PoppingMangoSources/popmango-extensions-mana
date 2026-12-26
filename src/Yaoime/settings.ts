@@ -1,10 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import {
-  LABEL_NOVELS_SECTION,
-  type PreferenceField,
-  type PreferenceSection,
-} from "../common/index.ts";
+import type { PreferenceField, PreferenceSection } from "../common/index.ts";
 import {
   HOME_SECTIONS,
   LANGUAGE_OPTIONS,
@@ -98,7 +94,6 @@ export function buildSettingsSections({ genres, tags }: FilterLists): Preference
         { type: "toggle", key: PreferenceID.Deduplicate, title: "Deduplicate Chapters" },
       ],
     },
-    LABEL_NOVELS_SECTION,
     {
       header: "Home Sections",
       fields: HOME_SECTIONS.map((section) => ({

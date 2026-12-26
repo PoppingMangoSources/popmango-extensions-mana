@@ -68,7 +68,7 @@ import { TAG_GROUPS } from "./tags.ts";
 const info: SourceInfo = {
   id: "yaoime",
   name: "Yaoime",
-  version: "1.0.4",
+  version: "1.0.5",
   description: "Boys' love manga, manhwa, manhua and doujinshi in many languages from yaoi.me.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,
@@ -152,8 +152,7 @@ class YaoimeSource
     sections: readonly HomeSection[],
   ): Promise<Map<string, Highlight[]>> {
     const shown = sections.map(({ id }) => id);
-    const [html, label] = await Promise.all([this.api.home(catalogue, shown), this.labelsNovels()]);
-    return parseHome(html, sections, label);
+    return parseHome(await this.api.home(catalogue, shown), sections);
   }
 
   /** The site puts every row on one page, so all of them are filled from one request. */
@@ -183,11 +182,7 @@ class YaoimeSource
     if (settings.ratings.length === 0) return NOTHING;
     const section = sectionById(HOME_SECTIONS, request.listId);
     if (section && section.id !== "latest") {
-      const [html, label] = await Promise.all([
-        this.api.shelf(settings, section.id),
-        this.labelsNovels(),
-      ]);
-      const { results } = parseList(html, label);
+      const { results } = parseList(await this.api.shelf(settings, section.id));
       return { results, isLastPage: true };
     }
 
@@ -198,23 +193,11 @@ class YaoimeSource
     const allowed = request.context?.allowedContentRatings;
     const asked = RATINGS.find(([id]) => id === params["content"])?.[1];
     if (asked && allowed && !allowed.includes(asked)) return NOTHING;
-    const [html, label] = await Promise.all([
-      this.api.browse(catalogue, params, pageOf(request)),
-      this.labelsNovels(),
-    ]);
-    return parseList(html, label);
-  }
-
-  private labelsNovels(): Promise<boolean> {
-    return this.preferences.flag(PreferenceID.LabelNovels);
+    return parseList(await this.api.browse(catalogue, params, pageOf(request)));
   }
 
   async getContent(contentId: string): Promise<Content> {
-    const [html, label] = await Promise.all([
-      this.catalogue().then((catalogue) => this.api.title(catalogue, contentId)),
-      this.labelsNovels(),
-    ]);
-    return parseContent(html, label);
+    return parseContent(await this.api.title(await this.catalogue(), contentId));
   }
 
   async getChapters(contentId: string): Promise<Chapter[]> {
@@ -254,8 +237,8 @@ class YaoimeSource
     if (!url.startsWith("http") || !(link.title || link.chapter)) return undefined;
     const id = link.title ?? String((await this.api.reader(link.chapter!)).titleId ?? "");
     if (!id) return undefined;
-    const [html, label] = await Promise.all([this.api.title(catalogue, id), this.labelsNovels()]);
-    const { title, cover, contentRating } = parseContent(html, label);
+    const html = await this.api.title(catalogue, id);
+    const { title, cover, contentRating } = parseContent(html);
     return {
       id: titleIdOf(html),
       title,

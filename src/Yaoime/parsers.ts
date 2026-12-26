@@ -15,8 +15,6 @@ import type { Cheerio, CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 
 import {
-  isNovelType,
-  novelTitle,
   Mark,
   clean,
   contentTypeOf,
@@ -130,7 +128,6 @@ function tilesIn(
   $: CheerioAPI,
   root: Cheerio<AnyNode>,
   { style, ranked }: Pick<HomeSection, "style" | "ranked">,
-  label: boolean,
 ): Highlight[] {
   const found = new Map<string, Highlight>();
   for (const node of root.find(TILE).toArray()) {
@@ -142,9 +139,8 @@ function tilesIn(
     const title = clean(tile.attr("title")) || text(named.first());
     if (!title) continue;
     const card = cardOf($, tile, id, title);
-    const labelled = { ...card, title: novelTitle(card.title, isNovelType(card.type), label) };
     const rank = ranked ? { rank: `#${found.size + 1}` } : {};
-    found.set(id, toHighlight({ ...labelled, ...rank }, style, titleUrl(id)));
+    found.set(id, toHighlight({ ...card, ...rank }, style, titleUrl(id)));
   }
   return [...found.values()];
 }
@@ -153,7 +149,6 @@ function tilesIn(
 export function parseHome(
   html: string,
   sections: readonly HomeSection[],
-  label: boolean,
 ): Map<string, Highlight[]> {
   const $ = cheerio.load(html);
   const heads = $("div.section-head").toArray();
@@ -165,22 +160,19 @@ export function parseHome(
           text($(node).children("h2.section-title").first()).toLowerCase() === title.toLowerCase(),
       );
       const content = head ? $(head).next() : $();
-      return [id, tilesIn($, content, section, label)];
+      return [id, tilesIn($, content, section)];
     }),
   );
 }
 
-export function parseList(
-  html: string,
-  label: boolean,
-): { results: Highlight[]; isLastPage: boolean } {
+export function parseList(html: string): { results: Highlight[]; isLastPage: boolean } {
   const $ = cheerio.load(html);
   const main = $("main").first();
   const next = main
     .find("nav a[href*='page=']")
     .toArray()
     .some((link) => text($(link)).includes("Next"));
-  return { results: tilesIn($, main, { style: SectionStyle.Grid }, label), isLastPage: !next };
+  return { results: tilesIn($, main, { style: SectionStyle.Grid }), isLastPage: !next };
 }
 
 /** The first object in the data a page streams that `wanted` accepts, however deep it sits. */
@@ -255,7 +247,7 @@ export function titleIdOf(html: string): string {
 /** The longest value of the page's fact list that is still a fact rather than a paragraph. */
 const MAX_FACT = 80;
 
-export function parseContent(html: string, label: boolean): Content {
+export function parseContent(html: string): Content {
   const $ = cheerio.load(html);
   const id = titleIdOf(html);
   const title = text($("h1").first());
@@ -335,7 +327,7 @@ export function parseContent(html: string, label: boolean): Content {
   }));
 
   return {
-    title: novelTitle(title, isNovelType(format), label),
+    title,
     cover: coverFrom($("meta[property='og:image']").attr("content")),
     ...(summary ? { summary } : {}),
     ...(publication === undefined ? {} : { status: publication }),

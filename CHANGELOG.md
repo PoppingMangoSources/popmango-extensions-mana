@@ -1669,7 +1669,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.4)
+## Yaoime (current: v1.0.5)
+
+### Removed
+
+- Label Novels, which the site has no novels for.
+
+## Yaoime (v1.0.4)
 
 ### Added
 
