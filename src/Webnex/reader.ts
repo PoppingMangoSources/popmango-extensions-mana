@@ -27,7 +27,8 @@ type ReaderScope = {
 /**
  * Asks for a chapter's page list the way the site's reader does. The list answers only a
  * page holding the cookie the chapter's own script builds, and that script builds it out of
- * the document, so it has to run in one. A refusal is the sign to run it, then ask again.
+ * the document, so it has to run in one. The cookie belongs to that chapter alone, so the
+ * script runs first: asking before it only buys a refusal.
  *
  * Runs inside the WebView through `evaluate`, so nothing outside this body is in scope. That
  * includes the helper the bundler puts in place of `async`, which is why it is written without.
@@ -57,8 +58,8 @@ export function askPages(path: string): Promise<string> {
     ? Promise.resolve()
     : run("/session/open");
   return session
+    .then(() => run(`${path}/open`))
     .then(ask)
-    .then((first) => (first.status === 403 ? run(`${path}/open`).then(ask) : first))
     .then((response) =>
       response.text().then((body) => JSON.stringify({ status: response.status, body })),
     );

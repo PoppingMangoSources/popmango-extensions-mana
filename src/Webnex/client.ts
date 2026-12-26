@@ -51,7 +51,7 @@ export class WebnexApi {
   private client: HttpClient | undefined;
   private readonly inFlight = new Map<string, Promise<string>>();
   private recent: { url: string; at: number; html: string } | undefined;
-  // Kept open, so a chapter after the first costs the list's own requests and no page load.
+  // Reused while the host keeps it open, and opened again on the site once it has closed it.
   private readonly reader = new KeptPage(`${BASE_URL}/robots.txt`);
 
   private get http(): HttpClient {

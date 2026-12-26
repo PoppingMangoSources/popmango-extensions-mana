@@ -92,14 +92,14 @@ assert.deepEqual(site.gotos, [`${SITE}/robots.txt`], "the reader runs on a scrip
 assert.deepEqual(
   site.loaded,
   ["/session/open", "/read/t1-a/open"],
-  "the session, then the chapter's own script once the list is refused",
+  "the session, then the chapter's own script",
 );
-assert.deepEqual(site.asked[0], ["/read/t1-a/pages?f=3", `${SITE}/read/t1-a`]);
-assert.equal(site.asked.length, 2, "asked once before the script and once after");
+assert.deepEqual(site.asked, [["/read/t1-a/pages?f=3", `${SITE}/read/t1-a`]], "the list is asked for once, after the script");
 
 assert.deepEqual(await addresses("t1-b"), [`${SITE}/api/image/official/b1`]);
 assert.equal(site.gotos.length, 1, "a second chapter reuses the page");
 assert.equal(site.loaded.filter((src) => src === "/session/open").length, 1, "the session opens once");
+assert.equal(site.asked.length, 2, "each chapter costs its script and one ask");
 
 await assert.rejects(addresses("t1-gone"), /This chapter is gone\./, "the site's own reason is shown");
 
