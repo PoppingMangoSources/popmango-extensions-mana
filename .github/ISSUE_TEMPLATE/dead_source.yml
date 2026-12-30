@@ -1,0 +1,45 @@
+name: Dead source
+description: A source's site is down for good and the source should be removed.
+title: "[Dead] "
+labels: ["bug", "dead source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for sites that have closed, so the source can be removed. If the site has
+        only moved to a new address, use **Domain change** instead. If several sources are dead,
+        report them in one issue and list the others under Other details.
+
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Which source is affected?
+      placeholder: Cocomic
+    validations:
+      required: true
+
+  - type: input
+    id: language
+    attributes:
+      label: Source language
+      placeholder: English
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: Source link
+      description: The address the source uses, shown on its page in Mana.
+      placeholder: https://example.com
+    validations:
+      required: true
+
+  - type: textarea
+    id: other-details
+    attributes:
+      label: Other details
+      description: How you know it closed, such as an announcement, or the page the address shows now.
+    validations:
+      required: false

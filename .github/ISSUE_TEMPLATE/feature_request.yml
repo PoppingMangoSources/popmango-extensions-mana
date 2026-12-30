@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest a way to make an existing source better.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Which source should change?
+      placeholder: Cocomic
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Source version
+      description: Shown next to the source in Mana's extension list.
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: language
+    attributes:
+      label: Source language
+      placeholder: English
+    validations:
+      required: true
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Describe the feature
+      description: What should the source do, and where in the app would you see it?
+      placeholder: A Completed row on the home page, like the one on the site.
+    validations:
+      required: true
+
+  - type: textarea
+    id: other-details
+    attributes:
+      label: Other details
+      description: Screenshots, links to the site's page for it, or anything else that helps.
+    validations:
+      required: false
