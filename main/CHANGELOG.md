@@ -1675,7 +1675,20 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## Yaoime (current: v1.0.5)
+## yaoi.me (current: v1.0.6)
+
+### Changed
+
+- Renamed from Yaoime to yaoi.me, the site's own name. Titles already in your library keep working.
+- A search with words is sorted by Relevance unless you pick another sort, so the closest match comes first. Without words it stays by Update Time.
+- Popularity starts at the most popular title; it used to start at the least popular.
+- Create Time is the sort that was called Newest Added, under the site's name for it.
+
+### Added
+
+- Random, Pages, Year, Volumes and First Published sorts, so every sort on the site is here. All but Relevance and Random can be reversed.
+
+## Yaoime (v1.0.5)
 
 ### Removed
 
