@@ -151,13 +151,22 @@ const sort = (id: string, title: string, defaultAscending = false): SortOption =
   defaultAscending,
 });
 
+export const SortID = { Relevance: "relevance", Update: "update", Popular: "popular" } as const;
+
+/** The site's sort menu, in its order. Relevance and Random take no direction. */
 export const SORT_OPTIONS: SortOption[] = [
-  { ...sort("update", "Update Time"), isDefault: true },
-  sort("create", "Newest Added"),
-  sort("popular", "Popularity"),
+  { id: SortID.Relevance, title: "Relevance", isDefault: true },
+  sort("az", "Title", true),
+  sort(SortID.Update, "Update Time"),
+  sort("create", "Create Time"),
+  { id: "random", title: "Random" },
+  sort(SortID.Popular, "Popularity"),
   sort("rating", "Rating"),
   sort("chapters", "Chapters"),
-  sort("az", "Title", true),
+  sort("pages", "Pages"),
+  sort("year", "Year"),
+  sort("volumes", "Volumes"),
+  sort("pubstart", "First Published"),
 ];
 
 export const FilterID = {

@@ -142,6 +142,18 @@ function templatesOf(files) {
   return [...found];
 }
 
+/** Where a file was at `ref`. A source renamed to its site's name is the same source, not a new one. */
+function pathAt(ref, file) {
+  const renamed = execFileSync("git", ["diff", "--name-status", "-M", "--diff-filter=R", ref], {
+    cwd: ROOT,
+    encoding: "utf-8",
+  })
+    .split("\n")
+    .map((line) => line.split("\t"))
+    .find(([, , to]) => to === file);
+  return renamed?.[1] ?? file;
+}
+
 function versionAt(ref, file) {
   try {
     const blob = execFileSync("git", ["show", `${ref}:${file}`], {
@@ -253,9 +265,10 @@ function checkSource(source, catalog, changelog, base) {
   }
   let changed = false;
   if (base) {
+    const before = pathAt(base, `src/${source.path}/main.ts`);
     let previous;
     try {
-      previous = execFileSync("git", ["show", `${base}:src/${source.path}/main.ts`], {
+      previous = execFileSync("git", ["show", `${base}:${before}`], {
         cwd: ROOT,
         encoding: "utf-8",
         stdio: ["ignore", "pipe", "ignore"],
@@ -283,7 +296,7 @@ function checkSource(source, catalog, changelog, base) {
       ).trim() !== "";
     checkVersionBump(
       name,
-      versionAt(base, `src/${source.path}/main.ts`),
+      versionAt(base, before),
       source.version,
       { file: `src/${source.path}/main.ts` },
       changed,

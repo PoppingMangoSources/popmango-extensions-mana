@@ -120,7 +120,7 @@ becomes available to install.
 | <img src="media/sources/webnex.png" width="22" align="top"/> **Webnex** | [webnex.cc](https://webnex.cc) | Mixed | v1.0.12 |
 | <img src="media/sources/writersscans.png" width="22" align="top"/> **WritersScans** | [writerscans.com](https://writerscans.com) | Mixed | v1.0.4 |
 | <img src="media/sources/xcomic.png" width="22" align="top"/> **XCOMIC** | [xcomic.me](https://xcomic.me) | 18+ | v1.4.14 |
-| <img src="media/sources/yaoime.png" width="22" align="top"/> **Yaoime** | [yaoi.me](https://yaoi.me) | 18+ | v1.0.5 |
+| <img src="media/sources/yaoi.me.png" width="22" align="top"/> **yaoi.me** | [yaoi.me](https://yaoi.me) | 18+ | v1.0.6 |
 | <img src="media/sources/zazamanga.png" width="22" align="top"/> **ZazaManga** | [zazamanga.com](https://www.zazamanga.com) | 18+ | v1.0.2 |
 | <img src="media/sources/zinmanga.png" width="22" align="top"/> **ZinManga** | [zinmanga.net](https://www.zinmanga.net) | 18+ | v1.0.2 |
 <!-- sources:end -->

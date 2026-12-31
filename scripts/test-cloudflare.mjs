@@ -249,7 +249,7 @@ const READS_HOME = new Set([
   "FlameComics",
   "OniSaga",
   "Webnex",
-  "Yaoime",
+  "yaoi.me",
   ...PROBED.filter((name) => {
     const source = fs.readFileSync(new URL(`../src/${name}/main.ts`, import.meta.url), "utf8");
     const template = /from "\.\.\/templates\/([^/"]+)\//.exec(source)?.[1];

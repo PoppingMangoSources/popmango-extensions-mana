@@ -18,6 +18,7 @@ import {
   RATING_OPTIONS,
   SORT_OPTIONS,
   STATUS_OPTIONS,
+  SortID,
   TYPE_OPTIONS,
   UPDATED_OPTIONS,
   tagFilterId,
@@ -137,17 +138,25 @@ export function readSearch(
   const included = tags.flatMap((group) => group.included);
   const wanted = [...genres.included, ...included].map((name) => name.toLowerCase());
 
-  const sort = resolveSortId(SORT_OPTIONS, request, "update");
+  const query = request.query?.trim() ?? "";
+  const chosen = resolveSortId(SORT_OPTIONS, request, SortID.Relevance);
+  // Relevance needs words to rank by; without them the site sorts by the update time.
+  const sort = chosen === SortID.Relevance && !query ? SortID.Update : chosen;
+  const option = SORT_OPTIONS.find(({ id }) => id === sort);
   const ascending =
-    request.sort?.ascending ?? SORT_OPTIONS.find(({ id }) => id === sort)?.defaultAscending;
+    (request.sort?.id === sort ? request.sort.ascending : undefined) ??
+    option?.defaultAscending ??
+    false;
+  // The site sorts popularity by rank, so its ascending order starts at the most popular.
+  const reversed = ascending !== (sort === SortID.Popular);
   const type = filters.option(FilterID.Type);
   const rating = filters.option(FilterID.Rating);
 
   return {
     params: {
-      q: request.query?.trim(),
+      q: query || undefined,
       sort,
-      dir: ascending ? "asc" : "desc",
+      dir: option?.isOrderable ? (reversed ? "asc" : "desc") : undefined,
       type,
       status: filters.option(FilterID.Status),
       content: rating,

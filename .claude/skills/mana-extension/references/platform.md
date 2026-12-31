@@ -142,7 +142,7 @@ the order password, web, OAuth — so a password method kept beside OAuth hides 
   `{ valid: false, message, fieldErrors? }`, `fieldErrors` keyed by field id.
 - A catalogue that cannot be held to the reader's ratings returns nothing, not
   everything: the app's own MangaBaka source answers an empty result when every rating is
-  excluded (Build 48), as Comix and Yaoime do.
+  excluded (Build 48), as Comix and yaoi.me do.
 
 ## Cloudflare
 
