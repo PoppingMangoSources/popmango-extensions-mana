@@ -1675,7 +1675,13 @@ counted up from `1.0.0`.
 - The site's home rows, search with its types, statuses and genres, and chapter thumbnails.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## yaoi.me (current: v1.0.6)
+## yaoi.me (current: v1.0.7)
+
+### Fixed
+
+- The source opens again. Since its new name ends like a file name, the app looked for it at the wrong address and showed "Unexpected token '<'".
+
+## yaoi.me (v1.0.6)
 
 ### Changed
 

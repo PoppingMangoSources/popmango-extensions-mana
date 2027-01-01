@@ -614,7 +614,7 @@ function sourceDirs() {
   const manifestPath = path.join(ROOT, "dist", "sources.json");
   if (!fs.existsSync(manifestPath)) return [];
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-  return (manifest.sources ?? []).map((s) => s.name).filter((n) => n !== "Template");
+  return (manifest.sources ?? []).map((s) => s.path).filter((n) => n !== "Template");
 }
 
 async function main() {

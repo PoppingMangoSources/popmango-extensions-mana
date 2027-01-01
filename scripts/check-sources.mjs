@@ -227,19 +227,19 @@ function checkSource(source, catalog, changelog, base) {
   // `update-readme.mjs` looks for exactly this path and omits the image if it is absent.
   check(
     name,
-    fs.existsSync(path.join(ROOT, "media", "sources", `${name.toLowerCase()}.png`)),
-    `media/sources/${name.toLowerCase()}.png is missing — the README row will have no icon`,
+    fs.existsSync(path.join(ROOT, "media", "sources", `${source.path.toLowerCase()}.png`)),
+    `media/sources/${source.path.toLowerCase()}.png is missing — the README row will have no icon`,
   );
 
   // --- Probe fixture: without one, the live contract test has nothing to open.
-  const probePath = path.join(ROOT, "scripts", "probes", `${name}.json`);
+  const probePath = path.join(ROOT, "scripts", "probes", `${source.path}.json`);
   const probeRaw = read(probePath);
-  if (check(name, probeRaw !== undefined, `scripts/probes/${name}.json is missing`)) {
+  if (check(name, probeRaw !== undefined, `scripts/probes/${source.path}.json is missing`)) {
     let probe;
     try {
       probe = JSON.parse(probeRaw);
     } catch {
-      check(name, false, `scripts/probes/${name}.json is not valid JSON`);
+      check(name, false, `scripts/probes/${source.path}.json is not valid JSON`);
     }
     if (probe) {
       check(name, Boolean(probe.query?.trim()), "probe must provide a nonempty search query");
@@ -510,8 +510,16 @@ function main() {
     );
   }
 
+  // The app takes what follows a dot for the file's extension and never adds `.mana`.
+  const dotted = catalog.sources.filter((source) => source.path?.includes("."));
+  if (dotted.length > 0) {
+    const paths = dotted.map((source) => source.path).join(", ");
+    console.error(`${RED}${paths}: a bundle's path must not contain a dot${RESET}`);
+    process.exit(1);
+  }
+
   const sources = catalog.sources.filter(
-    (source) => only.length === 0 || only.includes(source.name),
+    (source) => only.length === 0 || only.includes(source.name) || only.includes(source.path),
   );
   if (sources.length === 0) {
     console.error(`${RED}no matching source in dist/sources.json${RESET}`);

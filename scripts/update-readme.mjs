@@ -50,7 +50,7 @@ function displayHost(url) {
 }
 
 function iconPath(source) {
-  const local = path.join("media", "sources", `${String(source.name).toLowerCase()}.png`);
+  const local = path.join("media", "sources", `${String(source.path).toLowerCase()}.png`);
   return existsSync(path.join(ROOT, local)) ? local : undefined;
 }
 

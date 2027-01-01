@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "mana-dev serve --watch",
     "build": "mana-dev build",
-    "postbuild": "node scripts/build-page.js",
+    "postbuild": "node scripts/name-bundles.mjs && node scripts/build-page.js",
     "lint": "oxlint src/",
     "lint:fix": "oxlint --fix src/",
     "typecheck": "tsc --noEmit",

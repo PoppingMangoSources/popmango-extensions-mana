@@ -292,6 +292,17 @@ test("a source rule's error stops the check and its note does not", (t) => {
   assert.match(broken.stdout, /has stray spaces \(option-list\)/);
 });
 
+test("a bundle path with a dot fails, as the app would not add .mana to it", (t) => {
+  const { source, check, write, cwd } = fixture(t);
+  source("1.0.0");
+  const catalog = JSON.parse(fs.readFileSync(path.join(cwd, "dist/sources.json"), "utf8"));
+  catalog.sources.push({ ...catalog.sources[0], id: "dotted", name: "fa.ke", path: "fa.ke" });
+  write("dist/sources.json", JSON.stringify(catalog));
+  const dotted = check();
+  assert.equal(dotted.status, 1);
+  assert.match(dotted.stderr, /fa\.ke: a bundle's path must not contain a dot/);
+});
+
 test("missing catalog entries, probe queries, icons and languages fail", (t) => {
   const { source, check, write, cwd } = fixture(t);
   write("dist/sources.json", JSON.stringify({ sources: [] }));

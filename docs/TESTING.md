@@ -30,7 +30,9 @@ hooks. It also runs during dependency installation and at project session start.
 - **`typecheck`** is the one that matters. `mana-dev` strips types without checking them, so
   a source written against a removed API bundles cleanly and only fails on a device.
 - **`build`** writes `dist/sources/<Name>.mana` and `dist/sources.json`, then renders the
-  repository page.
+  repository page. `<Name>` is the source's folder, whatever name the app shows: a dot in it, as
+  in "yaoi.me", would make the app ask for the wrong file. `bun run dev` skips that step, so a
+  source with a dot in its shown name opens only from a published build.
 - **`check`** holds every source to the rules that can be read from the code: the icon is in
   `assets/`, a probe exists, the intents match the methods, the CHANGELOG agrees with
   `info.version`, the bump was a patch, and nothing reaches for a global the runtime lacks.

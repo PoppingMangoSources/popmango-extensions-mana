@@ -94,7 +94,7 @@ for (const name of WITH_NOVELS) {
   assert.equal(found.value, true, `${name} labels novels until the reader turns it off`);
 }
 // A site of comics alone has nothing to tell apart, and all-novel sites would label every title.
-for (const name of ["MadaraScans", "NovelFull", "XCOMIC", "DesireScans", "yaoi.me"]) {
+for (const name of ["MadaraScans", "NovelFull", "XCOMIC", "DesireScans", "Yaoime"]) {
   assert.equal(await toggle(name), undefined, `${name} has no switch to offer`);
 }
 
