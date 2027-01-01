@@ -10,7 +10,7 @@ const BASE_URL = "https://kaynscans.com";
 const info = {
   id: "kaynscans",
   name: "KaynScans",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Manga, manhwa, manhua and novels from kaynscans.com.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

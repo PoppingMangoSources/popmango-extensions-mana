@@ -56,11 +56,11 @@ becomes available to install.
 | <img src="media/sources/cocomic.png" width="22" align="top"/> **Cocomic** | [cocomic.co](https://cocomic.co) | 18+ | v1.0.2 |
 | <img src="media/sources/comix.png" width="22" align="top"/> **Comix** | [comix.li](https://comix.li) | Mixed | v1.0.7 |
 | <img src="media/sources/dankefurslesen.png" width="22" align="top"/> **DankeFursLesen** | [danke.moe](https://danke.moe) | Mixed | v1.0.1 |
-| <img src="media/sources/desirescans.png" width="22" align="top"/> **DesireScans** | [desirescans.com](https://desirescans.com) | 18+ | v1.0.3 |
-| <img src="media/sources/divascans.png" width="22" align="top"/> **DivaScans** | [divascans.org](https://divascans.org) | 18+ | v1.0.3 |
-| <img src="media/sources/drakescans.png" width="22" align="top"/> **DrakeScans** | [drakecomic.net](https://drakecomic.net) | Mixed | v1.0.3 |
+| <img src="media/sources/desirescans.png" width="22" align="top"/> **DesireScans** | [desirescans.com](https://desirescans.com) | 18+ | v1.0.4 |
+| <img src="media/sources/divascans.png" width="22" align="top"/> **DivaScans** | [divascans.org](https://divascans.org) | 18+ | v1.0.4 |
+| <img src="media/sources/drakescans.png" width="22" align="top"/> **DrakeScans** | [drakecomic.net](https://drakecomic.net) | Mixed | v1.0.4 |
 | <img src="media/sources/eggplants.png" width="22" align="top"/> **Eggplants** | [eggplants.net](https://eggplants.net) | Mixed | v1.0.2 |
-| <img src="media/sources/elftoon.png" width="22" align="top"/> **ElfToon** | [elftoon.net](https://elftoon.net) | Mixed | v1.0.3 |
+| <img src="media/sources/elftoon.png" width="22" align="top"/> **ElfToon** | [elftoon.net](https://elftoon.net) | Mixed | v1.0.4 |
 | <img src="media/sources/erisscans.png" width="22" align="top"/> **ErisScans** | [erisscans.com](https://erisscans.com) | 18+ | v1.0.4 |
 | <img src="media/sources/evascans.png" width="22" align="top"/> **EvaScans** | [evascans.net](https://evascans.net) | Mixed | v1.0.2 |
 | <img src="media/sources/ezmanga.png" width="22" align="top"/> **EzManga** | [ezmanga.org](https://ezmanga.org) | Mixed | v1.0.2 |
@@ -70,7 +70,7 @@ becomes available to install.
 | <img src="media/sources/guya.png" width="22" align="top"/> **Guya** | [guya.cubari.moe](https://guya.cubari.moe) | Safe | v1.0.1 |
 | <img src="media/sources/hivescans.png" width="22" align="top"/> **HiveScans** | [hivetoons.org](https://hivetoons.org) | Mixed | v1.0.3 |
 | <img src="media/sources/kaizenscan.png" width="22" align="top"/> **KaizenScan** | [kaizenscan.com](https://kaizenscan.com) | 18+ | v1.0.4 |
-| <img src="media/sources/kaynscans.png" width="22" align="top"/> **KaynScans** | [kaynscans.com](https://kaynscans.com) | Mixed | v1.0.3 |
+| <img src="media/sources/kaynscans.png" width="22" align="top"/> **KaynScans** | [kaynscans.com](https://kaynscans.com) | Mixed | v1.0.4 |
 | <img src="media/sources/kenscans.png" width="22" align="top"/> **KenScans** | [kencomics.com](https://kencomics.com) | Mixed | v1.0.1 |
 | <img src="media/sources/kewnscans.png" width="22" align="top"/> **KewnScans** | [kewnscans.org](https://kewnscans.org) | Mixed | v1.0.4 |
 | <img src="media/sources/kingofshojo.png" width="22" align="top"/> **KingOfShojo** | [kingofshojo.com](https://kingofshojo.com) | Mixed | v1.0.2 |
@@ -90,7 +90,7 @@ becomes available to install.
 | <img src="media/sources/manhuanext.png" width="22" align="top"/> **ManhuaNext** | [manhuanext.com](https://manhuanext.com) | Mixed | v1.0.2 |
 | <img src="media/sources/manhwax.png" width="22" align="top"/> **ManhwaX** | [manhwax.top](https://manhwax.top) | 18+ | v1.0.2 |
 | <img src="media/sources/mistscans.png" width="22" align="top"/> **MistScans** | [mistscans.to](https://mistscans.to) | Mixed | v1.0.4 |
-| <img src="media/sources/noveldex(comics).png" width="22" align="top"/> **NovelDex(Comics)** | [noveldex.io](https://noveldex.io) | 18+ | v1.0.3 |
+| <img src="media/sources/noveldex(comics).png" width="22" align="top"/> **NovelDex(Comics)** | [noveldex.io](https://noveldex.io) | 18+ | v1.0.4 |
 | <img src="media/sources/novelfull.png" width="22" align="top"/> **NovelFull** | [novelfull.net](https://novelfull.net) | Mixed | v1.0.2 |
 | <img src="media/sources/novelping.png" width="22" align="top"/> **NovelPing** | [novelping.com](https://novelping.com) | Mixed | v1.0.2 |
 | <img src="media/sources/nyanukafe.png" width="22" align="top"/> **NyanuKafe** | [nyanukafe.com](https://nyanukafe.com) | Mixed | v1.0.4 |

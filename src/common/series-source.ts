@@ -167,12 +167,16 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
     return this.client;
   }
 
+  /** Every read of the site, for a template whose software refuses one in a way of its own. */
+  protected open(url: string): Promise<HttpResponse> {
+    return this.http.get(url);
+  }
+
   /** Identical requests in flight share one answer. */
   protected page(url: string): Promise<string> {
     let running = this.inFlight.get(url);
     if (!running) {
-      running = this.http
-        .get(url)
+      running = this.open(url)
         .then((response) => response.text())
         .finally(() => this.inFlight.delete(url));
       this.inFlight.set(url, running);
@@ -183,7 +187,7 @@ export abstract class SeriesSource<Section extends SeriesSection<unknown>>
   /** What the site serves its own scripts, where a challenge can't be opened as a page. */
   protected async data<T>(url: string): Promise<T> {
     try {
-      return await (await this.http.get(url)).json<T>();
+      return await (await this.open(url)).json<T>();
     } catch (error) {
       throw challengeAtRoot(error, this.siteUrl);
     }

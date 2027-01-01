@@ -232,7 +232,13 @@ counted up from `1.0.0`.
 - Search by title or author, in any one of the site's lists.
 - Chapters name the group that put them up.
 
-## DesireScans (current: v1.0.3)
+## DesireScans (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## DesireScans (v1.0.3)
 
 ### Changed
 
@@ -270,7 +276,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count and what is on sale, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DivaScans (current: v1.0.3)
+## DivaScans (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## DivaScans (v1.0.3)
 
 ### Added
 
@@ -307,7 +319,13 @@ counted up from `1.0.0`.
 - Search by type, status, origin, genre, tag, chapter count, what is on sale, what is illustrated and what is here as both a novel and a comic, with the site's own sorts.
 - If You Liked It, You Might Like under each title, and a padlock on chapters the site has locked.
 
-## DrakeScans (current: v1.0.3)
+## DrakeScans (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## DrakeScans (v1.0.3)
 
 ### Added
 
@@ -367,7 +385,13 @@ counted up from `1.0.0`.
 - New Manga Updates, Hot Manga Updates, Most Viewed Today, Latest Manga Updates, Trending and Most Views on the home page.
 - Search by status, genre, author, artist and year, with the site's own sorts.
 
-## ElfToon (current: v1.0.3)
+## ElfToon (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## ElfToon (v1.0.3)
 
 ### Changed
 
@@ -620,7 +644,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## KaynScans (current: v1.0.3)
+## KaynScans (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## KaynScans (v1.0.3)
 
 ### Added
 
@@ -1055,7 +1085,13 @@ counted up from `1.0.0`.
 - Home rows for every period of Trending Now and Most Reviewed Series: Today, Week, Month and All.
 - Locked chapters carry a padlock, with a setting to leave them out.
 
-## NovelDex(Comics) (current: v1.0.3)
+## NovelDex(Comics) (current: v1.0.4)
+
+### Fixed
+
+- When the site checks browsers during busy hours, Mana now opens its check page instead of showing HTTP 401 on the home page and in the reader.
+
+## NovelDex(Comics) (v1.0.3)
 
 ### Changed
 

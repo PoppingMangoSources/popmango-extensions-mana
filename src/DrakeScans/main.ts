@@ -10,7 +10,7 @@ const BASE_URL = "https://drakecomic.net";
 const info = {
   id: "drakescans",
   name: "DrakeScans",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Manga, manhwa, manhua and novels from drakecomic.net.",
   website: BASE_URL,
   rating: CatalogRating.MIXED,

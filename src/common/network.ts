@@ -76,6 +76,8 @@ export function isCloudflareChallenge(response: HttpResponse): boolean {
  */
 export async function isApiChallenge(response: HttpResponse): Promise<boolean> {
   if (isCloudflareChallenge(response)) return true;
+  // A site's own proof-of-work check, which its page runs by itself in the WebView the app opens.
+  if (response.headers.get("x-pow-challenge") === "required") return true;
   const type = response.headers.get("content-type") ?? "";
   if (type && !/html/i.test(type)) return false;
   return isChallengePage(await response.text());

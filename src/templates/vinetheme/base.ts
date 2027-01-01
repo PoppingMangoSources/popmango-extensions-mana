@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
+  HttpStatusError,
   SearchExcludableMultiPickerSheet,
   SearchMultiPicker,
   SearchTextField,
@@ -23,6 +24,7 @@ import {
   challengeAtRoot,
   clean,
   compactCount,
+  createClearanceProbe,
   parseDate,
   relativeTime,
   resolveSortId,
@@ -171,14 +173,30 @@ export abstract class VineSource extends SeriesSource<VineSection> {
     return `${this.titleUrl(titleId)}/chapter/${chapterId}`;
   }
 
+  /**
+   * In busy hours the software checks each browser before it shows a page, and answers a
+   * request for a page's data with a bare 401. Only the front page, asked for as a browser
+   * asks, says that it is a check.
+   */
+  protected override async open(url: string): Promise<HttpResponse> {
+    try {
+      return await super.open(url);
+    } catch (error) {
+      if (error instanceof HttpStatusError && error.response.status === 401) {
+        await createClearanceProbe(`${this.siteUrl}/`)();
+      }
+      throw error;
+    }
+  }
+
   /** A page's data. The site answers a move with the new address instead of a redirect. */
   private async pageData(url: string): Promise<{ response: HttpResponse; nodes: FlightNode[] }> {
     try {
-      let response = await this.http.get(dataUrl(url));
+      let response = await this.open(dataUrl(url));
       let body = await response.text();
       const moved = /NEXT_REDIRECT;\w+;(\/[^;"]+)/.exec(body)?.[1];
       if (moved) {
-        response = await this.http.get(dataUrl(this.siteUrl + moved));
+        response = await this.open(dataUrl(this.siteUrl + moved));
         body = await response.text();
       }
       return { response, nodes: nodesOf(body) };

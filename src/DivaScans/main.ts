@@ -10,7 +10,7 @@ const BASE_URL = "https://divascans.org";
 const info = {
   id: "divascans",
   name: "DivaScans",
-  version: "1.0.3",
+  version: "1.0.4",
   description: "Manhwa and novels from divascans.org.",
   website: BASE_URL,
   rating: CatalogRating.EXPLICIT,

@@ -332,4 +332,46 @@ assert.deepEqual(
   ["https://onisaga.com/"],
 );
 
+// The check some sites run themselves names itself only on a page asked for as a browser asks;
+// a page's data is refused with a bare 401, and the API answers throughout.
+const CHECKED = [
+  "DesireScans",
+  "DivaScans",
+  "DrakeScans",
+  "ElfToon",
+  "KaynScans",
+  "NovelDex(Comics)",
+];
+for (const name of CHECKED) {
+  const reply = async ({ url: asked, headers }) => {
+    if (asked.includes("/api/"))
+      return {
+        status: 200,
+        headers: { "content-type": "application/json" },
+        body: '{"data":[],"meta":{"hasMore":false}}',
+      };
+    if (headers.rsc) return { status: 401, headers: {}, body: "" };
+    return {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8", "x-pow-challenge": "required" },
+      body: "<html><title>Security Check</title></html>",
+    };
+  };
+  const { source } = openSource(name, reply);
+  const atRoot = (error) => isCF(error) && /^https:\/\/[^/]+\/$/.test(error.resolutionURL);
+  await assert.rejects(source.getSectionsForPage({ id: "home" }), atRoot, `${name}: home`);
+  await assert.rejects(source.getChapterData("comic/title", "1"), atRoot, `${name}: reader`);
+  assert.equal((await source.search({ query: "title", page: 1 })).results.length, 0);
+
+  // A 401 with no check behind it stays what it is.
+  const refused = openSource(name, async (message) =>
+    message.headers.rsc ? { status: 401, headers: {}, body: "" } : { status: 200, body: "<html>" },
+  );
+  await assert.rejects(
+    refused.source.getChapterData("comic/title", "1"),
+    (error) => !isCF(error),
+    `${name}: an ordinary 401 is not a check`,
+  );
+}
+
 console.log(`Home pages probe for challenges before their rows in ${PROBED.length} sources.`);
